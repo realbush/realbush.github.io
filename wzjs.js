@@ -1,4 +1,4 @@
-// BUSH 2.3.1 — Supabase 后端 + 结构化前端（数据驱动的搜索/快捷入口）
+// BUSH 2.5.0 — Supabase 后端 + 结构化前端（数据驱动的搜索/快捷入口）
 // 多端邮箱登录 + 记录实时同步（Realtime）+ 私有文件收发（Storage）
 // publishable key 本身是公开的，数据安全靠数据库 RLS 与存储策略：每人只能访问自己的数据。
 var SUPABASE_URL = "https://nbshrgtqrozddoqkogel.supabase.co";
@@ -7,6 +7,10 @@ var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 var currentUser = null;
 var realtimeChannel = null;
+var publicChannel = null;
+// 聊天框：mine=自己的多端同步（需登录），public=通用聊天（免登录）
+var chatTab = localStorage.getItem("bush-chat-tab") === "mine" ? "mine" : "public";
+var lastPublicSendAt = 0;
 
 // ---------- 搜索引擎（配置驱动） ----------
 var ENGINES = [
@@ -310,6 +314,7 @@ function userstate(user) {
     document.getElementById("signup-button").style.display = "none";
     document.getElementById("signout-button").style.display = "block";
     setSyncStatus(true);
+    applyChatTab();
     loadRecords();
     loadFiles();
     loadLinks();
@@ -321,6 +326,7 @@ function userstate(user) {
     document.getElementById("signup-button").style.display = "block";
     document.getElementById("signout-button").style.display = "none";
     setSyncStatus(false);
+    applyChatTab();
     document.getElementById("files-count").textContent = "";
     myLinks = null;
     manageMode = false;
@@ -329,8 +335,8 @@ function userstate(user) {
     document.getElementById("link-editor").hidden = true;
     document.getElementById("links-hint").textContent = "未登录不显示网址，登录后显示你账号下的";
     renderLinks();
-    document.getElementById("massages_out").textContent = "";
     document.getElementById("files-list").textContent = "";
+    loadPublicMessages();
     if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
   }
 }
@@ -361,6 +367,7 @@ async function loadRecords() {
 }
 
 function renderRecords(records) {
+  if (effectiveTab() !== "mine" || !currentUser) return;
   var out = document.getElementById("massages_out");
   out.textContent = "";
   records.forEach(function (r) {
@@ -431,8 +438,12 @@ async function deleteRecord(matchText) {
   var IN = document.getElementById("in");
   document.getElementById("composer").addEventListener("submit", function (event) {
     event.preventDefault();
-    if (!currentUser) { openlogin(); return; }
     var text = IN.value;
+    if (effectiveTab() === "public") {
+      if (text.trim() !== "") { IN.value = ""; sendPublicMessage(text.trim()); }
+      return;
+    }
+    if (!currentUser) { openlogin(); return; }
     if (text.charAt(0) === "-") {
       IN.value = "";
       deleteRecord(text.slice(1));
@@ -555,6 +566,7 @@ async function uploadFiles(fileList) {
 (function bindFiles() {
   var input = document.getElementById("file-input");
   document.getElementById("upload-button").addEventListener("click", function () {
+    if (effectiveTab() !== "mine") { toast("通用聊天框只发文字，文件请切到「我的」"); return; }
     if (!currentUser) { openlogin(); return; }
     input.click();
   });
@@ -577,17 +589,142 @@ async function uploadFiles(fileList) {
     });
   });
   zone.addEventListener("drop", function (e) {
-    if (e.dataTransfer && e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files);
+    if (e.dataTransfer && e.dataTransfer.files.length) {
+      if (effectiveTab() !== "mine") { toast("通用聊天框只发文字，文件请切到「我的」"); return; }
+      uploadFiles(e.dataTransfer.files);
+    }
   });
   document.addEventListener("paste", function (e) {
-    if (!currentUser) return;
+    if (!currentUser || effectiveTab() !== "mine") return;
     var files = e.clipboardData && e.clipboardData.files;
     if (files && files.length) uploadFiles(files);
   });
   // 回到页面时刷新文件列表（兜底）
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && currentUser) { loadRecords(); loadFiles(); }
+    if (!document.hidden) { loadPublicMessages(); if (currentUser) { loadRecords(); loadFiles(); } }
   });
+})();
+
+
+// ---------- 通用聊天框（免登录，所有人可见） ----------
+function myNickname() {
+  var saved = (localStorage.getItem("bush-nick") || "").trim();
+  if (saved) return saved.slice(0, 20);
+  if (currentUser && currentUser.email) return currentUser.email.split("@")[0].slice(0, 20);
+  var guest = localStorage.getItem("bush-guest-nick");
+  if (!guest) {
+    guest = "游客" + Math.floor(1000 + Math.random() * 9000);
+    localStorage.setItem("bush-guest-nick", guest);
+  }
+  return guest;
+}
+
+function effectiveTab() { return currentUser ? chatTab : "public"; }
+
+function applyChatTab() {
+  // 未登录只能看通用框（不覆盖已保存的偏好）；登录后可自由切换
+  var mine = effectiveTab() === "mine";
+  document.getElementById("tab-mine").classList.toggle("active", mine);
+  document.getElementById("tab-public").classList.toggle("active", !mine);
+  document.getElementById("nick-row").hidden = mine;
+  document.getElementById("files-block").style.display = mine ? "" : "none";
+  document.getElementById("upload-button").style.display = mine ? "" : "none";
+  document.getElementById("in").placeholder = mine
+    ? "发消息给其他设备，回车发送"
+    : "在通用聊天框说话，所有人可见，回车发送";
+  document.getElementById("composer-hint").innerHTML = mine
+    ? '拖拽或粘贴文件到此面板即可发送 · 单个 ≤50MB · 输入 <code>-</code> 删除最新一条'
+    : "通用聊天框免登录 · 请勿发送隐私信息";
+  var nick = document.getElementById("nick-input");
+  if (!nick.value) nick.value = myNickname();
+  if (mine) loadRecords(); else loadPublicMessages();
+}
+
+(function bindChatTabs() {
+  document.getElementById("tab-mine").addEventListener("click", function () {
+    if (!currentUser) { toast("登录后才有自己的聊天框"); openlogin(); return; }
+    chatTab = "mine";
+    localStorage.setItem("bush-chat-tab", chatTab);
+    applyChatTab();
+  });
+  document.getElementById("tab-public").addEventListener("click", function () {
+    chatTab = "public";
+    localStorage.setItem("bush-chat-tab", chatTab);
+    applyChatTab();
+  });
+  document.getElementById("nick-input").addEventListener("change", function (e) {
+    var v = e.target.value.trim().slice(0, 20);
+    if (v) localStorage.setItem("bush-nick", v);
+    e.target.value = myNickname();
+  });
+})();
+
+async function loadPublicMessages() {
+  if (effectiveTab() !== "public") return;
+  var res = await sb.from("public_messages")
+    .select("id,nickname,value,created_at")
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (res.error) { console.error(res.error); return; }
+  renderPublicMessages((res.data || []).slice().reverse());
+}
+
+function renderPublicMessages(rows) {
+  if (effectiveTab() !== "public") return;
+  var out = document.getElementById("massages_out");
+  out.textContent = "";
+  var nick = myNickname();
+  rows.forEach(function (r) {
+    var row = document.createElement("div");
+    row.className = "msg" + (r.nickname === nick ? " own" : "");
+    var who = document.createElement("span");
+    who.className = "msg-nick";
+    who.textContent = r.nickname || "游客";
+    who.title = who.textContent;
+    var text = document.createElement("span");
+    text.className = "msg-text";
+    text.textContent = r.value || "";
+    var time = document.createElement("span");
+    time.className = "msg-time";
+    var d = new Date(r.created_at);
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    time.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    var actions = document.createElement("span");
+    actions.className = "msg-actions";
+    var copy = document.createElement("button");
+    copy.type = "button"; copy.className = "mini-btn"; copy.textContent = "复制";
+    copy.addEventListener("click", function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(r.value || "");
+      toast("已复制");
+    });
+    actions.appendChild(copy);
+    row.appendChild(who);
+    row.appendChild(text);
+    row.appendChild(time);
+    row.appendChild(actions);
+    out.appendChild(row);
+  });
+  ToBottom();
+}
+
+async function sendPublicMessage(text) {
+  if (text.length > 500) { toast("通用聊天框单条最多 500 字"); return; }
+  var now = Date.now();
+  if (now - lastPublicSendAt < 2000) { toast("发太快了，歇两秒"); return; }
+  lastPublicSendAt = now;
+  var res = await sb.from("public_messages")
+    .insert({ nickname: myNickname(), value: text });
+  if (res.error) toast("发送失败：" + res.error.message);
+  else loadPublicMessages();
+}
+
+(function subscribePublic() {
+  publicChannel = sb.channel("public-messages")
+    .on("postgres_changes",
+      { event: "INSERT", schema: "public", table: "public_messages" },
+      function () { loadPublicMessages(); })
+    .subscribe();
+  applyChatTab();
 })();
 
 // 自动滚动到底部

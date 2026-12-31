@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0f172a">
   <link rel="icon" href="image/icon.svg" type="image/svg+xml">
   <title>BUSH</title>
-  <link rel="stylesheet" href="wzstyle.css?v=2.4.1">
+  <link rel="stylesheet" href="wzstyle.css?v=2.5.0">
   <link rel="preload" as="image" href="image/bg-wide.svg" media="(min-width: 861px)">
   <link rel="preload" as="image" href="image/bg-narrow.svg" media="(max-width: 860px)">
 </head>
@@ -46,17 +46,28 @@
       <!-- 多端同步：消息 + 文件 -->
       <section id="massages" class="panel sync-panel" aria-label="多端同步">
         <div class="panel-head">
-          <h2>多端同步</h2>
+          <h2>聊天</h2>
           <span id="sync-status" class="sync-status"><i class="dot"></i>未登录</span>
+        </div>
+        <div class="chat-tabs" role="tablist" aria-label="聊天框切换">
+          <button id="tab-mine" type="button" class="chat-tab" role="tab">我的</button>
+          <button id="tab-public" type="button" class="chat-tab" role="tab">通用</button>
+        </div>
+        <div id="nick-row" class="nick-row" hidden>
+          <label for="nick-input">昵称</label>
+          <input id="nick-input" type="text" maxlength="20" autocomplete="off" placeholder="给自己起个昵称">
+          <span class="muted">所有人可见</span>
         </div>
 
         <div id="massages_out" class="messages" aria-live="polite"></div>
 
+        <div id="files-block">
         <div class="files-head">
           <h3>文件</h3>
           <span id="files-count" class="muted"></span>
         </div>
         <div id="files-list" class="files-list"></div>
+        </div>
 
         <form id="composer" class="composer">
           <button id="upload-button" type="button" class="icon-btn" title="发送文件（也可拖拽 / 粘贴）">📎</button>
@@ -65,7 +76,7 @@
                  placeholder="发消息给其他设备，回车发送">
           <button id="send-button" type="submit" class="btn btn-primary">发送</button>
         </form>
-        <p class="composer-hint">拖拽或粘贴文件到此面板即可发送 · 单个 ≤50MB · 输入 <code>-</code> 删除最新一条</p>
+        <p class="composer-hint" id="composer-hint">拖拽或粘贴文件到此面板即可发送 · 单个 ≤50MB · 输入 <code>-</code> 删除最新一条</p>
       </section>
 
       <!-- 快捷入口（数据驱动，见 wzjs.js 的 SHORTCUTS） -->
@@ -93,7 +104,7 @@
     </div>
   </main>
 
-  <footer id="foot">version:2.4.1 · Supabase 多端同步</footer>
+  <footer id="foot">version:2.5.0 · Supabase 多端同步</footer>
 
   <!-- 登录 / 注册 -->
   <div class="modal" id="login-modal" hidden>
@@ -124,6 +135,6 @@
   <div id="toast" class="toast" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="wzjs.js?v=2.4.1"></script>
+  <script src="wzjs.js?v=2.5.0"></script>
 </body>
 </html>

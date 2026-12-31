@@ -135,7 +135,7 @@ button { font: inherit; }
   display: flex; flex-direction: column; gap: 8px; padding-right: 2px;
 }
 .messages:empty::before {
-  content: "登录后，这里是你的多端消息";
+  content: "暂无消息，发第一条吧";
   color: var(--muted); font-size: 14px; padding: 18px 4px; text-align: center;
 }
 .msg {
@@ -300,3 +300,22 @@ button { font: inherit; }
   .link-editor { grid-template-columns: 1fr; }
   #link-filter { width: 96px; }
 }
+
+/* 2.5.0 通用聊天框 */
+.chat-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.chat-tab {
+  flex: 1; padding: 8px 0; border-radius: 999px; cursor: pointer; font-size: 14px;
+  background: rgba(255,255,255,.05); border: 1px solid var(--border); color: var(--muted);
+  transition: background .2s, color .2s;
+}
+.chat-tab.active { background: var(--accent); border-color: transparent; color: var(--accent-ink); font-weight: 700; }
+.nick-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
+.nick-row[hidden] { display: none; }
+#nick-input {
+  flex: 1; min-width: 0; background: rgba(255,255,255,.07); border: 1px solid var(--border);
+  border-radius: 999px; color: var(--text); font-size: 14px; padding: 6px 14px; outline: none;
+}
+#nick-input:focus { border-color: var(--accent); }
+#nick-input::placeholder { color: var(--muted); }
+.msg-nick { color: #7dd3fc; font-size: 13px; font-weight: 700; flex: none; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg.own { background: rgba(56,189,248,.16); border-color: rgba(56,189,248,.35); }
