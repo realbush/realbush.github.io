@@ -744,3 +744,103 @@ function ToBottom() {
     splash.classList.add("done");
   });
 })();
+
+/* 跨年烟花：2026-12-31 全天预热 + 零点密集绽放，2027-01-01 00:30 后自动关闭 */
+(function () {
+  var START = new Date(2026, 11, 31, 0, 0, 0).getTime();
+  var MIDNIGHT = new Date(2027, 0, 1, 0, 0, 0).getTime();
+  var END = new Date(2027, 0, 1, 0, 30, 0).getTime();
+  var now = Date.now();
+  if (now < START || now > END) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var canvas = document.createElement("canvas");
+  canvas.id = "fireworks";
+  document.body.appendChild(canvas);
+  var ctx = canvas.getContext("2d");
+  var W, H;
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  var particles = [];
+  var COLORS = ["#fbbf24", "#38bdf8", "#f472b6", "#a78bfa", "#34d399", "#f87171", "#e0f2fe"];
+  function burst(x, y) {
+    var color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    var n = 70 + Math.floor(Math.random() * 50);
+    for (var i = 0; i < n; i++) {
+      var a = (Math.PI * 2 * i) / n + Math.random() * 0.08;
+      var sp = 1.6 + Math.random() * 3.6;
+      particles.push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: 1, decay: 0.008 + Math.random() * 0.01,
+        color: Math.random() < 0.25 ? "#ffffff" : color,
+        r: 1.4 + Math.random() * 1.8
+      });
+    }
+  }
+  function randomBurst() {
+    burst(W * (0.12 + Math.random() * 0.76), H * (0.14 + Math.random() * 0.42));
+  }
+  document.addEventListener("click", function (e) { burst(e.clientX, e.clientY); });
+
+  var chip = null, titleShown = false;
+  if (now < MIDNIGHT) {
+    chip = document.createElement("div");
+    chip.id = "ny-countdown";
+    document.body.appendChild(chip);
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function tick() {
+    var t = Date.now();
+    if (t > END) {
+      canvas.remove();
+      if (chip) chip.remove();
+      return;
+    }
+    if (chip) {
+      if (t < MIDNIGHT) {
+        var s = Math.floor((MIDNIGHT - t) / 1000);
+        chip.textContent = "🎆 距离 2027 还有 " + pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
+      } else { chip.remove(); chip = null; }
+    }
+    if (t >= MIDNIGHT && !titleShown) {
+      titleShown = true;
+      var title = document.createElement("div");
+      title.id = "ny-title";
+      title.textContent = "2027 · 新年快乐";
+      document.body.appendChild(title);
+      setTimeout(function () { title.remove(); }, 7200);
+      for (var i = 0; i < 10; i++) setTimeout(randomBurst, i * 160);
+    }
+    setTimeout(tick, 500);
+  }
+  tick();
+
+  var last = 0;
+  function frame(ts) {
+    if (Date.now() > END) return;
+    ctx.clearRect(0, 0, W, H);
+    var dense = Date.now() >= MIDNIGHT && Date.now() < MIDNIGHT + 90000;
+    if (ts - last > (dense ? 420 : 2400)) { last = ts; randomBurst(); }
+    particles = particles.filter(function (p) { return p.life > 0; });
+    particles.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy;
+      p.vy += 0.035; p.vx *= 0.985; p.vy *= 0.99;
+      p.life -= p.decay;
+      ctx.globalAlpha = Math.max(p.life, 0);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  setTimeout(randomBurst, 1700);
+})();

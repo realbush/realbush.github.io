@@ -406,3 +406,20 @@ html, body { width: 100%; overflow-x: hidden; }
 @keyframes splashBottom { to { transform: translate(3%, 104%); } }
 #splash.done { display: none; }
 @media (prefers-reduced-motion: reduce) { #splash { display: none; } }
+
+/* 2.7.0 跨年烟花（2026-12-31 晚 ~ 2027-01-01 00:30 自动开启，之后自动关闭） */
+#fireworks { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+#ny-countdown {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 61;
+  background: rgba(8,25,47,.62); border: 1px solid rgba(125,211,252,.45); color: #e0f2fe;
+  padding: 7px 16px; border-radius: 999px; font-size: 13px; letter-spacing: .08em;
+  backdrop-filter: blur(10px); pointer-events: none; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#ny-title {
+  position: fixed; inset: 0; z-index: 62; display: grid; place-items: center; pointer-events: none;
+  font-size: clamp(40px, 11vw, 110px); font-weight: 900; letter-spacing: .1em; text-align: center;
+  color: #fff; text-shadow: 0 0 34px rgba(251,191,36,.8), 0 6px 44px rgba(56,189,248,.6);
+  animation: nyTitle 7s ease forwards;
+}
+@keyframes nyTitle { 0% { opacity: 0; transform: scale(.86); } 12% { opacity: 1; transform: scale(1); } 78% { opacity: 1; } 100% { opacity: 0; transform: scale(1.04); } }
