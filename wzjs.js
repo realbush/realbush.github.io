@@ -177,11 +177,19 @@ function fmtSize(n) {
   return (n / 1048576).toFixed(1) + " MB";
 }
 
+// 存储键只允许 ASCII，文件名用 base64url 编码存，展示时还原（中文名也能传）
+function encodeName(name) {
+  return btoa(unescape(encodeURIComponent(name)))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
 function displayName(name) {
-  // 存储名格式：<时间戳>_<原文件名编码>，展示时还原
   var i = name.indexOf("_");
   var raw = i >= 0 ? name.slice(i + 1) : name;
-  try { return decodeURIComponent(raw); } catch (e) { return raw; }
+  try {
+    var b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    return decodeURIComponent(escape(atob(b64)));
+  } catch (e) { return raw; }
 }
 
 async function loadFiles() {
@@ -257,7 +265,7 @@ async function uploadFiles(fileList) {
       alert(file.name + " 超过 50MB，免费版传不了");
       continue;
     }
-    var path = currentUser.id + "/" + Date.now() + "_" + encodeURIComponent(file.name);
+    var path = currentUser.id + "/" + Date.now() + "_" + encodeName(file.name);
     var r = await sb.storage.from("files").upload(path, file);
     if (r.error) {
       alert("上传失败 " + file.name + "：" + r.error.message);
