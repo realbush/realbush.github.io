@@ -7,11 +7,18 @@
   <meta name="theme-color" content="#0f172a">
   <link rel="icon" href="image/icon.svg" type="image/svg+xml">
   <title>BUSH</title>
-  <link rel="stylesheet" href="wzstyle.css?v=2.5.4">
+  <link rel="stylesheet" href="wzstyle.css?v=2.6.0">
   <link rel="preload" as="image" href="image/bg-wide.svg" media="(min-width: 861px)">
   <link rel="preload" as="image" href="image/bg-narrow.svg" media="(max-width: 860px)">
 </head>
 <body>
+  <!-- 开屏：一刀斩开 -->
+  <div id="splash" aria-hidden="true">
+    <div class="splash-half splash-top"><div class="splash-word">BUSH</div></div>
+    <div class="splash-half splash-bottom"><div class="splash-word">BUSH</div></div>
+    <div class="splash-slash"></div>
+    <div class="splash-sub">from BUSH</div>
+  </div>
   <header class="topbar">
     <a class="brand" href="https://github.com/realbush/realbush.github.io" target="_blank" rel="noopener">
       <span class="brand-mark">B</span>
@@ -104,7 +111,7 @@
     </div>
   </main>
 
-  <footer id="foot">version:2.5.4 · Supabase 多端同步</footer>
+  <footer id="foot">version:2.6.0 · Supabase 多端同步</footer>
 
   <!-- 登录 / 注册 -->
   <div class="modal" id="login-modal" hidden>
@@ -135,6 +142,6 @@
   <div id="toast" class="toast" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="wzjs.js?v=2.5.4"></script>
+  <script src="wzjs.js?v=2.6.0"></script>
 </body>
 </html>

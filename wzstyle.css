@@ -366,3 +366,43 @@ html, body { width: 100%; overflow-x: hidden; }
   .hang-ops { gap: 3px; }
   .hang-ops button { font-size: 12px; }
 }
+
+/* 2.6.0 开屏：一刀斩开 */
+#splash { position: fixed; inset: 0; z-index: 100; overflow: hidden; cursor: pointer; }
+.splash-half {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background:
+    radial-gradient(120% 90% at 50% 40%, rgba(56,189,248,.22), transparent 60%),
+    linear-gradient(160deg, #071a30 0%, #0b2a4a 55%, #06203a 100%);
+  will-change: transform;
+}
+.splash-top { clip-path: polygon(0 0, 100% 0, 100% 38%, 0 62%); animation: splashTop .62s cubic-bezier(.7,0,.2,1) .78s forwards; }
+.splash-bottom { clip-path: polygon(0 62%, 100% 38%, 100% 100%, 0 100%); animation: splashBottom .62s cubic-bezier(.7,0,.2,1) .78s forwards; }
+.splash-word {
+  font-size: clamp(72px, 18vw, 190px); font-weight: 900; letter-spacing: .14em; text-indent: .14em;
+  color: #fff; line-height: 1;
+  background: linear-gradient(180deg, #ffffff 30%, #7dd3fc 75%, #38bdf8);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 10px 34px rgba(56,189,248,.45));
+  animation: splashWord .55s cubic-bezier(.2,.9,.25,1) both;
+}
+.splash-sub {
+  position: absolute; left: 0; right: 0; top: calc(50% + clamp(52px, 11vw, 118px));
+  text-align: center; color: rgba(255,255,255,.75); font-size: 14px; letter-spacing: .5em; text-indent: .5em;
+  animation: splashSub .45s ease .25s both, splashFade .3s ease .72s forwards;
+}
+.splash-slash {
+  position: absolute; left: -25%; top: 50%; width: 150%; height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, #e0f2fe 18%, #fff 50%, #7dd3fc 82%, transparent);
+  box-shadow: 0 0 18px 4px rgba(125,211,252,.85), 0 0 60px 10px rgba(56,189,248,.45);
+  transform: rotate(-12deg) scaleX(0); transform-origin: 0 50%;
+  animation: splashSlash .34s cubic-bezier(.6,0,.2,1) .58s forwards;
+}
+@keyframes splashWord { from { opacity: 0; transform: scale(1.14); letter-spacing: .3em; } to { opacity: 1; transform: scale(1); letter-spacing: .14em; } }
+@keyframes splashSub { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes splashFade { to { opacity: 0; } }
+@keyframes splashSlash { 0% { transform: rotate(-12deg) scaleX(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: rotate(-12deg) scaleX(1); opacity: 0; } }
+@keyframes splashTop { to { transform: translate(-3%, -104%); } }
+@keyframes splashBottom { to { transform: translate(3%, 104%); } }
+#splash.done { display: none; }
+@media (prefers-reduced-motion: reduce) { #splash { display: none; } }

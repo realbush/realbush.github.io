@@ -733,3 +733,14 @@ function ToBottom() {
   var messages = document.getElementById("massages_out");
   messages.scrollTop = messages.scrollHeight;
 }
+
+/* 开屏动画结束后移除，点击可跳过 */
+(function () {
+  var splash = document.getElementById("splash");
+  if (!splash) return;
+  var timer = setTimeout(function () { splash.classList.add("done"); }, 1500);
+  splash.addEventListener("click", function () {
+    clearTimeout(timer);
+    splash.classList.add("done");
+  });
+})();
