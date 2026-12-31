@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>采购商业英语练习</title>
+<meta name="description" content="采购文件交流与项目工作汇报英语练习：句库、邮件模板、词汇、跟读与口语对话。">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b5cad">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="采购英语">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#eef3f8;--card:#fff;--text:#16283c;--muted:#5b7186;--line:#d8e2ec;--accent:#0b5cad;--accent2:#e8f2fb;--good:#178a4c;--bad:#c62828;--warn:#b26a00;--radius:16px}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1622;--card:#16222f;--text:#e6eef6;--muted:#93a7ba;--line:#26374a;--accent:#4da3e8;--accent2:#1b2f45;--good:#4cc38a;--bad:#ff7b72;--warn:#e8b34b}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,sans-serif}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:14px 16px calc(10px)}
+header h1{font-size:19px;margin:0}
+header p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+main{max-width:720px;margin:0 auto;padding:14px 14px 24px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 8px}.card h3{font-size:14.5px;margin:0 0 6px}
+.muted{color:var(--muted);font-size:13px;line-height:1.55}
+.en{font-size:16.5px;line-height:1.5;font-weight:600}
+.zh{color:var(--muted);font-size:14px;line-height:1.55;margin-top:4px}
+.tip{color:var(--warn);font-size:13px;line-height:1.55;margin-top:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 14px;font-size:14px;touch-action:manipulation}
+button:active{transform:scale(.98)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.on{background:var(--accent2);border-color:var(--accent);color:var(--accent);font-weight:600}
+button:disabled{opacity:.5}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{white-space:nowrap;flex:0 0 auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--accent2);border-radius:12px;padding:12px;text-align:center}
+.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{border:0;background:none;border-radius:0;padding:8px 0 7px;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button svg{width:21px;height:21px}
+nav.tabs button.on{color:var(--accent);font-weight:700}
+input,textarea,select{font:inherit;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:10px 12px;font-size:15px}
+label{font-size:13px;color:var(--muted);display:block;margin:10px 0 4px}
+pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:14.5px;line-height:1.6;margin:12px 0 0}
+.flash{min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer}
+.flash .word{font-size:30px;font-weight:700}
+.flash .phon{color:var(--muted);margin-top:4px}
+.opt{display:block;width:100%;text-align:left;border-radius:12px;margin-top:8px;padding:12px 14px;line-height:1.45}
+.opt.right{border-color:var(--good);background:rgba(23,138,76,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(198,40,40,.10)}
+.explain{margin-top:10px;font-size:14px;line-height:1.6}
+.bubble{max-width:88%;padding:12px 14px;border-radius:16px;margin-bottom:10px;line-height:1.55}
+.bubble.them{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bubble.me{background:var(--accent);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.bubble .zh{color:inherit;opacity:.75}
+.coach{background:rgba(178,106,0,.10);border:1px solid rgba(178,106,0,.35);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.6;margin-bottom:12px}
+.mic{width:54px;height:54px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;padding:0}
+.mic svg{width:24px;height:24px}
+.mic.rec{background:var(--bad);border-color:var(--bad);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(198,40,40,.18)}}
+.sendrow{display:flex;gap:8px;align-items:flex-end}
+.sendrow textarea{flex:1;resize:none}
+.status{font-size:13px;margin:8px 0;line-height:1.55}
+.status.err{color:var(--bad)}.status.ok{color:var(--good)}
+.word-ok{color:var(--good);font-weight:700}.word-bad{color:var(--bad);font-weight:700;text-decoration:line-through}
+.hintbtn{display:block;width:100%;text-align:left;border-radius:12px;margin-top:8px;padding:11px 13px;line-height:1.5;background:var(--accent2)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.fav.on{color:#e8a13a;border-color:#e8a13a}
+.scenario{display:block;width:100%;text-align:left;border-radius:14px;padding:14px;margin-bottom:10px;background:var(--card)}
+.scenario b{font-size:15.5px}.scenario span{display:block;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <h1>采购商业英语练习</h1>
+  <p>采购文件交流 · 项目工作汇报</p>
+</header>
+<main>
+  <section class="page active" id="page-today"></section>
+  <section class="page" id="page-phrases"></section>
+  <section class="page" id="page-templates"></section>
+  <section class="page" id="page-practice"></section>
+  <section class="page" id="page-vocab"></section>
+  <section class="page" id="page-about"></section>
+</main>
+<nav class="tabs" id="tabs"></nav>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ---------- 数据 ---------- */
+const PHRASES=[
+["询价","Could you please send us your best quotation for the items listed in the attached RFQ?","请就附件询价单所列物料提供最优报价。","RFQ = Request for Quotation，询价单；best quotation 是采购邮件里最常见的说法。"],
+["询价","Please quote on a CIF Shanghai basis, including packing and delivery charges.","请按 CIF 上海价报价，含包装和运费。","报价时务必写明贸易术语（EXW/FOB/CIF/DDP），否则价格没法比。"],
+["询价","What is your minimum order quantity and standard lead time for this item?","该物料的最小起订量和标准交期是多少？","MOQ 和 lead time 是询价必问两项。"],
+["询价","Please confirm the validity period of your quotation.","请确认报价的有效期。","validity period 有效期，防止供应商事后涨价。"],
+["报价与谈判","Your price is about fifteen percent higher than other offers we have received.","贵司价格比我们收到的其他报价高约 15%。","谈判开场句，点明差距但不透露对方是谁。"],
+["报价与谈判","Is there any room for improvement if we increase the order quantity?","如果我们加大订货量，价格还有优化空间吗？","room for improvement 比直接说 discount 更委婉专业。"],
+["报价与谈判","If you can match the competitor's price, we are ready to place the order this week.","如果能匹配竞争对手的价格，我们本周就可以下单。","match the price 匹配价格；给出明确的时间承诺增加筹码。"],
+["报价与谈判","We are looking for a long-term partnership rather than a one-off deal.","我们希望建立长期合作，而不是一锤子买卖。","one-off deal 一次性交易，谈判中常用的长期价值话术。"],
+["合同条款","Please review the attached draft contract and share your comments by Friday.","请审阅附件合同草案，并在周五前反馈意见。","share your comments 是文件往来里的标准表达。"],
+["合同条款","The warranty period shall be 24 months from the date of final acceptance.","质保期为最终验收之日起 24 个月。","合同条款用 shall 表义务；final acceptance 最终验收。"],
+["合同条款","Any change to the specifications must be approved in writing before production.","规格的任何变更必须在生产前获得书面批准。","in writing 书面形式，采购文件里保护自己的关键短语。"],
+["合同条款","Liquidated damages will apply if delivery is delayed beyond the agreed date.","若交货迟于约定日期，将适用违约金条款。","liquidated damages 约定违约金，合同高频词。"],
+["交期","Could you confirm the delivery date for PO No. 2026-0315?","请确认订单号 2026-0315 的交货日期。","PO = Purchase Order 采购订单。"],
+["交期","The shipment is already one week behind schedule. What is the revised delivery date?","这批货已经晚了一周，修订后的交货日期是什么？","behind schedule 落后于计划；revised 修订后的。"],
+["交期","Please expedite the order and keep us updated on the production status.","请加急处理该订单，并持续同步生产状态。","expedite 加急/催办，采购催货专用词。"],
+["交期","Partial shipment is acceptable if the balance follows within two weeks.","可以分批交货，但余量需在两周内发出。","partial shipment 分批装运；balance 余量。"],
+["质量","We found several defects during incoming inspection. Please see the attached report.","来料检验发现多处缺陷，详见附件报告。","incoming inspection 来料检验（IQC）。"],
+["质量","Please provide a corrective action report within five working days.","请在五个工作日内提供纠正措施报告。","corrective action report 即 8D/CAR 报告。"],
+["质量","The rejected items will be returned at your expense.","不合格品将退回，费用由贵司承担。","at your expense 由你方承担费用。"],
+["质量","All materials must comply with the technical specifications in Appendix A.","所有材料必须符合附件 A 的技术规格。","comply with 符合；specifications 常缩写 specs。"],
+["付款","Our standard payment term is 60 days after receipt of invoice.","我们的标准付款条件为收到发票后 60 天。","payment term 付款条件，Net 60 就是这个意思。"],
+["付款","Please issue the invoice once the goods have been delivered and accepted.","货物交付并验收后请开具发票。","issue the invoice 开票。"],
+["付款","We can offer a 30% advance payment against a bank guarantee.","我们可以预付 30%，但需要银行保函。","advance payment 预付款；bank guarantee 银行保函。"],
+["付款","The payment has been processed and should reach your account within three days.","款项已支付，预计三天内到账。","reach your account 到账的自然说法。"],
+["文件确认","Please sign and stamp the attached document and return a scanned copy.","请在附件文件上签字盖章，并回传扫描件。","sign and stamp 签字盖章，文件往来高频句。"],
+["文件确认","Kindly acknowledge receipt of this purchase order.","请确认收到此采购订单。","acknowledge receipt 确认收悉，正式邮件用语。"],
+["文件确认","Attached please find the updated drawing, revision C.","附件为更新后的图纸，C 版。","Attached please find… 是商务邮件固定句式。"],
+["文件确认","Please note that the previous version is now superseded.","请注意，旧版本现已作废。","superseded 被取代/作废，文件版本控制用语。"],
+["项目汇报","The project is on track and 80% of the procurement packages have been awarded.","项目进展正常，80% 的采购包已授标。","on track 按计划推进；awarded 授标/定标。"],
+["项目汇报","We have completed the technical evaluation and are now in commercial negotiation.","技术评审已完成，目前进入商务谈判阶段。","technical / commercial evaluation 技术标/商务标评审。"],
+["项目汇报","The main risk is the long lead time of the imported valves.","主要风险是进口阀门交期较长。","汇报风险的简洁句式：The main risk is…"],
+["项目汇报","We expect to sign the contract by the end of this month.","预计本月底前签订合同。","expect to… 预计，汇报里比 will 更留有余地。"],
+["里程碑与进度","Key milestones for next month include design approval and first article inspection.","下月关键里程碑包括设计批准和首件检验。","milestone 里程碑；first article inspection 首件检验（FAI）。"],
+["里程碑与进度","Delivery of the main equipment has been rescheduled to 15 March.","主要设备交付已改期至 3 月 15 日。","rescheduled 改期，比 delayed 更中性。"],
+["里程碑与进度","Overall progress is slightly behind plan due to delayed vendor documents.","由于供应商文件延迟，整体进度略落后于计划。","due to 归因句式，汇报延迟原因常用。"],
+["里程碑与进度","We have closed 12 of the 15 open action items from last week.","上周 15 项待办已关闭 12 项。","action items 行动项/待办事项。"],
+["会议","Let me walk you through the current status of each package.","我来逐项介绍各采购包的当前状态。","walk you through 带你过一遍，汇报开场白。"],
+["会议","To sum up, we need a decision on the budget by this Friday.","总结一下，我们需要在本周五前对预算做出决定。","To sum up 总结；明确要决策和时限。"],
+["会议","I will circulate the meeting minutes after this call.","会后我会分发会议纪要。","circulate 分发；meeting minutes 会议纪要。"],
+["会议","Could we align on the evaluation criteria before we start?","开始前我们能先对齐评审标准吗？","align on 对齐/达成一致，外企会议高频词。"]
+];
+const VOCAB=[
+["procurement","/prəˈkjʊəmənt/","采购"],["quotation","/kwəʊˈteɪʃn/","报价"],["vendor","/ˈvendə/","供应商"],["supplier","/səˈplaɪə/","供应商"],["purchase order","/ˈpɜːtʃəs ˈɔːdə/","采购订单"],["lead time","/liːd taɪm/","交期/提前期"],["MOQ","/ˌem əʊ ˈkjuː/","最小起订量"],["specification","/ˌspesɪfɪˈkeɪʃn/","规格"],["compliance","/kəmˈplaɪəns/","合规/符合"],["warranty","/ˈwɒrənti/","质保"],["invoice","/ˈɪnvɔɪs/","发票"],["payment term","/ˈpeɪmənt tɜːm/","付款条件"],["advance payment","/ədˈvɑːns ˈpeɪmənt/","预付款"],["delivery","/dɪˈlɪvəri/","交付"],["shipment","/ˈʃɪpmənt/","装运/发货"],["inspection","/ɪnˈspekʃn/","检验"],["defect","/ˈdiːfekt/","缺陷"],["rejection","/rɪˈdʒekʃn/","拒收/不合格"],["acceptance","/əkˈseptəns/","验收"],["bidder","/ˈbɪdə/","投标人"],["tender","/ˈtendə/","招标"],["award","/əˈwɔːd/","授标"],["contract","/ˈkɒntrækt/","合同"],["clause","/klɔːz/","条款"],["penalty","/ˈpenəlti/","罚金"],["budget","/ˈbʌdʒɪt/","预算"],["cost saving","/kɒst ˈseɪvɪŋ/","成本节约"],["negotiation","/nɪˌɡəʊʃiˈeɪʃn/","谈判"],["discount","/ˈdɪskaʊnt/","折扣"],["bulk order","/bʌlk ˈɔːdə/","大批量订单"],["inventory","/ˈɪnvəntri/","库存"],["warehouse","/ˈweəhaʊs/","仓库"],["freight","/freɪt/","运费"],["customs","/ˈkʌstəmz/","海关"],["tariff","/ˈtærɪf/","关税"],["milestone","/ˈmaɪlstəʊn/","里程碑"],["schedule","/ˈʃedjuːl/","进度计划"],["delay","/dɪˈleɪ/","延迟"],["risk","/rɪsk/","风险"],["mitigation","/ˌmɪtɪˈɡeɪʃn/","缓解措施"],["stakeholder","/ˈsteɪkhəʊldə/","相关方"],["approval","/əˈpruːvl/","批准"],["document","/ˈdɒkjumənt/","文件"],["attachment","/əˈtætʃmənt/","附件"],["revision","/rɪˈvɪʒn/","修订版"],["drawing","/ˈdrɔːɪŋ/","图纸"],["certificate","/səˈtɪfɪkət/","证书"],["compliance check","/kəmˈplaɪəns tʃek/","合规审查"],["expedite","/ˈekspədaɪt/","催办/加急"],["follow up","/ˈfɒləʊ ʌp/","跟进"],["confirm","/kənˈfɜːm/","确认"],["acknowledge","/əkˈnɒlɪdʒ/","确认收悉"],["validity","/vəˈlɪdəti/","有效期"],["unit price","/ˈjuːnɪt praɪs/","单价"],["total amount","/ˈtəʊtl əˈmaʊnt/","总金额"],["quantity","/ˈkwɒntəti/","数量"],["quality assurance","/ˈkwɒləti əˈʃʊərəns/","质量保证"],["corrective action","/kəˈrektɪv ˈækʃn/","纠正措施"],["spare parts","/speə pɑːts/","备件"],["after-sales service","/ˈɑːftə seɪlz ˈsɜːvɪs/","售后服务"]
+];
+const QUIZ=[
+["询价邮件里“请提供最优报价”最自然的说法是？",["Please give me your cheapest price.","Could you please send us your best quotation?","Tell me your lowest money.","What price you want?"],1,"best quotation 是采购询价的标准表达，礼貌且专业。"],
+["lead time 指的是？",["领导的时间","交期/提前期","运输保险","付款周期"],1,"lead time = 从下单到交货所需时间。"],
+["“请确认收到此采购订单”应说？",["Please know this PO.","Kindly acknowledge receipt of this purchase order.","You received PO, right?","Confirm you see it."],1,"acknowledge receipt 是正式文件往来的固定搭配。"],
+["behind schedule 的意思是？",["在日程表后面","落后于计划","提前完成","按计划"],1,"behind schedule 落后于计划；on schedule 按计划；ahead of schedule 提前。"],
+["Net 60 付款条件指？",["打六折","60 天账期","预付 60%","分 60 期"],1,"Net 60 = 收到发票后 60 天内付款。"],
+["“分批交货”的英文是？",["part delivery","partial shipment","half shipping","split goods"],1,"partial shipment 是贸易文件里的标准术语。"],
+["汇报时说“项目进展正常”用？",["The project is normal.","The project is on track.","The project goes fine maybe.","Project no problem."],1,"on track 是项目汇报最高频的表达。"],
+["expedite 在采购语境中指？",["加快/催办","出口","过期","延期"],0,"expedite the order = 催办/加急订单。"],
+["“质保期为验收后 24 个月”合同写法？",["Warranty 24 months after acceptance.","The warranty period shall be 24 months from final acceptance.","We guarantee two years maybe.","Quality time is 24 months."],1,"合同条款用 shall 表义务，from final acceptance 起算点明确。"],
+["MOQ 的全称是？",["Maximum Order Quantity","Minimum Order Quantity","Monthly Order Quota","Main Order Quality"],1,"MOQ = Minimum Order Quantity 最小起订量。"],
+["“附件为更新后的图纸”邮件句式？",["Attachment is new drawing.","Attached please find the updated drawing.","I attach drawing, see it.","Drawing in email."],1,"Attached please find… 是商务邮件固定句式。"],
+["at your expense 指？",["在你的经验里","费用由你方承担","很贵","免费"],1,"returned at your expense = 退回费用由你方承担。"],
+["“主要风险是交期长”汇报句？",["The main risk is the long lead time.","Risk is time long.","Main dangerous is delivery.","We fear lead time."],0,"The main risk is… 简洁直接，适合汇报。"],
+["align on 在会议中指？",["排队","对齐/达成一致","签字","延期"],1,"align on the criteria = 对齐标准。"],
+["“请在周五前反馈意见”应说？",["Give opinions before Friday.","Please share your comments by Friday.","Friday tell me.","Comments Friday ok?"],1,"share your comments by + 时间，文件往来标准句。"],
+["superseded 指文件？",["超级重要","已被新版取代/作废","已批准","待审核"],1,"旧版文件被新版取代时用 superseded。"]
+];
+const TEMPLATES=[
+{id:"rfq",name:"询价邮件",fields:[["supplier","供应商称呼","Mr. Smith"],["item","物料名称","gate valves DN80"],["qty","数量","200 pcs"],["deadline","报价截止日期","20 January"]],
+ make:f=>({subject:`Request for Quotation – ${f.item}`,body:`Dear ${f.supplier},\n\nWe are sourcing ${f.item} for our upcoming project and would like to request your best quotation for ${f.qty}.\n\nPlease quote on a CIF Shanghai basis, including packing and delivery charges, and confirm your minimum order quantity, standard lead time and the validity period of the quotation.\n\nKindly send your quotation by ${f.deadline}. The technical specifications are attached for your reference.\n\nThank you, and we look forward to your reply.\n\nBest regards`})},
+{id:"po",name:"下单确认",fields:[["supplier","供应商称呼","Ms. Lee"],["po","订单号","PO-2026-0315"],["item","物料名称","stainless steel pipes"],["date","交货日期","15 March 2026"]],
+ make:f=>({subject:`Purchase Order Confirmation – ${f.po}`,body:`Dear ${f.supplier},\n\nWe are pleased to confirm our purchase order ${f.po} for ${f.item}, as per the attached document.\n\nPlease acknowledge receipt of this order and confirm that delivery will be made by ${f.date}. Any change to the specifications must be approved in writing before production.\n\nThank you for your support.\n\nBest regards`})},
+{id:"expedite",name:"催交期",fields:[["supplier","供应商称呼","Mr. Smith"],["po","订单号","PO-2026-0315"],["delay","已延迟","one week"],["date","要求交货日期","28 February"]],
+ make:f=>({subject:`Urgent: Delivery Status of ${f.po}`,body:`Dear ${f.supplier},\n\nI am writing to follow up on purchase order ${f.po}, which is already ${f.delay} behind schedule.\n\nThis delay is affecting our project timeline. Please expedite the order and confirm the revised delivery date. We need the goods delivered no later than ${f.date}.\n\nPlease keep us updated on the production status daily until shipment.\n\nBest regards`})},
+{id:"quality",name:"质量通知",fields:[["supplier","供应商称呼","Ms. Lee"],["item","物料名称","control valves"],["issue","质量问题","leakage during pressure testing"],["days","回复期限(工作日)","five"]],
+ make:f=>({subject:`Quality Issue – ${f.item}`,body:`Dear ${f.supplier},\n\nDuring incoming inspection of ${f.item}, we found ${f.issue}. Please see the attached inspection report for details.\n\nThe affected items are rejected and will be returned at your expense. Please provide a corrective action report within ${f.days} working days, including root cause analysis and preventive measures.\n\nWe expect your prompt attention to this matter.\n\nBest regards`})},
+{id:"weekly",name:"项目周报",fields:[["project","项目名称","Phase II Expansion Project"],["progress","本周进展","completed technical evaluation of 3 packages"],["risk","主要风险","long lead time of imported valves"],["next","下周计划","start commercial negotiation"]],
+ make:f=>({subject:`Weekly Procurement Report – ${f.project}`,body:`Dear all,\n\nPlease find below the weekly procurement update for ${f.project}.\n\nProgress this week: We have ${f.progress}. The project remains on track overall.\n\nKey risk: The main risk is the ${f.risk}. We are following up with the vendor closely.\n\nPlan for next week: We will ${f.next}.\n\nPlease let me know if you need any further details.\n\nBest regards`})},
+{id:"minutes",name:"会议纪要",fields:[["topic","会议主题","Supplier Evaluation Meeting"],["date","会议日期","12 January 2026"],["decision","会议决定","shortlist three suppliers for the next round"],["action","行动项","procurement team to issue RFQ by Friday"]],
+ make:f=>({subject:`Meeting Minutes – ${f.topic}`,body:`Dear all,\n\nThank you for attending the ${f.topic} on ${f.date}. Please find the key points below.\n\nDecision: It was agreed to ${f.decision}.\n\nAction item: ${f.action}.\n\nPlease share your comments on these minutes by the end of this week. If no comments are received, the minutes will be considered confirmed.\n\nBest regards`})}
+];
+const DIALOGUES=[
+{id:"price",name:"与供应商谈价格",desc:"对方是阀门供应商销售经理，你要压价并争取账期。",rounds:[
+{en:"Hello, this is Smith from ABC Valves. I understand you would like to discuss our quotation. What concerns do you have about the price?",zh:"您好，我是 ABC 阀门的 Smith。听说您想讨论我们的报价，价格方面有什么顾虑？",hints:["Your price is about fifteen percent higher than other offers we have received.","Is there any room for improvement if we increase the order quantity?","If you can match the competitor's price, we are ready to place the order this week."],keys:["higher","percent","competitor","match","discount","improvement","quantity"],tip:"谈判先摆事实（高多少），再给交换条件（量大/快下单），不要一上来只说 too expensive。",ref:"Your price is about fifteen percent higher than other offers we have received."},
+{en:"I see. If you can commit to a larger quantity, I can offer a five percent discount. How many units are you planning to order?",zh:"明白。如果您能承诺更大的数量，我可以给 5% 折扣。您计划订多少台？",hints:["We plan to order 200 units in the first batch.","If the price works, the annual volume could reach 1,000 units.","Five percent is a good start, but we were expecting at least ten."],keys:["units","batch","annual","volume","percent","expecting"],tip:"报量时带上年用量预期，让对方看到长期价值。",ref:"We plan to order 200 units in the first batch, and the annual volume could reach 1,000 units."},
+{en:"Ten percent is difficult, but I can check with my manager. What payment terms are you looking for?",zh:"10% 有点难，但我可以和经理确认。您希望什么付款条件？",hints:["Our standard payment term is 60 days after receipt of invoice.","We can offer a 30% advance payment against a bank guarantee.","Net 60 would help us close the deal this week."],keys:["payment","days","invoice","advance","net","guarantee"],tip:"谈账期时把条件说完整：Net 60 / 预付比例 / 保函。",ref:"Our standard payment term is 60 days after receipt of invoice."},
+{en:"Alright, I will confirm the final offer by email tomorrow. Is there anything else you need from us?",zh:"好的，我明天邮件确认最终报价。还有其他需要我们提供的吗？",hints:["Please also confirm the lead time and warranty period in your email.","That is all for now. I look forward to your revised quotation.","Please send the updated quotation with the validity period."],keys:["confirm","lead time","warranty","quotation","validity","email"],tip:"收尾时锁定下一步：谁、什么时候、以什么形式确认。",ref:"Please confirm the lead time, warranty period and validity in your revised quotation."}]},
+{id:"delivery",name:"催交期电话",desc:"订单已延迟一周，你打电话催供应商并要明确日期。",rounds:[
+{en:"Hello, this is Lee from the production department. How can I help you?",zh:"您好，我是生产部的 Lee。有什么可以帮您？",hints:["I am calling about purchase order PO-2026-0315, which is one week behind schedule.","Could you confirm the delivery date for our order?","We need an update on the production status."],keys:["order","behind schedule","delivery","status","update"],tip:"开场报订单号+问题，一句话说清来意。",ref:"I am calling about purchase order PO-2026-0315, which is already one week behind schedule."},
+{en:"Sorry about that. We had a material shortage, but production restarted yesterday. The goods should be ready next week.",zh:"抱歉，之前原材料短缺，但昨天已恢复生产，货物下周应该能备好。",hints:["Next week is too vague. Could you give me an exact date?","Please expedite the order; our project cannot wait.","Can you arrange a partial shipment first?"],keys:["exact date","expedite","partial shipment","cannot wait","confirm"],tip:"对方给模糊时间时，追问 exact date，或提出分批交货。",ref:"Next week is too vague. Could you give me an exact delivery date?"},
+{en:"We can ship half of the order this Friday, and the balance the following Wednesday. Would that work?",zh:"我们可以这周五先发一半，余量下周三发出。这样可以吗？",hints:["Partial shipment is acceptable if the balance follows within one week.","That works, but please confirm it in writing by email.","Please send the packing list before shipment."],keys:["partial","acceptable","writing","email","packing list","confirm"],tip:"接受方案时要求书面确认，避免口头承诺落空。",ref:"Partial shipment is acceptable, but please confirm the dates in writing by email."},
+{en:"Understood, I will send the confirmation email today. Anything else?",zh:"明白，我今天就发确认邮件。还有其他事吗？",hints:["Please also update us daily until the shipment leaves.","That is all. Thank you for your support.","Please note that further delay may incur liquidated damages."],keys:["update","daily","thank","delay","damages"],tip:"结尾明确后续跟进频率，必要时提醒违约条款。",ref:"Please update us daily until the shipment leaves. Thank you."}]},
+{id:"report",name:"项目汇报答疑",desc:"向领导汇报采购进度，回答关于风险和预算的问题。",rounds:[
+{en:"Thanks for joining. Could you give us a quick update on the procurement status?",zh:"感谢参会。请简要汇报一下采购进展。",hints:["The project is on track and 80% of the packages have been awarded.","We have completed the technical evaluation and are in commercial negotiation.","Overall progress is slightly behind plan due to delayed vendor documents."],keys:["on track","awarded","evaluation","negotiation","progress"],tip:"汇报开场先给结论（on track / behind plan），再给数字。",ref:"The project is on track, and 80% of the procurement packages have been awarded."},
+{en:"What is the biggest risk at the moment?",zh:"目前最大的风险是什么？",hints:["The main risk is the long lead time of the imported valves.","The key risk is price fluctuation of raw materials.","Delivery of the main equipment may be delayed by two weeks."],keys:["main risk","lead time","fluctuation","delayed","risk"],tip:"风险一句话说清，再准备缓解措施。",ref:"The main risk is the long lead time of the imported valves."},
+{en:"How are you mitigating that risk?",zh:"你们如何缓解这个风险？",hints:["We have placed the order early and expedite the vendor weekly.","We are qualifying a second supplier as a backup.","We increased safety stock to cover four weeks."],keys:["early","expedite","second supplier","backup","safety stock"],tip:"缓解措施要具体：提前下单、备选供应商、安全库存。",ref:"We placed the order early and are qualifying a second supplier as a backup."},
+{en:"Good. When do you expect to sign the remaining contracts?",zh:"很好。剩余合同预计什么时候签？",hints:["We expect to sign the remaining contracts by the end of this month.","To sum up, we need a budget decision by this Friday.","The last contract should be signed within two weeks."],keys:["expect","sign","end of this month","decision","weeks"],tip:"给时间承诺用 expect to，留有余地但明确节点。",ref:"We expect to sign the remaining contracts by the end of this month."}]},
+{id:"quality",name:"质量问题沟通",desc:"来料检验发现缺陷，与供应商沟通退货和整改。",rounds:[
+{en:"Hello, I heard there is a quality issue with the latest delivery. Could you share the details?",zh:"您好，听说最新一批货有质量问题，能说一下细节吗？",hints:["We found several defects during incoming inspection.","The valves leaked during pressure testing. Please see the attached report.","Three out of fifty units failed the inspection."],keys:["defects","inspection","leaked","failed","report"],tip:"说质量问题带数据：多少件、什么缺陷、检验环节。",ref:"We found several defects during incoming inspection; three out of fifty units failed pressure testing."},
+{en:"I am sorry to hear that. What would you like us to do?",zh:"很抱歉。您希望我们如何处理？",hints:["The rejected items will be returned at your expense.","Please provide a corrective action report within five working days.","We need replacement goods within two weeks."],keys:["returned","expense","corrective action","replacement","report"],tip:"处理要求一次说全：退货费用、整改报告、换货时限。",ref:"The rejected items will be returned at your expense, and we need a corrective action report within five working days."},
+{en:"We will arrange replacement immediately. How can we prevent this from happening again?",zh:"我们立即安排换货。如何防止再次发生？",hints:["Please strengthen your outgoing inspection before shipment.","All materials must comply with the specifications in Appendix A.","We suggest a third-party inspection for the next batch."],keys:["inspection","comply","specifications","third-party","shipment"],tip:"预防措施落到检验环节和规格标准上。",ref:"Please strengthen outgoing inspection, and all materials must comply with the specifications in Appendix A."},
+{en:"Understood. I will send the report by Friday and confirm the replacement schedule.",zh:"明白。我周五前发报告并确认换货计划。",hints:["Thank you. Please keep us updated on the progress.","That works. We will review the report once received.","Please also confirm who will bear the return freight."],keys:["thank","updated","review","freight","confirm"],tip:"收尾确认时间点和费用归属。",ref:"Thank you. Please keep us updated, and confirm who will bear the return freight."}]},
+{id:"rfqcall",name:"电话询价",desc:"第一次联系新供应商，电话询问价格、交期和起订量。",rounds:[
+{en:"Good morning, ABC Valves. How may I help you?",zh:"早上好，ABC 阀门。有什么可以帮您？",hints:["Good morning, we are sourcing gate valves for a new project.","I would like to request a quotation for gate valves DN80.","Could you connect me with your sales department?"],keys:["sourcing","quotation","gate valves","sales","project"],tip:"开场说明身份来意：sourcing + 物料 + 项目。",ref:"Good morning, we are sourcing gate valves DN80 for a new project and would like a quotation."},
+{en:"Sure. How many units do you need, and what is your target delivery date?",zh:"好的。您需要多少台，目标交期是什么时候？",hints:["We need 200 units, delivered by the end of March.","The first batch is 200 units, with more to follow.","Quantity is 200 pcs for the first order."],keys:["units","delivered","batch","quantity","pcs"],tip:"数量和交期一次说清，方便对方报价。",ref:"We need 200 units for the first batch, delivered by the end of March."},
+{en:"Our standard lead time is six weeks. Would you like a CIF or EXW quotation?",zh:"我们的标准交期是六周。您要 CIF 还是 EXW 报价？",hints:["Please quote on a CIF Shanghai basis.","CIF Shanghai, including packing and delivery charges.","What is your minimum order quantity?"],keys:["cif","shanghai","including","minimum order","basis"],tip:"贸易术语+目的港说完整，避免后续扯皮。",ref:"Please quote on a CIF Shanghai basis, including packing and delivery charges."},
+{en:"No problem. I will send the quotation by email tomorrow. May I have your email address?",zh:"没问题。我明天邮件发报价。能给我您的邮箱吗？",hints:["Please send it to my email, and confirm the validity period.","I will share my email after this call. Thank you.","Please also attach the technical datasheet."],keys:["email","validity","datasheet","attach","thank"],tip:"结尾确认报价形式、有效期和附带文件。",ref:"Please send the quotation by email and confirm its validity period. Please also attach the datasheet."}]}
+];
+
+/* ---------- 状态 ---------- */
+const store={get(k,d){try{const v=localStorage.getItem("en-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("en-"+k,JSON.stringify(v))}catch(e){}}};
+let favs=new Set(store.get("favs",[])), mastered=new Set(store.get("mastered",[]));
+let daily=store.get("daily",{}); // {date:count}
+let streak=store.get("streak",{last:"",days:0});
+const todayStr=()=>new Date().toISOString().slice(0,10);
+function bumpDaily(){const t=todayStr();daily[t]=(daily[t]||0)+1;store.set("daily",daily);
+  if(streak.last!==t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);streak.days=(streak.last===y)?streak.days+1:1;streak.last=t;store.set("streak",streak);}}
+const $=s=>document.querySelector(s);
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function copyText(txt){try{await navigator.clipboard.writeText(txt);toast("已复制");}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("已复制");}catch(_){toast("复制失败，请长按选择");}ta.remove();}}
+/* ---------- TTS ---------- */
+function speak(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.92;const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){toast("当前浏览器不支持朗读");}}
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+/* ---------- 语音识别 ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+async function recognize(onStatus){
+  if(!SR){onStatus("当前浏览器不支持语音识别（建议用 Android Chrome 打开本页），可以打字回答。","err");return null;}
+  onStatus("正在请求麦克风授权…","");
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});stream.getTracks().forEach(t=>t.stop());}
+  catch(e){onStatus("麦克风授权被拒绝。请在浏览器地址栏左侧的站点设置里允许麦克风，或到系统设置开启本浏览器的麦克风权限后重试。","err");return null;}
+  return await new Promise(resolve=>{
+    const rec=new SR();rec.lang="en-US";rec.interimResults=false;rec.maxAlternatives=1;
+    let done=false;const finish=v=>{if(!done){done=true;resolve(v);}};
+    rec.onstart=()=>onStatus("正在听，请说英文…（说完自动识别）","ok");
+    rec.onresult=e=>{const txt=e.results[0][0].transcript;onStatus("识别结果："+txt,"ok");finish(txt);};
+    rec.onerror=e=>{const map={"not-allowed":"麦克风权限被拒绝，请在站点设置中允许麦克风。","no-speech":"没听到声音，请靠近手机再说一次。","audio-capture":"找不到麦克风设备。","network":"语音识别需要联网，请检查网络后重试。","aborted":"识别已取消。"};onStatus(map[e.error]||("识别出错："+e.error),"err");finish(null);};
+    rec.onend=()=>finish(null);
+    try{rec.start();}catch(e){onStatus("启动识别失败，请重试。","err");finish(null);}
+    setTimeout(()=>{try{rec.stop();}catch(e){}},15000);
+  });
+}
+/* ---------- 导航 ---------- */
+const TABS=[["today","今日","M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10"],["phrases","句库","M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13zM4 19.5A2.5 2.5 0 006.5 22H20v-5"],["templates","模板","M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6M9 13h6M9 17h6"],["practice","练习","M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"],["vocab","词汇","M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"],["about","说明","M12 22a10 10 0 100-20 10 10 0 000 20zM12 16v-5M12 8h.01"]];
+$("#tabs").innerHTML=TABS.map(([id,label,d])=>`<button data-tab="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${label}</button>`).join("");
+function showTab(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));window.scrollTo(0,0);render[id]&&render[id]();}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+/* ---------- 今日 ---------- */
+const render={};
+render.today=function(){
+  const t=todayStr(),done=daily[t]||0,goal=10;
+  const dayIdx=Math.floor(Date.now()/864e5)%PHRASES.length;const p=PHRASES[dayIdx];
+  $("#page-today").innerHTML=`
+  <div class="card"><h2>今日目标</h2>
+    <div class="stats"><div class="stat"><b>${Math.min(done,goal)}/${goal}</b><span>今日练习</span></div>
+    <div class="stat"><b>${streak.days||0}</b><span>连续天数</span></div>
+    <div class="stat"><b>${mastered.size}/${VOCAB.length}</b><span>已掌握词汇</span></div></div>
+    <div class="bar"><i style="width:${Math.min(100,done/goal*100)}%"></i></div>
+    <p class="muted">${done>=goal?"今日目标已完成，继续保持！":"做选择题、跟读、对话、标记词汇都计入今日目标。"}</p></div>
+  <div class="card"><h2>今日句 · ${esc(p[0])}</h2><div class="en">${esc(p[1])}</div><div class="zh">${esc(p[2])}</div><div class="tip">${esc(p[3])}</div>
+    <div class="row" style="margin-top:12px"><button class="primary" id="t-speak">朗读跟读</button><button id="t-copy">复制</button><button id="t-shadow">去跟读练习</button></div></div>
+  <div class="card"><h2>快速开始</h2><div class="row">
+    <button data-go="practice" data-mode="dialogue">口语对话</button><button data-go="practice" data-mode="shadow">跟读练习</button>
+    <button data-go="practice" data-mode="quiz">选择题</button><button data-go="templates">邮件模板</button><button data-go="vocab">词汇闪卡</button></div>
+    <p class="muted">口语练习请用手机浏览器（推荐 Chrome）打开本页，点麦克风时允许授权。添加到主屏幕后和 app 一样方便。</p></div>`;
+  $("#t-speak").onclick=()=>speak(p[1]);$("#t-copy").onclick=()=>copyText(p[1]);
+  $("#t-shadow").onclick=()=>{practiceMode="shadow";shadowIdx=dayIdx;showTab("practice");};
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{if(b.dataset.mode)practiceMode=b.dataset.mode;showTab(b.dataset.go);});
+};
+/* ---------- 句库 ---------- */
+let phraseCat="全部";
+render.phrases=function(){
+  const cats=["全部","收藏",...new Set(PHRASES.map(p=>p[0]))];
+  const list=PHRASES.map((p,i)=>[p,i]).filter(([p,i])=>phraseCat==="全部"||(phraseCat==="收藏"?favs.has(i):p[0]===phraseCat));
+  $("#page-phrases").innerHTML=`<div class="chips">${cats.map(c=>`<button data-cat="${esc(c)}" class="${c===phraseCat?"on":""}">${esc(c)}</button>`).join("")}</div>`+
+   (list.length?list.map(([p,i])=>`<div class="card"><div class="muted">${esc(p[0])}</div><div class="en">${esc(p[1])}</div><div class="zh">${esc(p[2])}</div><div class="tip">${esc(p[3])}</div>
+    <div class="row" style="margin-top:10px"><button data-speak="${i}">朗读</button><button data-copy="${i}">复制</button><button data-fav="${i}" class="fav ${favs.has(i)?"on":""}">${favs.has(i)?"★ 已收藏":"☆ 收藏"}</button></div></div>`).join("")
+   :`<div class="card"><p class="muted">这里还没有句子。${phraseCat==="收藏"?"在句库里点 ☆ 收藏常用句。":""}</p></div>`);
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{phraseCat=b.dataset.cat;render.phrases();});
+  document.querySelectorAll("[data-speak]").forEach(b=>b.onclick=()=>speak(PHRASES[+b.dataset.speak][1]));
+  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText(PHRASES[+b.dataset.copy][1]));
+  document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const i=+b.dataset.fav;favs.has(i)?favs.delete(i):favs.add(i);store.set("favs",[...favs]);render.phrases();});
+};
+/* ---------- 模板 ---------- */
+let tplId=TEMPLATES[0].id;
+render.templates=function(){
+  const tpl=TEMPLATES.find(t=>t.id===tplId);
+  $("#page-templates").innerHTML=`<div class="chips">${TEMPLATES.map(t=>`<button data-tpl="${t.id}" class="${t.id===tplId?"on":""}">${t.name}</button>`).join("")}</div>
+  <div class="card"><h2>${tpl.name}</h2><p class="muted">填空后自动生成可直接发送的英文邮件。</p>
+  ${tpl.fields.map(([k,label,ph])=>`<label>${label}</label><input data-field="${k}" placeholder="${esc(ph)}" value="${esc(ph)}">`).join("")}
+  <pre class="out" id="tpl-out"></pre>
+  <div class="row" style="margin-top:12px"><button class="primary" id="tpl-copy">复制全文</button><button id="tpl-speak">朗读正文</button></div></div>`;
+  const update=()=>{const f={};document.querySelectorAll("[data-field]").forEach(i=>f[i.dataset.field]=i.value.trim()||i.placeholder);const m=tpl.make(f);$("#tpl-out").textContent="Subject: "+m.subject+"\n\n"+m.body;return m;};
+  update();
+  document.querySelectorAll("[data-field]").forEach(i=>i.oninput=update);
+  document.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{tplId=b.dataset.tpl;render.templates();});
+  $("#tpl-copy").onclick=()=>copyText($("#tpl-out").textContent);
+  $("#tpl-speak").onclick=()=>speak(update().body);
+};
+/* ---------- 词汇 ---------- */
+let vocabIdx=0,vocabFlip=false;
+render.vocab=function(){
+  const v=VOCAB[vocabIdx];
+  $("#page-vocab").innerHTML=`<div class="card"><div class="muted">词汇闪卡 ${vocabIdx+1} / ${VOCAB.length} · 已掌握 ${mastered.size}</div>
+   <div class="flash" id="flash">${vocabFlip?`<div class="word">${esc(v[2])}</div><div class="zh">${esc(v[0])} ${esc(v[1])}</div>`:`<div class="word">${esc(v[0])}</div><div class="phon">${esc(v[1])}</div><div class="muted" style="margin-top:10px">点卡片看中文</div>`}</div>
+   <div class="row" style="justify-content:center">
+     <button id="v-speak">朗读</button>
+     <button id="v-know" class="${mastered.has(vocabIdx)?"on":""}">${mastered.has(vocabIdx)?"✓ 已掌握":"认识了"}</button>
+     <button id="v-next" class="primary">下一个</button></div></div>`;
+  $("#flash").onclick=()=>{vocabFlip=!vocabFlip;render.vocab();};
+  $("#v-speak").onclick=e=>{e.stopPropagation();speak(v[0]);};
+  $("#v-know").onclick=()=>{if(!mastered.has(vocabIdx)){mastered.add(vocabIdx);store.set("mastered",[...mastered]);bumpDaily();}vocabFlip=false;vocabIdx=(vocabIdx+1)%VOCAB.length;render.vocab();};
+  $("#v-next").onclick=()=>{vocabFlip=false;vocabIdx=(vocabIdx+1)%VOCAB.length;render.vocab();};
+};
+/* ---------- 练习 ---------- */
+let practiceMode="quiz",quizIdx=0,quizPicked=null,shadowIdx=0,dialogue=null;
+render.practice=function(){
+  const modes=[["quiz","选择题"],["shadow","跟读练习"],["dialogue","口语对话"]];
+  $("#page-practice").innerHTML=`<div class="chips">${modes.map(([m,l])=>`<button data-mode="${m}" class="${m===practiceMode?"on":""}">${l}</button>`).join("")}</div><div id="practice-body"></div>`;
+  document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{practiceMode=b.dataset.mode;dialogue=null;render.practice();});
+  ({quiz:renderQuiz,shadow:renderShadow,dialogue:renderDialogue}[practiceMode])();
+};
+function renderQuiz(){
+  const q=QUIZ[quizIdx];
+  $("#practice-body").innerHTML=`<div class="card"><div class="muted">选择题 ${quizIdx+1} / ${QUIZ.length}</div>
+   <h3 style="margin-top:8px">${esc(q[0])}</h3>
+   ${q[1].map((o,i)=>`<button class="opt ${quizPicked!==null?(i===q[2]?"right":i===quizPicked?"wrong":""):""}" data-opt="${i}">${esc(o)}</button>`).join("")}
+   ${quizPicked!==null?`<div class="explain">${quizPicked===q[2]?"✅ 答对了。":"❌ 再想想，正确答案已标绿。"}${esc(q[3])}</div>
+   <div class="row" style="margin-top:12px"><button class="primary" id="q-next">${quizIdx===QUIZ.length-1?"重新开始":"下一题"}</button></div>`:""}</div>`;
+  document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{if(quizPicked!==null)return;quizPicked=+b.dataset.opt;bumpDaily();renderQuiz();});
+  const n=$("#q-next");if(n)n.onclick=()=>{quizIdx=(quizIdx+1)%QUIZ.length;quizPicked=null;renderQuiz();};
+}
+function normWords(s){return s.toLowerCase().replace(/[^a-z0-9\s']/g," ").split(/\s+/).filter(Boolean);}
+function renderShadow(){
+  const p=PHRASES[shadowIdx];
+  $("#practice-body").innerHTML=`<div class="card"><div class="muted">跟读 · ${esc(p[0])}（${shadowIdx+1}/${PHRASES.length}）</div>
+   <div class="en" style="margin-top:8px">${esc(p[1])}</div><div class="zh">${esc(p[2])}</div>
+   <div class="row" style="margin-top:12px"><button id="s-listen">▶ 听原句</button>
+   <button class="mic" id="s-mic" aria-label="点我跟读"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 19v3"/></svg></button>
+   <button id="s-next">换一句</button></div>
+   <div class="status" id="s-status">先听原句，再点麦克风跟读，识别后逐词打分。</div>
+   <div id="s-result"></div></div>`;
+  $("#s-listen").onclick=()=>speak(p[1]);
+  $("#s-next").onclick=()=>{shadowIdx=(shadowIdx+1)%PHRASES.length;renderShadow();};
+  $("#s-mic").onclick=async()=>{
+    const st=$("#s-status"),mic=$("#s-mic");mic.classList.add("rec");
+    const txt=await recognize((m,c)=>{st.textContent=m;st.className="status "+(c||"");});
+    mic.classList.remove("rec");
+    if(!txt)return;
+    const target=normWords(p[1]),said=new Set(normWords(txt));
+    let hit=0;const html=target.map(w=>{const ok=said.has(w);if(ok)hit++;return `<span class="${ok?"word-ok":"word-bad"}">${esc(w)}</span>`;}).join(" ");
+    const score=Math.round(hit/target.length*100);bumpDaily();
+    $("#s-result").innerHTML=`<div class="explain">你读的是：${esc(txt)}<br>逐词对照：${html}<br><b>得分 ${score}</b>（读对 ${hit}/${target.length} 个词）${score>=80?"，很棒！":score>=50?"，再听一遍原句跟读一次。":"，先听原句，慢速跟读。"}</div>`;
+  };
+}
+/* ---------- 口语对话（脚本化） ---------- */
+function renderDialogue(){
+  const body=$("#practice-body");
+  if(!dialogue){
+    body.innerHTML=`<div class="card"><h2>口语对话</h2><p class="muted">选一个场景：对方先用英文提问（只播声音，不显示文字，练听力），你点麦克风开口回答或打字。回答后显示问题文字和教练提示。独立版为预置脚本对话；AI 实时对话和 AI 批改请在 Muse 内的「采购商业英语练习」里使用。</p></div>`+
+     DIALOGUES.map(d=>`<button class="scenario" data-scene="${d.id}"><b>${d.name}</b><span>${d.desc}（${d.rounds.length} 轮）</span></button>`).join("");
+    document.querySelectorAll("[data-scene]").forEach(b=>b.onclick=()=>{dialogue={scene:DIALOGUES.find(d=>d.id===b.dataset.scene),round:0,history:[],revealed:false,scores:[]};renderDialogue();setTimeout(()=>speak(dialogue.scene.rounds[0].en),350);});
+    return;
+  }
+  const d=dialogue,sc=d.scene;
+  if(d.round>=sc.rounds.length){
+    const avg=d.scores.length?Math.round(d.scores.reduce((a,b)=>a+b,0)/d.scores.length):0;
+    body.innerHTML=`<div class="card"><h2>${sc.name} · 完成</h2>
+     <div class="stats"><div class="stat"><b>${avg}</b><span>平均得分</span></div><div class="stat"><b>${sc.rounds.length}</b><span>对话轮数</span></div><div class="stat"><b>${d.scores.filter(s=>s>=60).length}</b><span>达标轮次</span></div></div>
+     <p class="muted" style="margin-top:12px">${avg>=70?"表达已经能撑起真实场景了，继续保持每天一轮。":avg>=40?"能开口就是进步，建议对照参考表达再练一遍这个场景。":"建议先看句库和参考句型，跟着朗读几遍再来对话。"}</p>
+     <div class="row"><button class="primary" id="d-again">再练一次</button><button id="d-back">换个场景</button></div></div>`;
+    $("#d-again").onclick=()=>{dialogue={scene:sc,round:0,history:[],revealed:false,scores:[]};renderDialogue();setTimeout(()=>speak(sc.rounds[0].en),350);};
+    $("#d-back").onclick=()=>{dialogue=null;renderDialogue();};
+    return;
+  }
+  const r=sc.rounds[d.round];
+  body.innerHTML=`
+   ${d.history.map(h=>`<div class="bubble them"><div class="en" style="font-size:15px">${esc(h.en)}</div><div class="zh">${esc(h.zh)}</div></div>
+     <div class="bubble me">${esc(h.answer)}</div>
+     <div class="coach"><b>教练提示</b>（本轮 ${h.score} 分）：${esc(h.feedback)}<br>参考表达：${esc(h.ref)}<br><span class="muted">${esc(h.tip)}</span></div>`).join("")}
+   <div class="card"><div class="muted">${sc.name} · 第 ${d.round+1}/${sc.rounds.length} 轮</div>
+    ${d.revealed?`<div class="en" style="margin-top:8px">${esc(r.en)}</div><div class="zh">${esc(r.zh)}</div>`
+      :`<p class="muted" style="margin-top:8px">对方提问中，先听再回答（文字已隐藏，回答后显示）。</p>`}
+    <div class="row" style="margin-top:10px"><button id="d-listen">▶ ${d.revealed?"再听一遍":"重听问题"}</button>
+    ${d.revealed?"":`<button id="d-reveal">听不清，查看文字</button>`}</div>
+    <p class="muted" style="margin-top:14px">💡 没思路？点一句参考句型填入输入框：</p>
+    ${r.hints.map((h,i)=>`<button class="hintbtn" data-hint="${i}">${esc(h)}</button>`).join("")}
+    <div class="status" id="d-status"></div>
+    <div class="sendrow" style="margin-top:10px">
+      <button class="mic" id="d-mic" aria-label="点麦克风说话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 19v3"/></svg></button>
+      <textarea id="d-input" rows="2" placeholder="点麦克风说话，或打字回复…"></textarea>
+      <button class="primary" id="d-send" style="height:54px;border-radius:14px">发送</button></div>
+    <div class="row" style="margin-top:10px"><button id="d-quit">结束对话</button></div></div>`;
+  $("#d-listen").onclick=()=>speak(r.en);
+  const rv=$("#d-reveal");if(rv)rv.onclick=()=>{d.revealed=true;renderDialogue();};
+  document.querySelectorAll("[data-hint]").forEach(b=>b.onclick=()=>{$("#d-input").value=r.hints[+b.dataset.hint];$("#d-input").focus();});
+  $("#d-quit").onclick=()=>{dialogue=null;renderDialogue();};
+  $("#d-mic").onclick=async()=>{
+    const st=$("#d-status"),mic=$("#d-mic");mic.classList.add("rec");
+    const txt=await recognize((m,c)=>{st.textContent=m;st.className="status "+(c||"");});
+    mic.classList.remove("rec");
+    if(txt)$("#d-input").value=txt;
+  };
+  $("#d-send").onclick=()=>{
+    const ans=$("#d-input").value.trim();
+    if(!ans){toast("先说一句或打一句英文再发送");return;}
+    const low=" "+ans.toLowerCase()+" ";
+    const hit=r.keys.filter(k=>low.includes(k.toLowerCase())).length;
+    const words=normWords(ans).length;
+    let score=Math.min(100,Math.round(hit/Math.max(2,Math.min(r.keys.length,4))*70)+(words>=6?30:words>=3?18:8));
+    const feedback=hit>=2?"抓住了本轮关键信息，表达方向正确。":hit===1?"提到了一个关键点，可以再补充细节让回答更完整。":"没有命中本轮关键信息，对照参考表达看看该怎么回应。";
+    d.history.push({en:r.en,zh:r.zh,answer:ans,score,feedback,ref:r.ref,tip:r.tip});
+    d.scores.push(score);d.round++;d.revealed=false;bumpDaily();
+    renderDialogue();
+    if(d.round<sc.rounds.length)setTimeout(()=>speak(sc.rounds[d.round].en),500);
+    window.scrollTo(0,document.body.scrollHeight);
+  };
+}
+/* ---------- 说明 ---------- */
+render.about=function(){
+  $("#page-about").innerHTML=`<div class="card"><h2>关于这个独立版</h2>
+   <p class="muted">这是「采购商业英语练习」的独立网页版（PWA），挂在你的 GitHub Pages 上，用手机浏览器打开即可，麦克风授权和语音识别走浏览器标准能力。进度、收藏、词汇掌握情况保存在本机浏览器里。</p>
+   <h3 style="margin-top:14px">添加到手机桌面</h3>
+   <p class="muted">Android Chrome 打开本页 → 右上角菜单（⋮）→「添加到主屏幕」或「安装应用」→ 添加。之后桌面上就有「采购英语」图标，点开全屏运行，离线也能打开（已缓存）。</p>
+   <h3 style="margin-top:14px">与 Muse 内版本的区别</h3>
+   <p class="muted">独立版没有后端和 AI 接口：口语对话是预置脚本（关键词反馈），<b>AI 实时对话和 AI 批改在独立版不可用</b>，请在 Muse 内的「采购商业英语练习」中使用那两个功能。句库、模板、词汇、选择题、跟读打分在独立版都可正常使用。</p>
+   <h3 style="margin-top:14px">麦克风没反应怎么办</h3>
+   <p class="muted">1）确认用 Chrome 打开（微信等内置浏览器多半不支持语音识别）；2）点麦克风时在弹窗里选「允许」；3）若曾拒绝，点地址栏左侧图标 → 权限 → 麦克风改为允许；4）语音识别需要联网。</p></div>`;
+};
+/* ---------- 启动 ---------- */
+showTab("today");
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+</script>
+</body>
+</html>
