@@ -54,7 +54,7 @@ button { font: inherit; }
   font-weight: 800; font-size: 19px; color: #fff;
 }
 .brand-text { font-weight: 800; letter-spacing: .06em; line-height: 1.1; }
-.brand-text small { display: block; font-weight: 400; font-size: 11px; color: var(--muted); letter-spacing: .02em; }
+.brand-text small { display: block; font-weight: 400; font-size: 11px; color: rgba(255,255,255,.88); letter-spacing: .02em; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
 .account { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .user-chip {
   display: none; color: var(--accent); font-weight: 600; font-size: 14px;
@@ -78,7 +78,7 @@ button { font: inherit; }
   letter-spacing: .02em; text-shadow: 0 4px 30px rgba(0,0,0,.35);
   font-variant-numeric: tabular-nums;
 }
-#date { margin-top: 8px; color: var(--muted); font-size: 15px; }
+#date { margin-top: 8px; color: rgba(255,255,255,.92); font-size: 15px; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
 
 .search { width: min(640px, 100%); margin: 24px auto 0; }
 .engine-pills { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
@@ -218,7 +218,7 @@ button { font: inherit; }
 .no-match { color: var(--muted); font-size: 14px; padding: 12px 2px; }
 
 /* ---------- 页脚 / 弹窗 / Toast ---------- */
-#foot { margin-top: 34px; color: var(--muted); font-size: 13px; }
+#foot { margin-top: 34px; color: rgba(255,255,255,.92); font-size: 13px; text-shadow: 0 1px 8px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.5); }
 .modal {
   position: fixed; inset: 0; z-index: 10;
   background: rgba(2,6,23,.6); backdrop-filter: blur(6px);
