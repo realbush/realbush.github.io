@@ -1,150 +1,113 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="BUSH 个人导航主页">
-    <meta name="theme-color" content="#0f172a">
-    <link rel="icon" href="image/icon.svg" type="image/svg+xml">
-    <title>
-        BUSH
-    </title>
-    <link rel="stylesheet" type="text/css" href="wzstyle.css?v=2.1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="BUSH 个人导航主页 · 多端消息与文件同步">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" href="image/icon.svg" type="image/svg+xml">
+  <title>BUSH</title>
+  <link rel="stylesheet" href="wzstyle.css?v=2.2.0">
 </head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="https://github.com/realbush/realbush.github.io" target="_blank" rel="noopener">
+      <span class="brand-mark">B</span>
+      <span class="brand-text">BUSH<small>from BUSH</small></span>
+    </a>
+    <nav class="account" aria-label="账号">
+      <span id="user" class="user-chip"></span>
+      <button id="login-button" type="button" class="btn btn-ghost">登录</button>
+      <button id="signup-button" type="button" class="btn btn-primary">注册</button>
+      <button id="signout-button" type="button" class="btn btn-ghost">注销</button>
+    </nav>
+  </header>
 
-<body onload="shijian()">
-    <!-- 标题 -->
-    <div id="title">
-        <div class="icon"></div>
-        <div id="titletext">
-            <a href="https://github.com/realbush/realbush.github.io" target="_blank">from BUSH</a>
-            <p id="user"></p>
-            <div class="container">
-                <button id="login-button" type="button" onclick="openlogin()">登录</button>
-            </div>
-            <div class="container">
-                <button id="signup-button" type="button" onclick="opensignup()">注册</button>
-            </div>
-            <div class="container">
-                <button id="signout-button" type="button" onclick="signout()">注销</button>
-            </div>
-        </div>
-    </div>
-    <!-- 时间 -->
-    <div id="clock">
-        <div id="time"></div>
+  <main class="page">
+    <!-- 时钟 + 搜索 -->
+    <section class="hero">
+      <div id="clock">
+        <div id="time">--:--:--</div>
         <div id="date"></div>
-    </div>
-    <!-- 登录 -->
-    <div class="modal" id="login-modal">
-        <div class="modal-content">
-            <!-- 关闭登录弹窗、&times;表示一个x（关闭按钮） -->
-            <span class="close" onclick="closelogin()">&times;</span>
-            <!-- 登录表格 -->
-            <form>
-                <p class="heading">Login</p>
-                <input type="email" class="in-up" id='username-in' name="email" placeholder="邮箱" autocomplete="email"><br>
-                <input type="password" class="in-up" id='password-in' name="password" placeholder="password"><br>
-                <button type="button" class="in-up-button" onclick="login()">Login</button>
-            </form>
+      </div>
+      <form id="search-form" class="search" target="_blank" rel="noopener">
+        <div id="engine-pills" class="engine-pills" role="tablist" aria-label="搜索引擎"></div>
+        <div class="search-row">
+          <input id="search-input" type="search" autocomplete="off" autofocus
+                 placeholder="搜点什么，回车打开">
+          <button type="submit" class="search-go" aria-label="搜索">→</button>
         </div>
-    </div>
-    <div class="modal" id="signup-modal">
-        <div class="modal-content">
-            <!-- 关闭注册弹窗、&times;表示一个x（关闭按钮） -->
-            <span class="close" onclick="closesignup()">&times;</span>
-            <!-- 注册表格 -->
-            <form>
-                <p class="heading">Sign up</p>
-                <input type="email" class="in-up" id="username-up" name="email" placeholder="邮箱（注册后多端通用）" autocomplete="email"><br>
-                <input type="password" class="in-up" id="password-up" name="password" placeholder="password"><br>
-                <button type="button" class="in-up-button" onclick="signup()">Sign up</button>
-            </form>
-        </div>
-    </div>
+      </form>
+    </section>
 
-    <!-- 搜索栏 -->
-    <div id="bush-searchs">
-        <select id="Search-Engines" onchange="SE()">
-            <option value="bing">bing</option>
-            <option value="google">google</option>
-            <option value="baidu">baidu</option>
-            <option value="qetal">qetal</option>
-            <option value="sogou">sogou</option>
-        </select>
-        <form action="https://www.google.com/search" target="_blank" method="get">
-            <input id="google" type="hidden" class="search-input" name="q" placeholder="你要google干点啥">
-        </form>
-        <form action="https://www.bing.com/search" target="_blank" method="get">
-            <input id="bing" type="text" class="search-input" name="q" placeholder="你要bing干点啥" autofocus>
-        </form>
-        <form action="https://www.baidu.com/s" target="_blank" method="get">
-            <input id="baidu" type="hidden" class="search-input" name="wd" placeholder="你要baidu干点啥">
-        </form>
-        <form action="https://www.petalsearch.com/search" target="_blank" method="get">
-            <input id="qetal" type="hidden" class="search-input" name="query" placeholder="你要qetal干点啥">
-        </form>
-        <form action="https://www.sogou.com/web" target="_blank" method="get">
-            <input id="sogou" type="hidden" class="search-input" name="query" placeholder="你要sogou干点啥">
-        </form>
-    </div>
-    <!-- 实时信息 -->
-    <div id="massages">
-        <div id="massages_out"></div>
-        <div id="files-bar">
-            <button id="upload-button" type="button">📎 发送文件</button>
-            <span class="files-hint">也可拖拽 / 粘贴文件到这里，单个 ≤50MB</span>
-            <input id="file-input" type="file" multiple hidden>
+    <div class="layout">
+      <!-- 多端同步：消息 + 文件 -->
+      <section id="massages" class="panel sync-panel" aria-label="多端同步">
+        <div class="panel-head">
+          <h2>多端同步</h2>
+          <span id="sync-status" class="sync-status"><i class="dot"></i>未登录</span>
         </div>
-        <div id="files-list"></div>
-        <div id="massages_in">
-            <input id="in" placeholder="发消息给其他设备，回车发送（- 删最新一条）">
+
+        <div id="massages_out" class="messages" aria-live="polite"></div>
+
+        <div class="files-head">
+          <h3>文件</h3>
+          <span id="files-count" class="muted"></span>
         </div>
-    </div>
-    <!-- 各种网站 -->
-    <div id="bush-webs">
-        <div id="hangs">
-            <button class="hang" onclick="window.open('https://www.bilibili.com/')">b站</button>
-            <button class="hang" onclick="window.open('https://www.douyin.com/')">抖音</button>
-            <button class="hang" onclick="window.open('https://www.huya.com/lpl')">lpl</button>
-            <button class="hang" onclick="window.open('https://www.bing.com/')">bing</button>
-            <button class="hang" onclick="window.open('https://mail.qq.com/')">qq邮箱</button>
-            <button class="hang" onclick="window.open('https://mail.google.com/')">gmail</button>
-            <button class="hang" onclick="window.open('https://zhaopin.sgcc.com.cn/')">国网招聘</button>
-            <button class="hang" onclick="window.open('https://www.runoob.com/')">菜鸟</button>
-            <button class="hang" onclick="window.open('https://uiverse.io/')">css设计</button>
-            <button class="hang" onclick="window.open('https://www.ketangpai.com/')">课堂派</button>
-            <button class="hang" onclick="window.open('https://snapdrop.net/')">文件传输</button>
-            <button class="hang" onclick="window.open('https://www.zhihu.com/')">知乎</button>
-            <button class="hang" onclick="window.open('https://www.cnki.net/')">知网</button>
-            <button class="hang" onclick="window.open('https://fanyi.baidu.com/')">百度翻译</button>
-            <button class="hang" onclick="window.open('https://jwxt.ncepu.edu.cn/jsxsd/')">学生服务平台</button>
-            <button class="hang" onclick="window.open('https://www.google.com/')">google</button>
-            <button class="hang" onclick="window.open('https://books.google.com/')">google图书</button>
-            <button class="hang" onclick="window.open('https://chatgpt.com')">chat</button>
-            <button class="hang" onclick="window.open('https://cv2.work/')">vpn</button>
-            <button class="hang" onclick="window.open('https://sms-activate.org/')">sms</button>
-            <button class="hang" onclick="window.open('https://www.ilovepdf.com/')">文档转换</button>
-            <button class="hang" onclick="window.open('https://vscode.dev/')">vscode</button>
-            <button class="hang" onclick="window.open('https://www.svgbackgrounds.com/')">css背景</button>
-            <button class="hang" onclick="window.open('https://supabase.com/dashboard')">后端云</button>
-            <button class="hang" onclick="window.open('https://www.notion.so/')">notion ai</button>
-            <button class="hang" onclick="window.open('https://mail.163.com/')">163</button>
-            <button class="hang" onclick="window.open('https://aacell.me/bush')">bush电池</button>
-            <button class="hang" onclick="window.open('https://xiumi.us/')">秀米</button>
-            <button class="hang" onclick="window.open('https://mp.weixin.qq.com/')">微信公众平台</button>
-            <button class="hang" onclick="window.open('https://boardmix.cn/')">博思白板</button>
-            <button class="hang" onclick="window.open('http://ps.gzqizhen.com/')">在线ps</button>
-            <button class="hang" onclick="window.open('http://vs.vivo.com/')">互传</button>
+        <div id="files-list" class="files-list"></div>
+
+        <form id="composer" class="composer">
+          <button id="upload-button" type="button" class="icon-btn" title="发送文件（也可拖拽 / 粘贴）">📎</button>
+          <input id="file-input" type="file" multiple hidden>
+          <input id="in" type="text" autocomplete="off"
+                 placeholder="发消息给其他设备，回车发送">
+          <button id="send-button" type="submit" class="btn btn-primary">发送</button>
+        </form>
+        <p class="composer-hint">拖拽或粘贴文件到此面板即可发送 · 单个 ≤50MB · 输入 <code>-</code> 删除最新一条</p>
+      </section>
+
+      <!-- 快捷入口（数据驱动，见 wzjs.js 的 SHORTCUTS） -->
+      <section class="panel links-panel" aria-label="快捷入口">
+        <div class="panel-head">
+          <h2>快捷入口</h2>
+          <input id="link-filter" type="search" placeholder="筛选…" autocomplete="off">
         </div>
+        <div id="shortcut-groups"></div>
+      </section>
     </div>
-    <!-- 页脚 -->
-    <p id="foot">
-        <script>
-            document.write("version:2.1.0");
-        </script>
-    </p>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="wzjs.js?v=2.1.0"></script>
+  </main>
+
+  <footer id="foot">version:2.2.0 · Supabase 多端同步</footer>
+
+  <!-- 登录 / 注册 -->
+  <div class="modal" id="login-modal" hidden>
+    <div class="modal-content">
+      <button class="close" type="button" data-close aria-label="关闭">&times;</button>
+      <form id="login-form">
+        <p class="heading">登录</p>
+        <input type="email" class="in-up" id="username-in" placeholder="邮箱" autocomplete="email" required>
+        <input type="password" class="in-up" id="password-in" placeholder="密码" autocomplete="current-password" required>
+        <button type="submit" class="in-up-button">Login</button>
+        <p class="modal-switch">还没有账号？<button type="button" class="link-btn" id="goto-signup">去注册</button></p>
+      </form>
+    </div>
+  </div>
+  <div class="modal" id="signup-modal" hidden>
+    <div class="modal-content">
+      <button class="close" type="button" data-close aria-label="关闭">&times;</button>
+      <form id="signup-form">
+        <p class="heading">注册</p>
+        <input type="email" class="in-up" id="username-up" placeholder="邮箱（注册后多端通用）" autocomplete="email" required>
+        <input type="password" class="in-up" id="password-up" placeholder="密码（至少 6 位）" autocomplete="new-password" required>
+        <button type="submit" class="in-up-button">Sign up</button>
+        <p class="modal-switch">已有账号？<button type="button" class="link-btn" id="goto-login">去登录</button></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="wzjs.js?v=2.2.0"></script>
 </body>
 </html>

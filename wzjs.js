@@ -1,4 +1,4 @@
-// BUSH 2.1.0 — Supabase 后端
+// BUSH 2.2.0 — Supabase 后端 + 结构化前端（数据驱动的搜索/快捷入口）
 // 多端邮箱登录 + 记录实时同步（Realtime）+ 私有文件收发（Storage）
 // publishable key 本身是公开的，数据安全靠数据库 RLS 与存储策略：每人只能访问自己的数据。
 var SUPABASE_URL = "https://nbshrgtqrozddoqkogel.supabase.co";
@@ -8,13 +8,122 @@ var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 var currentUser = null;
 var realtimeChannel = null;
 
-// ---------- 搜索引擎 ----------
-function SE() {
-  var engines = ["google", "baidu", "bing", "qetal", "sogou"];
-  var selected = document.getElementById("Search-Engines").value;
-  engines.forEach(function (name) {
-    document.getElementById(name).type = name === selected ? "text" : "hidden";
+// ---------- 搜索引擎（配置驱动） ----------
+var ENGINES = [
+  { id: "bing",   label: "bing",   action: "https://www.bing.com/search",       param: "q" },
+  { id: "google", label: "google", action: "https://www.google.com/search",     param: "q" },
+  { id: "baidu",  label: "百度",    action: "https://www.baidu.com/s",           param: "wd" },
+  { id: "petal",  label: "花瓣",    action: "https://www.petalsearch.com/search", param: "query" },
+  { id: "sogou",  label: "搜狗",    action: "https://www.sogou.com/web",         param: "query" }
+];
+var currentEngine = ENGINES[0];
+(function initSearch() {
+  var pills = document.getElementById("engine-pills");
+  var form = document.getElementById("search-form");
+  var input = document.getElementById("search-input");
+  function apply(engine) {
+    currentEngine = engine;
+    form.action = engine.action;
+    input.name = engine.param;
+    input.placeholder = "你要 " + engine.label + " 干点啥";
+    Array.prototype.forEach.call(pills.children, function (p) {
+      p.classList.toggle("active", p.dataset.id === engine.id);
+    });
+    try { localStorage.setItem("bush-engine", engine.id); } catch (e) {}
+  }
+  ENGINES.forEach(function (engine) {
+    var pill = document.createElement("button");
+    pill.type = "button";
+    pill.className = "engine-pill";
+    pill.dataset.id = engine.id;
+    pill.textContent = engine.label;
+    pill.addEventListener("click", function () { apply(engine); input.focus(); });
+    pills.appendChild(pill);
   });
+  var saved = null;
+  try { saved = localStorage.getItem("bush-engine"); } catch (e) {}
+  apply(ENGINES.filter(function (e) { return e.id === saved; })[0] || ENGINES[0]);
+})();
+
+// ---------- 快捷入口（数据驱动 + 分组 + 筛选） ----------
+var SHORTCUTS = [
+  { group: "常用", links: [
+    ["b站", "https://www.bilibili.com/"], ["抖音", "https://www.douyin.com/"],
+    ["lpl", "https://www.huya.com/lpl"], ["知乎", "https://www.zhihu.com/"],
+    ["chat", "https://chatgpt.com"], ["google", "https://www.google.com/"],
+    ["bing", "https://www.bing.com/"], ["notion ai", "https://www.notion.so/"]
+  ]},
+  { group: "邮箱", links: [
+    ["qq邮箱", "https://mail.qq.com/"], ["gmail", "https://mail.google.com/"],
+    ["163", "https://mail.163.com/"]
+  ]},
+  { group: "学习", links: [
+    ["菜鸟", "https://www.runoob.com/"], ["课堂派", "https://www.ketangpai.com/"],
+    ["知网", "https://www.cnki.net/"], ["百度翻译", "https://fanyi.baidu.com/"],
+    ["学生服务平台", "https://jwxt.ncepu.edu.cn/jsxsd/"],
+    ["google图书", "https://books.google.com/"], ["国网招聘", "https://zhaopin.sgcc.com.cn/"]
+  ]},
+  { group: "工具", links: [
+    ["文件传输", "https://snapdrop.net/"], ["互传", "http://vs.vivo.com/"],
+    ["文档转换", "https://www.ilovepdf.com/"], ["vscode", "https://vscode.dev/"],
+    ["在线ps", "http://ps.gzqizhen.com/"], ["秀米", "https://xiumi.us/"],
+    ["微信公众平台", "https://mp.weixin.qq.com/"], ["博思白板", "https://boardmix.cn/"],
+    ["css设计", "https://uiverse.io/"], ["css背景", "https://www.svgbackgrounds.com/"]
+  ]},
+  { group: "其他", links: [
+    ["vpn", "https://cv2.work/"], ["sms", "https://sms-activate.org/"],
+    ["后端云", "https://supabase.com/dashboard"], ["bush电池", "https://aacell.me/bush"]
+  ]}
+];
+(function renderShortcuts() {
+  var wrap = document.getElementById("shortcut-groups");
+  function draw(keyword) {
+    wrap.textContent = "";
+    var any = false;
+    SHORTCUTS.forEach(function (g) {
+      var links = g.links.filter(function (l) {
+        return !keyword || l[0].toLowerCase().indexOf(keyword) >= 0;
+      });
+      if (!links.length) return;
+      any = true;
+      var title = document.createElement("div");
+      title.className = "group-title";
+      title.textContent = g.group;
+      wrap.appendChild(title);
+      var grid = document.createElement("div");
+      grid.className = "group-grid";
+      links.forEach(function (l) {
+        var a = document.createElement("a");
+        a.className = "hang";
+        a.href = l[1];
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = l[0];
+        grid.appendChild(a);
+      });
+      wrap.appendChild(grid);
+    });
+    if (!any) {
+      var p = document.createElement("p");
+      p.className = "no-match";
+      p.textContent = "没有匹配的入口";
+      wrap.appendChild(p);
+    }
+  }
+  draw("");
+  document.getElementById("link-filter").addEventListener("input", function (e) {
+    draw(e.target.value.trim().toLowerCase());
+  });
+})();
+
+// ---------- Toast ----------
+var toastTimer = null;
+function toast(msg) {
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.hidden = true; }, 3200);
 }
 
 // ---------- 时钟 ----------
@@ -29,6 +138,7 @@ function shijian() {
   }
   setTimeout(shijian, 1000);
 }
+shijian();
 
 function nowTimeStr() {
   var d = new Date();
@@ -38,29 +148,50 @@ function nowTimeStr() {
 }
 
 // ---------- 登录 / 注册 / 注销 ----------
-function openlogin() { document.getElementById("login-modal").style.display = "block"; }
-function closelogin() { document.getElementById("login-modal").style.display = "none"; }
-function opensignup() { document.getElementById("signup-modal").style.display = "block"; }
-function closesignup() { document.getElementById("signup-modal").style.display = "none"; }
+function openlogin() { document.getElementById("login-modal").hidden = false; }
+function closelogin() { document.getElementById("login-modal").hidden = true; }
+function opensignup() { document.getElementById("signup-modal").hidden = false; }
+function closesignup() { document.getElementById("signup-modal").hidden = true; }
+(function bindModals() {
+  document.getElementById("login-button").addEventListener("click", openlogin);
+  document.getElementById("signup-button").addEventListener("click", opensignup);
+  document.getElementById("signout-button").addEventListener("click", signout);
+  document.getElementById("goto-signup").addEventListener("click", function () { closelogin(); opensignup(); });
+  document.getElementById("goto-login").addEventListener("click", function () { closesignup(); openlogin(); });
+  document.querySelectorAll(".modal").forEach(function (modal) {
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal || e.target.hasAttribute("data-close")) modal.hidden = true;
+    });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closelogin(); closesignup(); }
+  });
+  document.getElementById("login-form").addEventListener("submit", function (e) {
+    e.preventDefault(); login();
+  });
+  document.getElementById("signup-form").addEventListener("submit", function (e) {
+    e.preventDefault(); signup();
+  });
+})();
 
 async function login() {
   var email = document.getElementById("username-in").value.trim();
   var password = document.getElementById("password-in").value;
-  if (!email || !password) { alert("请输入邮箱和密码"); return; }
+  if (!email || !password) { toast("请输入邮箱和密码"); return; }
   var res = await sb.auth.signInWithPassword({ email: email, password: password });
-  if (res.error) { alert("登录失败：" + res.error.message); return; }
+  if (res.error) { toast("登录失败：" + res.error.message); return; }
   closelogin();
 }
 
 async function signup() {
   var email = document.getElementById("username-up").value.trim();
   var password = document.getElementById("password-up").value;
-  if (!email || !password) { alert("请输入邮箱和密码"); return; }
-  if (password.length < 6) { alert("密码至少 6 位"); return; }
+  if (!email || !password) { toast("请输入邮箱和密码"); return; }
+  if (password.length < 6) { toast("密码至少 6 位"); return; }
   var res = await sb.auth.signUp({ email: email, password: password });
-  if (res.error) { alert("注册失败：" + res.error.message); return; }
+  if (res.error) { toast("注册失败：" + res.error.message); return; }
   closesignup();
-  if (!res.data.session) alert("注册成功，请登录");
+  if (!res.data.session) toast("注册成功，请登录");
 }
 
 async function signout() {
@@ -78,7 +209,7 @@ function userstate(user) {
     document.getElementById("login-button").style.display = "none";
     document.getElementById("signup-button").style.display = "none";
     document.getElementById("signout-button").style.display = "block";
-    document.getElementById("files-bar").style.display = "flex";
+    setSyncStatus(true);
     loadRecords();
     loadFiles();
     subscribeRealtime();
@@ -87,11 +218,18 @@ function userstate(user) {
     document.getElementById("login-button").style.display = "block";
     document.getElementById("signup-button").style.display = "block";
     document.getElementById("signout-button").style.display = "none";
-    document.getElementById("files-bar").style.display = "none";
+    setSyncStatus(false);
+    document.getElementById("files-count").textContent = "";
     document.getElementById("massages_out").textContent = "";
     document.getElementById("files-list").textContent = "";
     if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
   }
+}
+
+function setSyncStatus(online) {
+  var el = document.getElementById("sync-status");
+  el.classList.toggle("online", online);
+  el.lastChild.textContent = online ? "已连接 · 实时同步" : "未登录";
 }
 
 sb.auth.getSession().then(function (res) {
@@ -116,11 +254,36 @@ async function loadRecords() {
 function renderRecords(records) {
   var out = document.getElementById("massages_out");
   out.textContent = "";
-  out.appendChild(document.createTextNode(currentUser.email));
   records.forEach(function (r) {
-    out.appendChild(document.createElement("br"));
-    // textContent 渲染，记录里的 HTML 不会被执行
-    out.appendChild(document.createTextNode((r.time || "") + " | " + (r.value || "")));
+    var row = document.createElement("div");
+    row.className = "msg";
+    var time = document.createElement("span");
+    time.className = "msg-time";
+    time.textContent = r.time || "";
+    var text = document.createElement("span");
+    text.className = "msg-text";
+    text.textContent = r.value || ""; // textContent 渲染，记录里的 HTML 不会被执行
+    var actions = document.createElement("span");
+    actions.className = "msg-actions";
+    var copy = document.createElement("button");
+    copy.type = "button"; copy.className = "mini-btn"; copy.textContent = "复制";
+    copy.addEventListener("click", function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(r.value || "");
+      toast("已复制");
+    });
+    var del = document.createElement("button");
+    del.type = "button"; del.className = "mini-btn danger"; del.textContent = "删除";
+    del.addEventListener("click", async function () {
+      var res = await sb.from("records").delete().eq("id", r.id);
+      if (res.error) toast("删除失败：" + res.error.message);
+      else loadRecords();
+    });
+    actions.appendChild(copy);
+    actions.appendChild(del);
+    row.appendChild(time);
+    row.appendChild(text);
+    row.appendChild(actions);
+    out.appendChild(row);
   });
   ToBottom();
 }
@@ -136,7 +299,7 @@ function subscribeRealtime() {
 
 async function addRecord(text) {
   var res = await sb.from("records").insert({ time: nowTimeStr(), value: text });
-  if (res.error) alert("保存失败：" + res.error.message);
+  if (res.error) toast("保存失败：" + res.error.message);
   else loadRecords();
 }
 
@@ -144,18 +307,17 @@ async function deleteRecord(matchText) {
   var q = sb.from("records").select("id").order("created_at", { ascending: false }).limit(1);
   if (matchText) q = q.eq("value", matchText);
   var res = await q;
-  if (res.error) { alert("删除失败：" + res.error.message); return; }
-  if (!res.data.length) { alert("未找到"); return; }
+  if (res.error) { toast("删除失败：" + res.error.message); return; }
+  if (!res.data.length) { toast("未找到"); return; }
   var del = await sb.from("records").delete().eq("id", res.data[0].id);
-  if (del.error) alert("删除失败：" + del.error.message);
+  if (del.error) toast("删除失败：" + del.error.message);
   else loadRecords();
 }
 
-// 输入框：回车发送；'-' 删最新一条，'-内容' 删最新一条匹配内容
+// 输入区：回车或点发送；'-' 删最新一条，'-内容' 删最新一条匹配内容
 (function bindInput() {
   var IN = document.getElementById("in");
-  IN.addEventListener("keydown", function (event) {
-    if (event.key !== "Enter" || event.shiftKey) return;
+  document.getElementById("composer").addEventListener("submit", function (event) {
     event.preventDefault();
     if (!currentUser) { openlogin(); return; }
     var text = IN.value;
@@ -201,6 +363,7 @@ async function loadFiles() {
   list.textContent = "";
   if (res.error) { console.error(res.error); return; }
   var files = (res.data || []).filter(function (f) { return f.name !== ".emptyFolderPlaceholder"; });
+  document.getElementById("files-count").textContent = files.length ? files.length + " 个" : "";
   if (!files.length) return;
   files.forEach(function (f) { list.appendChild(fileRow(f)); });
 }
@@ -242,7 +405,7 @@ function fileRow(f) {
   del.addEventListener("click", async function () {
     if (!confirm("删除文件 " + name + "？")) return;
     var r = await sb.storage.from("files").remove([currentUser.id + "/" + f.name]);
-    if (r.error) alert("删除失败：" + r.error.message);
+    if (r.error) toast("删除失败：" + r.error.message);
     else loadFiles();
   });
   row.appendChild(del);
@@ -252,7 +415,7 @@ function fileRow(f) {
 async function downloadFile(name) {
   var r = await sb.storage.from("files")
     .createSignedUrl(currentUser.id + "/" + name, 120, { download: displayName(name) });
-  if (r.error || !r.data) { alert("获取下载链接失败"); return; }
+  if (r.error || !r.data) { toast("获取下载链接失败"); return; }
   window.open(r.data.signedUrl, "_blank");
 }
 
@@ -262,13 +425,13 @@ async function uploadFiles(fileList) {
   for (var i = 0; i < files.length; i++) {
     var file = files[i];
     if (file.size > 50 * 1024 * 1024) {
-      alert(file.name + " 超过 50MB，免费版传不了");
+      toast(file.name + " 超过 50MB，免费版传不了");
       continue;
     }
     var path = currentUser.id + "/" + Date.now() + "_" + encodeName(file.name);
     var r = await sb.storage.from("files").upload(path, file);
     if (r.error) {
-      alert("上传失败 " + file.name + "：" + r.error.message);
+      toast("上传失败 " + file.name + "：" + r.error.message);
     } else {
       // 发一条记录，其他设备实时收到后会自动刷新文件列表
       await addRecord("📎 " + file.name + " (" + fmtSize(file.size) + ")");
