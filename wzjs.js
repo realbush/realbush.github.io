@@ -1,23 +1,14 @@
-// BUSH 2.0.0
-// 安全与代码修复：
-// - 记录内容改用 textContent 渲染，防止存储型 XSS
-// - 新记录设置仅本人可读写的 ACL
-// - 登录不再重复调用；不再手动保存 sessionToken
-// - 轮询从 1 秒改为 15 秒且页面不可见时暂停
-// - 查询加排序与上限，避免超过 100 条被截断
-// - 输入框监听只绑定一次，避免重复提交
-var resultcount = 0;
-var currentUsername = null;
-var updateTimer = null;
+// BUSH 2.1.0 — Supabase 后端
+// 多端邮箱登录 + 记录实时同步（Realtime）+ 私有文件收发（Storage）
+// publishable key 本身是公开的，数据安全靠数据库 RLS 与存储策略：每人只能访问自己的数据。
+var SUPABASE_URL = "https://nbshrgtqrozddoqkogel.supabase.co";
+var SUPABASE_KEY = "sb_publishable_RqzMkDsPFSstTPBsyN-Llw_nEWCTsJr";
+var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// leancloud（前端 appKey 本身是公开的，数据安全靠 ACL 与后台权限配置）
-AV.init({
-  appId: "5r9cEk4P2ABVYozIf6nS6ZmO-gzGzoHsz",
-  appKey: "DY1lYfRA7fDjPQKQXLCLk3L3",
-  serverURL: "https://5r9cek4p.lc-cn-n1-shared.com"
-});
+var currentUser = null;
+var realtimeChannel = null;
 
-// 搜索引擎
+// ---------- 搜索引擎 ----------
 function SE() {
   var engines = ["google", "baidu", "bing", "qetal", "sogou"];
   var selected = document.getElementById("Search-Engines").value;
@@ -26,7 +17,7 @@ function SE() {
   });
 }
 
-// 时钟
+// ---------- 时钟 ----------
 function shijian() {
   var now = new Date();
   document.getElementById("time").textContent = now.toLocaleTimeString();
@@ -39,204 +30,285 @@ function shijian() {
   setTimeout(shijian, 1000);
 }
 
-// 登录系统
-function openlogin() {
-  document.getElementById("login-modal").style.display = "block";
+function nowTimeStr() {
+  var d = new Date();
+  var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+  return (d.getMonth() + 1) + "." + d.getDate() + "/" +
+    pad(d.getHours()) + ":" + pad(d.getMinutes());
 }
-function closelogin() {
-  document.getElementById("login-modal").style.display = "none";
-}
-function login() {
-  var username = document.getElementById("username-in").value.trim();
+
+// ---------- 登录 / 注册 / 注销 ----------
+function openlogin() { document.getElementById("login-modal").style.display = "block"; }
+function closelogin() { document.getElementById("login-modal").style.display = "none"; }
+function opensignup() { document.getElementById("signup-modal").style.display = "block"; }
+function closesignup() { document.getElementById("signup-modal").style.display = "none"; }
+
+async function login() {
+  var email = document.getElementById("username-in").value.trim();
   var password = document.getElementById("password-in").value;
-  if (!username || !password) {
-    alert("请输入用户名和密码");
-    return;
-  }
-  AV.User.logIn(username, password).then(function () {
-    closelogin();
-    userstate();
-  }).catch(function (error) {
-    alert(error.message);
-  });
+  if (!email || !password) { alert("请输入邮箱和密码"); return; }
+  var res = await sb.auth.signInWithPassword({ email: email, password: password });
+  if (res.error) { alert("登录失败：" + res.error.message); return; }
+  closelogin();
 }
 
-// 注册系统
-function opensignup() {
-  document.getElementById("signup-modal").style.display = "block";
-}
-function closesignup() {
-  document.getElementById("signup-modal").style.display = "none";
-}
-function signup() {
-  var username = document.getElementById("username-up").value.trim();
+async function signup() {
+  var email = document.getElementById("username-up").value.trim();
   var password = document.getElementById("password-up").value;
-  if (!username || !password) {
-    alert("请输入用户名和密码");
-    return;
-  }
-  var user = new AV.User();
-  user.setUsername(username);
-  user.setPassword(password);
-  user.signUp().then(function () {
-    closesignup();
-    userstate();
-  }).catch(function (error) {
-    alert(error.message);
-  });
+  if (!email || !password) { alert("请输入邮箱和密码"); return; }
+  if (password.length < 6) { alert("密码至少 6 位"); return; }
+  var res = await sb.auth.signUp({ email: email, password: password });
+  if (res.error) { alert("注册失败：" + res.error.message); return; }
+  closesignup();
+  if (!res.data.session) alert("注册成功，请登录");
 }
 
-// 注销系统
-function signout() {
-  AV.User.logOut().then(function () {
-    localStorage.removeItem("sessionToken");
-    location.reload();
-  }).catch(function (error) {
-    alert(error.message);
-  });
+async function signout() {
+  await sb.auth.signOut();
+  location.reload();
 }
 
-// 恢复登录状态：优先用 SDK 自己保存的当前用户；
-// 兼容旧版本手动保存的 sessionToken，用完即删，不再长期存放在 localStorage。
-function state() {
-  if (AV.User.current()) {
-    userstate();
-    return;
-  }
-  var sessionToken = localStorage.getItem("sessionToken");
-  if (sessionToken) {
-    AV.User.become(sessionToken).then(function () {
-      localStorage.removeItem("sessionToken");
-      userstate();
-    }).catch(function () {
-      localStorage.removeItem("sessionToken");
-    });
-  }
-}
-
-// 更新用户信息
-function userstate() {
-  var currentUser = AV.User.current();
-  if (!currentUser) return;
-  var username = currentUser.get("username");
-  currentUsername = username;
+// ---------- 登录状态 ----------
+function userstate(user) {
+  currentUser = user;
   var userEl = document.getElementById("user");
-  userEl.style.display = "block";
-  userEl.textContent = username;
-  document.getElementById("login-button").style.display = "none";
-  document.getElementById("signup-button").style.display = "none";
-  document.getElementById("signout-button").style.display = "block";
-  bush_massages_out(username);
-  bush_massages_in();
-  if (!updateTimer) {
-    updateTimer = setTimeout(function () { update(username); }, 15000);
+  if (user) {
+    userEl.style.display = "block";
+    userEl.textContent = user.email;
+    document.getElementById("login-button").style.display = "none";
+    document.getElementById("signup-button").style.display = "none";
+    document.getElementById("signout-button").style.display = "block";
+    document.getElementById("files-bar").style.display = "flex";
+    loadRecords();
+    loadFiles();
+    subscribeRealtime();
+  } else {
+    userEl.style.display = "none";
+    document.getElementById("login-button").style.display = "block";
+    document.getElementById("signup-button").style.display = "block";
+    document.getElementById("signout-button").style.display = "none";
+    document.getElementById("files-bar").style.display = "none";
+    document.getElementById("massages_out").textContent = "";
+    document.getElementById("files-list").textContent = "";
+    if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
   }
 }
 
-// 获取展示信息（用 textContent 拼接，记录里的 HTML 不会被执行）
-function bush_massages_out(username) {
-  var out = document.getElementById("massages_out");
-  var query = new AV.Query(username);
-  query.ascending("createdAt");
-  query.limit(1000);
-  query.find().then(function (results) {
-    resultcount = results.length;
-    out.textContent = "";
-    out.appendChild(document.createTextNode(username));
-    results.forEach(function (record) {
-      out.appendChild(document.createElement("br"));
-      var line = (record.get("time") || "") + " | " + (record.get("value") || "");
-      out.appendChild(document.createTextNode(line));
-    });
-    ToBottom();
-  }).catch(function (error) {
-    console.error(error);
-  });
+sb.auth.getSession().then(function (res) {
+  userstate(res.data.session ? res.data.session.user : null);
+});
+sb.auth.onAuthStateChange(function (_event, session) {
+  var user = session ? session.user : null;
+  if ((user && user.id) !== (currentUser && currentUser.id)) userstate(user);
+});
+
+// ---------- 记录 ----------
+async function loadRecords() {
+  if (!currentUser) return;
+  var res = await sb.from("records")
+    .select("id,time,value,created_at")
+    .order("created_at", { ascending: true })
+    .limit(1000);
+  if (res.error) { console.error(res.error); return; }
+  renderRecords(res.data);
 }
 
-// 上传信息（监听只绑定一次）
-function bush_massages_in() {
+function renderRecords(records) {
+  var out = document.getElementById("massages_out");
+  out.textContent = "";
+  out.appendChild(document.createTextNode(currentUser.email));
+  records.forEach(function (r) {
+    out.appendChild(document.createElement("br"));
+    // textContent 渲染，记录里的 HTML 不会被执行
+    out.appendChild(document.createTextNode((r.time || "") + " | " + (r.value || "")));
+  });
+  ToBottom();
+}
+
+function subscribeRealtime() {
+  if (realtimeChannel) sb.removeChannel(realtimeChannel);
+  realtimeChannel = sb.channel("records-" + currentUser.id)
+    .on("postgres_changes",
+      { event: "*", schema: "public", table: "records", filter: "user_id=eq." + currentUser.id },
+      function () { loadRecords(); loadFiles(); })
+    .subscribe();
+}
+
+async function addRecord(text) {
+  var res = await sb.from("records").insert({ time: nowTimeStr(), value: text });
+  if (res.error) alert("保存失败：" + res.error.message);
+  else loadRecords();
+}
+
+async function deleteRecord(matchText) {
+  var q = sb.from("records").select("id").order("created_at", { ascending: false }).limit(1);
+  if (matchText) q = q.eq("value", matchText);
+  var res = await q;
+  if (res.error) { alert("删除失败：" + res.error.message); return; }
+  if (!res.data.length) { alert("未找到"); return; }
+  var del = await sb.from("records").delete().eq("id", res.data[0].id);
+  if (del.error) alert("删除失败：" + del.error.message);
+  else loadRecords();
+}
+
+// 输入框：回车发送；'-' 删最新一条，'-内容' 删最新一条匹配内容
+(function bindInput() {
   var IN = document.getElementById("in");
-  if (IN.dataset.bound) return;
-  IN.dataset.bound = "1";
   IN.addEventListener("keydown", function (event) {
     if (event.key !== "Enter" || event.shiftKey) return;
     event.preventDefault();
-    var username = currentUsername;
-    if (!username) return;
+    if (!currentUser) { openlogin(); return; }
     var text = IN.value;
     if (text.charAt(0) === "-") {
-      // '-' 开头：删除。仅 '-' 删除最新一条，'-内容' 删除最新一条匹配内容
-      var query = new AV.Query(username);
-      query.descending("createdAt");
-      if (text.slice(1) !== "") {
-        query.equalTo("value", text.slice(1));
-      }
-      query.first().then(function (object) {
-        if (!object) {
-          alert("未找到");
-          IN.value = "";
-          return;
-        }
-        return object.destroy().then(function () {
-          IN.value = "";
-          bush_massages_out(username);
-        });
-      }).catch(function (error) {
-        alert("删除失败: " + error.message);
-      });
+      IN.value = "";
+      deleteRecord(text.slice(1));
     } else if (text.trim() !== "") {
-      var date = new Date();
-      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-      var time = (date.getMonth() + 1) + "." + date.getDate() + "/" +
-        pad(date.getHours()) + ":" + pad(date.getMinutes());
-      var TextObject = AV.Object.extend(username);
-      var textObject = new TextObject();
-      textObject.set("time", time);
-      textObject.set("value", text);
-      // 新记录仅本人可读写
-      var currentUser = AV.User.current();
-      if (currentUser) {
-        var acl = new AV.ACL();
-        acl.setPublicReadAccess(false);
-        acl.setPublicWriteAccess(false);
-        acl.setReadAccess(currentUser, true);
-        acl.setWriteAccess(currentUser, true);
-        textObject.setACL(acl);
-      }
-      textObject.save().then(function () {
-        IN.value = "";
-        bush_massages_out(username);
-      }).catch(function (error) {
-        alert("保存失败: " + error.message);
-      });
+      IN.value = "";
+      addRecord(text);
     }
   });
+})();
+
+// ---------- 文件收发 ----------
+function fmtSize(n) {
+  if (n == null) return "";
+  if (n < 1024) return n + " B";
+  if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+  return (n / 1048576).toFixed(1) + " MB";
 }
 
-// 实时更新：15 秒轮询一次，页面不可见时跳过查询
-function update(username) {
-  var schedule = function () {
-    updateTimer = setTimeout(function () { update(username); }, 15000);
-  };
-  if (document.hidden || username !== currentUsername) {
-    schedule();
-    return;
-  }
-  var query = new AV.Query(username);
-  query.count().then(function (count) {
-    if (count !== resultcount) {
-      bush_massages_out(username);
-    }
-  }).catch(function (error) {
-    console.error(error);
-  }).then(schedule, schedule);
+function displayName(name) {
+  // 存储名格式：<时间戳>_<原文件名编码>，展示时还原
+  var i = name.indexOf("_");
+  var raw = i >= 0 ? name.slice(i + 1) : name;
+  try { return decodeURIComponent(raw); } catch (e) { return raw; }
 }
+
+async function loadFiles() {
+  if (!currentUser) return;
+  var res = await sb.storage.from("files").list(currentUser.id, {
+    limit: 200, sortBy: { column: "created_at", order: "desc" }
+  });
+  var list = document.getElementById("files-list");
+  list.textContent = "";
+  if (res.error) { console.error(res.error); return; }
+  var files = (res.data || []).filter(function (f) { return f.name !== ".emptyFolderPlaceholder"; });
+  if (!files.length) return;
+  files.forEach(function (f) { list.appendChild(fileRow(f)); });
+}
+
+function fileRow(f) {
+  var row = document.createElement("div");
+  row.className = "file-row";
+  var name = displayName(f.name);
+  var isImage = /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(name);
+
+  if (isImage) {
+    var img = document.createElement("img");
+    img.className = "file-thumb";
+    img.alt = name;
+    sb.storage.from("files")
+      .createSignedUrl(currentUser.id + "/" + f.name, 3600)
+      .then(function (r) { if (r.data) img.src = r.data.signedUrl; });
+    img.addEventListener("click", function () { downloadFile(f.name); });
+    row.appendChild(img);
+  }
+
+  var label = document.createElement("span");
+  label.className = "file-name";
+  label.textContent = name + (f.metadata && f.metadata.size != null ? "  (" + fmtSize(f.metadata.size) + ")" : "");
+  label.title = name;
+  row.appendChild(label);
+
+  var dl = document.createElement("button");
+  dl.type = "button";
+  dl.className = "file-btn";
+  dl.textContent = "下载";
+  dl.addEventListener("click", function () { downloadFile(f.name); });
+  row.appendChild(dl);
+
+  var del = document.createElement("button");
+  del.type = "button";
+  del.className = "file-btn file-del";
+  del.textContent = "删除";
+  del.addEventListener("click", async function () {
+    if (!confirm("删除文件 " + name + "？")) return;
+    var r = await sb.storage.from("files").remove([currentUser.id + "/" + f.name]);
+    if (r.error) alert("删除失败：" + r.error.message);
+    else loadFiles();
+  });
+  row.appendChild(del);
+  return row;
+}
+
+async function downloadFile(name) {
+  var r = await sb.storage.from("files")
+    .createSignedUrl(currentUser.id + "/" + name, 120, { download: displayName(name) });
+  if (r.error || !r.data) { alert("获取下载链接失败"); return; }
+  window.open(r.data.signedUrl, "_blank");
+}
+
+async function uploadFiles(fileList) {
+  if (!currentUser) { openlogin(); return; }
+  var files = Array.prototype.slice.call(fileList || []);
+  for (var i = 0; i < files.length; i++) {
+    var file = files[i];
+    if (file.size > 50 * 1024 * 1024) {
+      alert(file.name + " 超过 50MB，免费版传不了");
+      continue;
+    }
+    var path = currentUser.id + "/" + Date.now() + "_" + encodeURIComponent(file.name);
+    var r = await sb.storage.from("files").upload(path, file);
+    if (r.error) {
+      alert("上传失败 " + file.name + "：" + r.error.message);
+    } else {
+      // 发一条记录，其他设备实时收到后会自动刷新文件列表
+      await addRecord("📎 " + file.name + " (" + fmtSize(file.size) + ")");
+    }
+  }
+  loadFiles();
+}
+
+(function bindFiles() {
+  var input = document.getElementById("file-input");
+  document.getElementById("upload-button").addEventListener("click", function () {
+    if (!currentUser) { openlogin(); return; }
+    input.click();
+  });
+  input.addEventListener("change", function () {
+    uploadFiles(input.files);
+    input.value = "";
+  });
+
+  var zone = document.getElementById("massages");
+  ["dragenter", "dragover"].forEach(function (ev) {
+    zone.addEventListener(ev, function (e) {
+      e.preventDefault();
+      zone.classList.add("dragging");
+    });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    zone.addEventListener(ev, function (e) {
+      e.preventDefault();
+      zone.classList.remove("dragging");
+    });
+  });
+  zone.addEventListener("drop", function (e) {
+    if (e.dataTransfer && e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files);
+  });
+  document.addEventListener("paste", function (e) {
+    if (!currentUser) return;
+    var files = e.clipboardData && e.clipboardData.files;
+    if (files && files.length) uploadFiles(files);
+  });
+  // 回到页面时刷新文件列表（兜底）
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && currentUser) { loadRecords(); loadFiles(); }
+  });
+})();
 
 // 自动滚动到底部
 function ToBottom() {
   var messages = document.getElementById("massages_out");
   messages.scrollTop = messages.scrollHeight;
 }
-
-state();

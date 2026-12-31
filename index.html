@@ -9,7 +9,7 @@
     <title>
         BUSH
     </title>
-    <link rel="stylesheet" type="text/css" href="wzstyle.css?v=2.0.0">
+    <link rel="stylesheet" type="text/css" href="wzstyle.css?v=2.1.0">
 </head>
 
 <body onload="shijian()">
@@ -43,7 +43,7 @@
             <!-- 登录表格 -->
             <form>
                 <p class="heading">Login</p>
-                <input type="text" class="in-up" id='username-in' name="username" placeholder="username"><br>
+                <input type="email" class="in-up" id='username-in' name="email" placeholder="邮箱" autocomplete="email"><br>
                 <input type="password" class="in-up" id='password-in' name="password" placeholder="password"><br>
                 <button type="button" class="in-up-button" onclick="login()">Login</button>
             </form>
@@ -56,7 +56,7 @@
             <!-- 注册表格 -->
             <form>
                 <p class="heading">Sign up</p>
-                <input type="text" class="in-up" id="username-up" name="username" placeholder="username"><br>
+                <input type="email" class="in-up" id="username-up" name="email" placeholder="邮箱（注册后多端通用）" autocomplete="email"><br>
                 <input type="password" class="in-up" id="password-up" name="password" placeholder="password"><br>
                 <button type="button" class="in-up-button" onclick="signup()">Sign up</button>
             </form>
@@ -91,8 +91,14 @@
     <!-- 实时信息 -->
     <div id="massages">
         <div id="massages_out"></div>
+        <div id="files-bar">
+            <button id="upload-button" type="button">📎 发送文件</button>
+            <span class="files-hint">也可拖拽 / 粘贴文件到这里，单个 ≤50MB</span>
+            <input id="file-input" type="file" multiple hidden>
+        </div>
+        <div id="files-list"></div>
         <div id="massages_in">
-            <input id="in" placeholder="拉个屎也要记录一下">
+            <input id="in" placeholder="发消息给其他设备，回车发送（- 删最新一条）">
         </div>
     </div>
     <!-- 各种网站 -->
@@ -121,7 +127,7 @@
             <button class="hang" onclick="window.open('https://www.ilovepdf.com/')">文档转换</button>
             <button class="hang" onclick="window.open('https://vscode.dev/')">vscode</button>
             <button class="hang" onclick="window.open('https://www.svgbackgrounds.com/')">css背景</button>
-            <button class="hang" onclick="window.open('https://www.leancloud.cn/')">后端云</button>
+            <button class="hang" onclick="window.open('https://supabase.com/dashboard')">后端云</button>
             <button class="hang" onclick="window.open('https://www.notion.so/')">notion ai</button>
             <button class="hang" onclick="window.open('https://mail.163.com/')">163</button>
             <button class="hang" onclick="window.open('https://aacell.me/bush')">bush电池</button>
@@ -135,10 +141,10 @@
     <!-- 页脚 -->
     <p id="foot">
         <script>
-            document.write("version:2.0.0");
+            document.write("version:2.1.0");
         </script>
     </p>
-    <script src="av-min.js"></script>
-    <script src="wzjs.js?v=2.0.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="wzjs.js?v=2.1.0"></script>
 </body>
 </html>
