@@ -233,8 +233,59 @@ const $=s=>document.querySelector(s);
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800);}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function copyText(txt){try{await navigator.clipboard.writeText(txt);toast("已复制");}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("已复制");}catch(_){toast("复制失败，请长按选择");}ta.remove();}}
-/* ---------- TTS ---------- */
-function speak(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.92;const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){toast("当前浏览器不支持朗读");}}
+/* ---------- TTS：在线音频优先（微信/国产浏览器无英文语音引擎也能读），失败降级浏览器语音 ---------- */
+let ttsAudio=null,ttsToken=0,ttsText="";
+function stopSpeak(){ttsToken++;ttsText="";if(ttsAudio){try{ttsAudio.pause();}catch(e){}ttsAudio=null;}try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}}
+function ttsChunks(text){
+  const parts=String(text).replace(/\s+/g," ").trim().match(/[^.!?;]+[.!?;]?/g)||[text];
+  const chunks=[];let cur="";
+  for(const part of parts){
+    let seg=part.trim();if(!seg)continue;
+    while(seg.length>180){let cut=seg.lastIndexOf(",",180);if(cut<60)cut=seg.lastIndexOf(" ",180);if(cut<60)cut=180;const piece=seg.slice(0,cut+1).trim();if(cur){chunks.push(cur);cur="";}chunks.push(piece);seg=seg.slice(cut+1).trim();}
+    if((cur+" "+seg).trim().length>180){if(cur)chunks.push(cur);cur=seg;}else cur=(cur+" "+seg).trim();
+  }
+  if(cur)chunks.push(cur);
+  return chunks.length?chunks:[String(text)];
+}
+function speakSynth(text,auto){
+  if(!("speechSynthesis" in window)){if(!auto)toast("朗读失败：在线音频加载不了，这个浏览器也没有语音引擎。可换 Chrome 打开，或检查网络后重试。");return;}
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.92;
+    const voices=speechSynthesis.getVoices();
+    const v=voices.find(v=>/^en[-_]US/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
+    if(v)u.voice=v;
+    u.onerror=()=>{if(!auto)toast("朗读失败：在线音频和浏览器语音都不可用，多半是网络或浏览器限制。可换 Chrome 打开，或检查网络后重试。");};
+    speechSynthesis.speak(u);
+  }catch(e){if(!auto)toast("朗读失败：在线音频和浏览器语音都不可用。可换 Chrome 打开，或检查网络后重试。");}
+}
+function speak(text,opts){
+  opts=opts||{};const auto=!!opts.auto;
+  text=String(text||"").trim();if(!text)return;
+  if(!auto&&ttsAudio&&ttsText===text&&!ttsAudio.paused){stopSpeak();return;} // 播放中再点同一句=停止
+  stopSpeak();const token=ttsToken;ttsText=text;
+  const chunks=ttsChunks(text);let i=0,failed=false;
+  const fallback=()=>{if(failed||token!==ttsToken)return;failed=true;ttsAudio=null;ttsText="";speakSynth(text,auto);};
+  const playNext=()=>{
+    if(token!==ttsToken||failed)return;
+    if(i>=chunks.length){ttsAudio=null;ttsText="";return;}
+    const url="https://fanyi.baidu.com/gettts?lan=en&spd=3&source=web&text="+encodeURIComponent(chunks[i++]);
+    const a=new Audio(url);a.preload="auto";ttsAudio=a;
+    let settled=false;
+    const stall=setTimeout(()=>{if(!settled&&token===ttsToken&&a.paused)fallback();},8000);
+    a.onplaying=()=>{settled=true;clearTimeout(stall);};
+    a.onended=()=>{clearTimeout(stall);if(token===ttsToken)playNext();};
+    a.onerror=()=>{clearTimeout(stall);fallback();};
+    const pr=a.play();
+    if(pr&&pr.catch)pr.catch(err=>{
+      clearTimeout(stall);
+      if(token!==ttsToken)return;
+      if(auto){ttsAudio=null;ttsText="";toast("点「▶ 重听问题」播放提问");return;} // 微信拦截自动播放：不报错，提示点按
+      fallback();
+    });
+  };
+  playNext();
+}
 if("speechSynthesis" in window)speechSynthesis.getVoices();
 /* ---------- 语音识别 ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -386,7 +437,7 @@ function renderDialogue(){
   if(!dialogue){
     body.innerHTML=`<div class="card"><h2>口语对话</h2><p class="muted">选一个场景：对方先用英文提问（只播声音，不显示文字，练听力），你点麦克风开口回答或打字。回答后显示问题文字和教练提示。独立版为预置脚本对话；AI 实时对话和 AI 批改请在 Muse 内的「采购商业英语练习」里使用。</p></div>`+
      DIALOGUES.map(d=>`<button class="scenario" data-scene="${d.id}"><b>${d.name}</b><span>${d.desc}（${d.rounds.length} 轮）</span></button>`).join("");
-    document.querySelectorAll("[data-scene]").forEach(b=>b.onclick=()=>{dialogue={scene:DIALOGUES.find(d=>d.id===b.dataset.scene),round:0,history:[],revealed:false,scores:[]};renderDialogue();setTimeout(()=>speak(dialogue.scene.rounds[0].en),350);});
+    document.querySelectorAll("[data-scene]").forEach(b=>b.onclick=()=>{dialogue={scene:DIALOGUES.find(d=>d.id===b.dataset.scene),round:0,history:[],revealed:false,scores:[]};renderDialogue();setTimeout(()=>speak(dialogue.scene.rounds[0].en,{auto:true}),350);});
     return;
   }
   const d=dialogue,sc=d.scene;
@@ -396,7 +447,7 @@ function renderDialogue(){
      <div class="stats"><div class="stat"><b>${avg}</b><span>平均得分</span></div><div class="stat"><b>${sc.rounds.length}</b><span>对话轮数</span></div><div class="stat"><b>${d.scores.filter(s=>s>=60).length}</b><span>达标轮次</span></div></div>
      <p class="muted" style="margin-top:12px">${avg>=70?"表达已经能撑起真实场景了，继续保持每天一轮。":avg>=40?"能开口就是进步，建议对照参考表达再练一遍这个场景。":"建议先看句库和参考句型，跟着朗读几遍再来对话。"}</p>
      <div class="row"><button class="primary" id="d-again">再练一次</button><button id="d-back">换个场景</button></div></div>`;
-    $("#d-again").onclick=()=>{dialogue={scene:sc,round:0,history:[],revealed:false,scores:[]};renderDialogue();setTimeout(()=>speak(sc.rounds[0].en),350);};
+    $("#d-again").onclick=()=>{dialogue={scene:sc,round:0,history:[],revealed:false,scores:[]};renderDialogue();setTimeout(()=>speak(sc.rounds[0].en,{auto:true}),350);};
     $("#d-back").onclick=()=>{dialogue=null;renderDialogue();};
     return;
   }
@@ -439,7 +490,7 @@ function renderDialogue(){
     d.history.push({en:r.en,zh:r.zh,answer:ans,score,feedback,ref:r.ref,tip:r.tip});
     d.scores.push(score);d.round++;d.revealed=false;bumpDaily();
     renderDialogue();
-    if(d.round<sc.rounds.length)setTimeout(()=>speak(sc.rounds[d.round].en),500);
+    if(d.round<sc.rounds.length)setTimeout(()=>speak(sc.rounds[d.round].en,{auto:true}),500);
     window.scrollTo(0,document.body.scrollHeight);
   };
 }
