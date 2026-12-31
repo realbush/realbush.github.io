@@ -259,11 +259,21 @@ function speakSynth(text,auto){
     speechSynthesis.speak(u);
   }catch(e){if(!auto)toast("朗读失败：在线音频和浏览器语音都不可用。可换 Chrome 打开，或检查网络后重试。");}
 }
-function speak(text,opts){
-  opts=opts||{};const auto=!!opts.auto;
-  text=String(text||"").trim();if(!text)return;
-  if(!auto&&ttsAudio&&ttsText===text&&!ttsAudio.paused){stopSpeak();return;} // 播放中再点同一句=停止
-  stopSpeak();const token=ttsToken;ttsText=text;
+let audioDataPromise=null;
+function loadAudioData(){
+  if(window.EN_AUDIO)return Promise.resolve(window.EN_AUDIO);
+  if(!audioDataPromise){
+    audioDataPromise=new Promise(resolve=>{
+      const sc=document.createElement("script");
+      sc.src="audio-data.js";
+      sc.onload=()=>resolve(window.EN_AUDIO||{});
+      sc.onerror=()=>{audioDataPromise=null;resolve({});};
+      document.head.appendChild(sc);
+    });
+  }
+  return audioDataPromise;
+}
+function speakOnline(text,auto,token){
   const chunks=ttsChunks(text);let i=0,failed=false;
   const fallback=()=>{if(failed||token!==ttsToken)return;failed=true;ttsAudio=null;ttsText="";speakSynth(text,auto);};
   const playNext=()=>{
@@ -280,13 +290,36 @@ function speak(text,opts){
     if(pr&&pr.catch)pr.catch(err=>{
       clearTimeout(stall);
       if(token!==ttsToken)return;
-      if(auto){ttsAudio=null;ttsText="";toast("点「▶ 重听问题」播放提问");return;} // 微信拦截自动播放：不报错，提示点按
+      if(auto){ttsAudio=null;ttsText="";toast("点「▶ 重听问题」播放提问");return;}
       fallback();
     });
   };
   playNext();
 }
+function speak(text,opts){
+  opts=opts||{};const auto=!!opts.auto;
+  text=String(text||"").trim();if(!text)return;
+  if(!auto&&ttsAudio&&ttsText===text&&!ttsAudio.paused){stopSpeak();return;}
+  stopSpeak();const token=ttsToken;ttsText=text;
+  const playLocal=data=>{
+    if(token!==ttsToken)return;
+    const b64=data&&data[text];
+    if(!b64){speakOnline(text,auto,token);return;}
+    const a=new Audio("data:audio/mpeg;base64,"+b64);ttsAudio=a;
+    a.onended=()=>{if(token===ttsToken){ttsAudio=null;ttsText="";}};
+    a.onerror=()=>{if(token===ttsToken)speakOnline(text,auto,token);};
+    const pr=a.play();
+    if(pr&&pr.catch)pr.catch(()=>{
+      if(token!==ttsToken)return;
+      if(auto){ttsAudio=null;ttsText="";toast("点「▶ 重听问题」播放提问");return;}
+      speakOnline(text,auto,token);
+    });
+  };
+  if(window.EN_AUDIO)playLocal(window.EN_AUDIO);
+  else loadAudioData().then(playLocal);
+}
 if("speechSynthesis" in window)speechSynthesis.getVoices();
+setTimeout(()=>{loadAudioData();},800); // 后台预载预生成音频，点朗读时可直接播放（微信需手势触发）
 /* ---------- 语音识别 ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 async function recognize(onStatus){

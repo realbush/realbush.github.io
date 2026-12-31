@@ -1,4 +1,4 @@
-const CACHE = "procurement-english-v3";
+const CACHE = "procurement-english-v4";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
