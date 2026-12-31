@@ -20,7 +20,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   color: var(--text);
   background: #0b2a4a;
-  display: flex; flex-direction: column; align-items: center;
+  display: block;
   padding: 18px 16px 40px;
 }
 
@@ -340,4 +340,14 @@ button { font: inherit; }
 @media screen and (max-width: 480px) {
   .group-grid { grid-template-columns: repeat(3, 1fr); }
   .hang { font-size: 14px; padding: 14px 4px; }
+}
+
+/* 2.5.3 顶栏与 hero 宽度修复 */
+html, body { width: 100%; overflow-x: hidden; }
+.topbar, .page { width: min(1120px, 100%); margin-left: auto; margin-right: auto; }
+.layout { width: 100%; }
+.panel { min-width: 0; }
+#foot { text-align: center; }
+@media screen and (max-width: 860px) {
+  .topbar, .page, .hero, .search { width: 100%; }
 }
