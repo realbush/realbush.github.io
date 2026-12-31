@@ -1,14 +1,14 @@
-/* BUSH 2.2 — 结构化布局：顶栏 / hero / 双栏（同步面板 + 快捷入口） */
+/* BUSH 2.4 — 主人公视角海边背景：宽屏吊床 / 窄屏脚泡海水 */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
   --bg1: #0f172a; --bg2: #1e3a8a;
-  --card: rgba(255,255,255,.08);
-  --card-hover: rgba(255,255,255,.16);
-  --panel: rgba(255,255,255,.06);
-  --border: rgba(255,255,255,.16);
+  --card: rgba(10,25,47,.42);
+  --card-hover: rgba(10,25,47,.58);
+  --panel: rgba(10,25,47,.40);
+  --border: rgba(255,255,255,.30);
   --text: #f1f5f9;
-  --muted: rgba(241,245,249,.62);
+  --muted: rgba(241,245,249,.82);
   --accent: #38bdf8;
   --accent-ink: #082f49;
   --danger: #fca5a5;
@@ -19,13 +19,24 @@ body {
   min-height: 100vh;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   color: var(--text);
-  background:
-    radial-gradient(900px 500px at 15% -10%, rgba(56,189,248,.35), transparent 60%),
-    radial-gradient(800px 500px at 90% 110%, rgba(99,102,241,.35), transparent 60%),
-    linear-gradient(160deg, var(--bg1), var(--bg2) 55%, #082f49);
-  background-attachment: fixed;
+  background: #0b2a4a;
   display: flex; flex-direction: column; align-items: center;
   padding: 18px 16px 40px;
+}
+
+/* 背景图层：固定铺满 + 深色遮罩保证文字可读 */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(6,24,48,.34) 0%, rgba(6,24,48,.18) 42%, rgba(6,24,48,.52) 100%),
+    url("image/bg-wide.svg") center / cover no-repeat;
+}
+@media screen and (max-width: 860px) {
+  body::before {
+    background:
+      linear-gradient(180deg, rgba(6,24,48,.36) 0%, rgba(6,24,48,.20) 42%, rgba(6,24,48,.54) 100%),
+      url("image/bg-narrow.svg") center / cover no-repeat;
+  }
 }
 button { font: inherit; }
 .muted { color: var(--muted); font-size: 13px; }
