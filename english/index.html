@@ -6,7 +6,6 @@
 <title>采购商业英语练习</title>
 <meta name="description" content="采购文件交流与项目工作汇报英语练习：句库、邮件模板、词汇、跟读与口语对话。">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" as="script" href="audio-data.js?v=176">
 <meta name="theme-color" content="#0b5cad">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -283,7 +282,7 @@ function toast(msg,ms){const t=$("#toast");t.textContent=msg;t.classList.add("sh
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function copyText(txt){try{await navigator.clipboard.writeText(txt);toast("已复制");}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("已复制");}catch(_){toast("复制失败，请长按选择");}ta.remove();}}
 /* ---------- TTS：预生成同源音频优先（微信/国产浏览器无英文语音引擎也能读），失败降级在线音频/浏览器语音 ---------- */
-/* 关键：play() 必须在用户点击的手势同步链内调用。音频包（约4MB）未加载完时只提示等待，
+/* 关键：play() 必须在用户点击的手势同步链内调用。音频已拆成小分片按需加载，未就绪时只提示等待，
    绝不异步 then 里播放——那会被微信/Chrome 自动播放策略拒绝，表现为点朗读无声。 */
 let ttsEl=null,ttsToken=0,ttsText="",audioUnlocked=false;
 const blobCache={};
@@ -332,20 +331,33 @@ function speakSynth(text,auto){
     speechSynthesis.speak(u);
   }catch(e){if(!auto)toast("朗读失败：音频和浏览器语音都不可用。可换 Chrome 打开，或检查网络后重试。",3200);}
 }
-let audioDataPromise=null,audioDataState="idle"; // idle|loading|ready|failed
-function loadAudioData(){
-  if(window.EN_AUDIO){audioDataState="ready";return Promise.resolve(window.EN_AUDIO);}
-  if(!audioDataPromise){
-    audioDataState="loading";
-    audioDataPromise=new Promise(resolve=>{
-      const sc=document.createElement("script");
-      sc.src="audio-data.js?v=176";
-      sc.onload=()=>{audioDataState=window.EN_AUDIO?"ready":"failed";resolve(window.EN_AUDIO||{});};
-      sc.onerror=()=>{audioDataPromise=null;audioDataState="failed";resolve({});};
-      document.head.appendChild(sc);
-    });
-  }
-  return audioDataPromise;
+/* 音频分片：96句按每12句一片(p0-p7)、对话提问2片(d0/d1)、词汇2片(v0/v1)，
+   每片gzip约100-223KB，按需加载，避免整包4MB在手机/微信里一直加载不完。 */
+const AUDIO_SHARD_OF={};
+PHRASES.forEach((p,i)=>{AUDIO_SHARD_OF[p[1]]="p"+Math.floor(i/12);});
+DIALOGUES.flatMap(d=>d.rounds).forEach((r,i)=>{AUDIO_SHARD_OF[r.en]="d"+Math.floor(i/10);});
+VOCAB.forEach((v,i)=>{AUDIO_SHARD_OF[v[0]]="v"+Math.floor(i/30);});
+const shardState={}; // name -> loading|ready (失败时删除，允许重试)
+const shardWaiters={};
+function loadShard(name,onReady){
+  if(shardState[name]==="ready"){if(onReady)onReady(true);return;}
+  if(onReady)(shardWaiters[name]=shardWaiters[name]||[]).push(onReady);
+  if(shardState[name]==="loading")return;
+  shardState[name]="loading";
+  const sc=document.createElement("script");
+  let done=false;
+  const finish=ok=>{
+    if(done)return;done=true;clearTimeout(timer);
+    if(ok)shardState[name]="ready";else delete shardState[name]; // 失败清状态，可再点重试
+    const ws=shardWaiters[name]||[];delete shardWaiters[name];
+    ws.forEach(w=>{try{w(ok);}catch(e){}});
+    sc.remove();
+  };
+  const timer=setTimeout(()=>finish(false),20000); // 超时不永久卡在加载中
+  sc.onload=()=>finish(true);
+  sc.onerror=()=>finish(false);
+  sc.src="audio/"+name+".js?v=7";
+  document.head.appendChild(sc);
 }
 function blobUrlFor(text,b64){
   if(blobCache[text])return blobCache[text];
@@ -404,18 +416,22 @@ function speak(text,opts){
   text=String(text||"").trim();if(!text)return;
   if(!auto&&ttsEl&&ttsText===text&&!ttsEl.paused){stopSpeak();return;}
   stopSpeak();const token=++ttsToken;ttsText=text;
-  if(window.EN_AUDIO){
-    const b64=window.EN_AUDIO[text];
-    if(b64){playSrc(blobUrlFor(text,b64),text,auto,token,()=>playSrc("data:audio/mpeg;base64,"+b64,text,auto,token,null));return;}
-    speakOnline(text,auto,token);return; // 动态文本（模板等）无预生成音频
-  }
-  if(text.length>200){speakOnline(text,auto,token);return;} // 长动态文本不等音频包
-  loadAudioData();
+  const b64=window.EN_AUDIO&&window.EN_AUDIO[text];
+  if(b64){playSrc(blobUrlFor(text,b64),text,auto,token,()=>playSrc("data:audio/mpeg;base64,"+b64,text,auto,token,null));return;}
+  const shard=AUDIO_SHARD_OF[text];
+  if(!shard||shardState[shard]==="ready"){speakOnline(text,auto,token);return;} // 动态文本（模板等）无预生成音频
+  // 分片未就绪：只提示+加载，绝不异步播放（会被自动播放策略拒绝）；就绪后提示再点一次
   ttsText="";
   toast(auto?"音频加载中，稍候点「▶ 重听问题」":"音频加载中，请等几秒再点一次朗读",3200);
+  loadShard(shard,ok=>{
+    if(ok)toast(auto?"音频已就绪，点「▶ 重听问题」播放":"音频已就绪，再点一次朗读",3200);
+    else toast("音频加载失败，请检查网络后重试。",3200);
+  });
 }
 if("speechSynthesis" in window)speechSynthesis.getVoices();
-loadAudioData(); // 页面初始化即预载预生成音频，不等延迟
+/* 优先预载：今日句所在分片 + 口语对话分片，其余按需加载 */
+loadShard(AUDIO_SHARD_OF[PHRASES[Math.floor(Date.now()/864e5)%PHRASES.length][1]]);
+loadShard("d0");loadShard("d1");
 /* ---------- 语音识别 ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 async function recognize(onStatus){
@@ -437,7 +453,7 @@ async function recognize(onStatus){
 /* ---------- 导航 ---------- */
 const TABS=[["today","今日","M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10"],["phrases","句库","M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13zM4 19.5A2.5 2.5 0 006.5 22H20v-5"],["templates","模板","M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6M9 13h6M9 17h6"],["practice","练习","M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"],["vocab","词汇","M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"],["grade","批改","M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"]];
 $("#tabs").innerHTML=TABS.map(([id,label,d])=>`<button data-tab="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${label}</button>`).join("");
-function showTab(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));window.scrollTo(0,0);render[id]&&render[id]();}
+function showTab(id){if(id==="phrases")loadShard("p0");else if(id==="vocab")loadShard("v0");else if(id==="practice"){loadShard("d0");loadShard("d1");}document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));window.scrollTo(0,0);render[id]&&render[id]();}
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 /* ---------- 今日 ---------- */
 const render={};
