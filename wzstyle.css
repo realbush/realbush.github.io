@@ -319,3 +319,25 @@ button { font: inherit; }
 #nick-input::placeholder { color: var(--muted); }
 .msg-nick { color: #7dd3fc; font-size: 13px; font-weight: 700; flex: none; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msg.own { background: rgba(56,189,248,.16); border-color: rgba(56,189,248,.35); }
+
+/* 2.5.2 手机端布局修复 */
+.topbar, .page { margin-left: auto; margin-right: auto; }
+.hero { width: 100%; }
+@media screen and (max-width: 860px) {
+  body { padding: 14px 12px 32px; }
+  .topbar { width: 100%; }
+  .page { width: 100%; }
+  .hero { margin: 3vh 0 20px; }
+  #time { font-size: clamp(46px, 13vw, 72px); }
+  .search { width: 100%; }
+  .engine-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .engine-pills::-webkit-scrollbar { display: none; }
+  .engine-pill { padding: 4px 11px; flex: none; }
+  .group-grid { grid-template-columns: repeat(4, 1fr); }
+  .user-chip { max-width: 34vw; font-size: 13px; }
+  .brand-text small { display: none; }
+}
+@media screen and (max-width: 480px) {
+  .group-grid { grid-template-columns: repeat(3, 1fr); }
+  .hang { font-size: 14px; padding: 14px 4px; }
+}
