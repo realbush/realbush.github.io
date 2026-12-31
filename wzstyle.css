@@ -376,8 +376,8 @@ html, body { width: 100%; overflow-x: hidden; }
     linear-gradient(160deg, #071a30 0%, #0b2a4a 55%, #06203a 100%);
   will-change: transform;
 }
-.splash-top { clip-path: polygon(0 0, 100% 0, 100% 38%, 0 62%); animation: splashTop .62s cubic-bezier(.7,0,.2,1) .78s forwards; }
-.splash-bottom { clip-path: polygon(0 62%, 100% 38%, 100% 100%, 0 100%); animation: splashBottom .62s cubic-bezier(.7,0,.2,1) .78s forwards; }
+.splash-top { clip-path: polygon(0 0, 100% 0, 100% calc(50% - 10.63vw), 0 calc(50% + 10.63vw)); animation: splashTop .62s cubic-bezier(.7,0,.2,1) .78s forwards; }
+.splash-bottom { clip-path: polygon(0 calc(50% + 10.63vw), 100% calc(50% - 10.63vw), 100% 100%, 0 100%); animation: splashBottom .62s cubic-bezier(.7,0,.2,1) .78s forwards; }
 .splash-word {
   font-size: clamp(72px, 18vw, 190px); font-weight: 900; letter-spacing: .14em; text-indent: .14em;
   color: #fff; line-height: 1;
