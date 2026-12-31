@@ -6,6 +6,7 @@
 <title>采购商业英语练习</title>
 <meta name="description" content="采购文件交流与项目工作汇报英语练习：句库、邮件模板、词汇、跟读与口语对话。">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="script" href="audio-data.js?v=176">
 <meta name="theme-color" content="#0b5cad">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -278,12 +279,36 @@ const todayStr=()=>new Date().toISOString().slice(0,10);
 function bumpDaily(){const t=todayStr();daily[t]=(daily[t]||0)+1;store.set("daily",daily);stats.total=(stats.total||0)+1;store.set("stats",stats);
   if(streak.last!==t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);streak.days=(streak.last===y)?streak.days+1:1;streak.last=t;store.set("streak",streak);}}
 const $=s=>document.querySelector(s);
-function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800);}
+function toast(msg,ms){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),ms||1800);}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function copyText(txt){try{await navigator.clipboard.writeText(txt);toast("已复制");}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("已复制");}catch(_){toast("复制失败，请长按选择");}ta.remove();}}
-/* ---------- TTS：在线音频优先（微信/国产浏览器无英文语音引擎也能读），失败降级浏览器语音 ---------- */
-let ttsAudio=null,ttsToken=0,ttsText="";
-function stopSpeak(){ttsToken++;ttsText="";if(ttsAudio){try{ttsAudio.pause();}catch(e){}ttsAudio=null;}try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}}
+/* ---------- TTS：预生成同源音频优先（微信/国产浏览器无英文语音引擎也能读），失败降级在线音频/浏览器语音 ---------- */
+/* 关键：play() 必须在用户点击的手势同步链内调用。音频包（约4MB）未加载完时只提示等待，
+   绝不异步 then 里播放——那会被微信/Chrome 自动播放策略拒绝，表现为点朗读无声。 */
+let ttsEl=null,ttsToken=0,ttsText="",audioUnlocked=false;
+const blobCache={};
+function getAudioEl(){
+  if(!ttsEl){
+    ttsEl=document.createElement("audio");
+    ttsEl.preload="auto";ttsEl.setAttribute("playsinline","");ttsEl.setAttribute("webkit-playsinline","");
+    ttsEl.style.display="none";
+    document.body.appendChild(ttsEl);
+  }
+  return ttsEl;
+}
+function unlockAudio(){
+  if(audioUnlocked||ttsText)return;
+  try{
+    const a=getAudioEl();
+    a.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+    const pr=a.play();
+    if(pr&&pr.then)pr.then(()=>{audioUnlocked=true;try{a.pause();a.removeAttribute("src");a.load();}catch(e){}}).catch(()=>{});
+  }catch(e){}
+}
+document.addEventListener("pointerdown",unlockAudio,{passive:true});
+document.addEventListener("touchstart",unlockAudio,{passive:true});
+document.addEventListener("WeixinJSBridgeReady",unlockAudio,false);
+function stopSpeak(){ttsToken++;ttsText="";if(ttsEl){try{ttsEl.pause();}catch(e){}}try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}}
 function ttsChunks(text){
   const parts=String(text).replace(/\s+/g," ").trim().match(/[^.!?;]+[.!?;]?/g)||[text];
   const chunks=[];let cur="";
@@ -296,49 +321,79 @@ function ttsChunks(text){
   return chunks.length?chunks:[String(text)];
 }
 function speakSynth(text,auto){
-  if(!("speechSynthesis" in window)){if(!auto)toast("朗读失败：在线音频加载不了，这个浏览器也没有语音引擎。可换 Chrome 打开，或检查网络后重试。");return;}
+  if(!("speechSynthesis" in window)){if(!auto)toast("朗读失败：音频加载不了，这个浏览器也没有语音引擎。可换 Chrome 打开，或检查网络后重试。",3200);return;}
   try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.92;
     const voices=speechSynthesis.getVoices();
     const v=voices.find(v=>/^en[-_]US/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
     if(v)u.voice=v;
-    u.onerror=()=>{if(!auto)toast("朗读失败：在线音频和浏览器语音都不可用，多半是网络或浏览器限制。可换 Chrome 打开，或检查网络后重试。");};
+    u.onerror=()=>{if(!auto)toast("朗读失败：音频和浏览器语音都不可用，多半是网络或浏览器限制。可换 Chrome 打开，或检查网络后重试。",3200);};
     speechSynthesis.speak(u);
-  }catch(e){if(!auto)toast("朗读失败：在线音频和浏览器语音都不可用。可换 Chrome 打开，或检查网络后重试。");}
+  }catch(e){if(!auto)toast("朗读失败：音频和浏览器语音都不可用。可换 Chrome 打开，或检查网络后重试。",3200);}
 }
-let audioDataPromise=null;
+let audioDataPromise=null,audioDataState="idle"; // idle|loading|ready|failed
 function loadAudioData(){
-  if(window.EN_AUDIO)return Promise.resolve(window.EN_AUDIO);
+  if(window.EN_AUDIO){audioDataState="ready";return Promise.resolve(window.EN_AUDIO);}
   if(!audioDataPromise){
+    audioDataState="loading";
     audioDataPromise=new Promise(resolve=>{
       const sc=document.createElement("script");
-      sc.src="audio-data.js";
-      sc.onload=()=>resolve(window.EN_AUDIO||{});
-      sc.onerror=()=>{audioDataPromise=null;resolve({});};
+      sc.src="audio-data.js?v=176";
+      sc.onload=()=>{audioDataState=window.EN_AUDIO?"ready":"failed";resolve(window.EN_AUDIO||{});};
+      sc.onerror=()=>{audioDataPromise=null;audioDataState="failed";resolve({});};
       document.head.appendChild(sc);
     });
   }
   return audioDataPromise;
 }
+function blobUrlFor(text,b64){
+  if(blobCache[text])return blobCache[text];
+  try{
+    const bin=atob(b64),bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([bytes],{type:"audio/mpeg"}));
+    blobCache[text]=url;return url;
+  }catch(e){return "data:audio/mpeg;base64,"+b64;}
+}
+function playSrc(src,text,auto,token,onFail){
+  const a=getAudioEl();
+  let settled=false;
+  const fail=err=>{
+    if(settled||token!==ttsToken)return;settled=true;
+    if(auto){ttsText="";toast("点「▶ 重听问题」播放提问",2600);return;}
+    if(err&&err.name==="NotAllowedError"){ttsText="";toast("浏览器拦截了自动播放，请再点一次朗读。",3000);return;}
+    if(onFail){onFail(err);return;}
+    ttsText="";toast("朗读失败：音频播放出错"+(err&&err.name?"（"+err.name+"）":"")+"，请检查网络后重试，或换 Chrome 打开。",3200);
+  };
+  a.onended=()=>{settled=true;if(token===ttsToken)ttsText="";};
+  a.onerror=()=>fail(a.error?{name:"MediaError"+(a.error.code||"")}:null);
+  try{a.pause();}catch(e){}
+  a.src=src;
+  const pr=a.play(); // 同步在手势链内调用
+  if(pr&&pr.then)pr.then(()=>{audioUnlocked=true;}).catch(fail);
+}
 function speakOnline(text,auto,token){
   const chunks=ttsChunks(text);let i=0,failed=false;
-  const fallback=()=>{if(failed||token!==ttsToken)return;failed=true;ttsAudio=null;ttsText="";speakSynth(text,auto);};
+  const fallback=()=>{if(failed||token!==ttsToken)return;failed=true;ttsText="";speakSynth(text,auto);};
   const playNext=()=>{
     if(token!==ttsToken||failed)return;
-    if(i>=chunks.length){ttsAudio=null;ttsText="";return;}
+    if(i>=chunks.length){ttsText="";return;}
     const url="https://fanyi.baidu.com/gettts?lan=en&spd=3&source=web&text="+encodeURIComponent(chunks[i++]);
-    const a=new Audio(url);a.preload="auto";ttsAudio=a;
+    const a=getAudioEl();
     let settled=false;
     const stall=setTimeout(()=>{if(!settled&&token===ttsToken&&a.paused)fallback();},8000);
     a.onplaying=()=>{settled=true;clearTimeout(stall);};
     a.onended=()=>{clearTimeout(stall);if(token===ttsToken)playNext();};
     a.onerror=()=>{clearTimeout(stall);fallback();};
-    const pr=a.play();
+    try{a.pause();}catch(e){}
+    a.src=url;
+    const pr=a.play(); // 首段同步在手势链内调用
     if(pr&&pr.catch)pr.catch(err=>{
       clearTimeout(stall);
       if(token!==ttsToken)return;
-      if(auto){ttsAudio=null;ttsText="";toast("点「▶ 重听问题」播放提问");return;}
+      if(auto){ttsText="";toast("点「▶ 重听问题」播放提问",2600);return;}
+      if(err&&err.name==="NotAllowedError"){ttsText="";toast("浏览器拦截了自动播放，请再点一次朗读。",3000);return;}
       fallback();
     });
   };
@@ -347,27 +402,20 @@ function speakOnline(text,auto,token){
 function speak(text,opts){
   opts=opts||{};const auto=!!opts.auto;
   text=String(text||"").trim();if(!text)return;
-  if(!auto&&ttsAudio&&ttsText===text&&!ttsAudio.paused){stopSpeak();return;}
-  stopSpeak();const token=ttsToken;ttsText=text;
-  const playLocal=data=>{
-    if(token!==ttsToken)return;
-    const b64=data&&data[text];
-    if(!b64){speakOnline(text,auto,token);return;}
-    const a=new Audio("data:audio/mpeg;base64,"+b64);ttsAudio=a;
-    a.onended=()=>{if(token===ttsToken){ttsAudio=null;ttsText="";}};
-    a.onerror=()=>{if(token===ttsToken)speakOnline(text,auto,token);};
-    const pr=a.play();
-    if(pr&&pr.catch)pr.catch(()=>{
-      if(token!==ttsToken)return;
-      if(auto){ttsAudio=null;ttsText="";toast("点「▶ 重听问题」播放提问");return;}
-      speakOnline(text,auto,token);
-    });
-  };
-  if(window.EN_AUDIO)playLocal(window.EN_AUDIO);
-  else loadAudioData().then(playLocal);
+  if(!auto&&ttsEl&&ttsText===text&&!ttsEl.paused){stopSpeak();return;}
+  stopSpeak();const token=++ttsToken;ttsText=text;
+  if(window.EN_AUDIO){
+    const b64=window.EN_AUDIO[text];
+    if(b64){playSrc(blobUrlFor(text,b64),text,auto,token,()=>playSrc("data:audio/mpeg;base64,"+b64,text,auto,token,null));return;}
+    speakOnline(text,auto,token);return; // 动态文本（模板等）无预生成音频
+  }
+  if(text.length>200){speakOnline(text,auto,token);return;} // 长动态文本不等音频包
+  loadAudioData();
+  ttsText="";
+  toast(auto?"音频加载中，稍候点「▶ 重听问题」":"音频加载中，请等几秒再点一次朗读",3200);
 }
 if("speechSynthesis" in window)speechSynthesis.getVoices();
-setTimeout(()=>{loadAudioData();},800); // 后台预载预生成音频，点朗读时可直接播放（微信需手势触发）
+loadAudioData(); // 页面初始化即预载预生成音频，不等延迟
 /* ---------- 语音识别 ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 async function recognize(onStatus){
