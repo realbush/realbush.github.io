@@ -1,4 +1,4 @@
-// BUSH 2.3.0 — Supabase 后端 + 结构化前端（数据驱动的搜索/快捷入口）
+// BUSH 2.3.1 — Supabase 后端 + 结构化前端（数据驱动的搜索/快捷入口）
 // 多端邮箱登录 + 记录实时同步（Realtime）+ 私有文件收发（Storage）
 // publishable key 本身是公开的，数据安全靠数据库 RLS 与存储策略：每人只能访问自己的数据。
 var SUPABASE_URL = "https://nbshrgtqrozddoqkogel.supabase.co";
@@ -45,52 +45,12 @@ var currentEngine = ENGINES[0];
   apply(ENGINES.filter(function (e) { return e.id === saved; })[0] || ENGINES[0]);
 })();
 
-// ---------- 快捷入口（数据驱动 + 分组 + 筛选） ----------
-var SHORTCUTS = [
-  { group: "常用", links: [
-    ["b站", "https://www.bilibili.com/"], ["抖音", "https://www.douyin.com/"],
-    ["lpl", "https://www.huya.com/lpl"], ["知乎", "https://www.zhihu.com/"],
-    ["chat", "https://chatgpt.com"], ["google", "https://www.google.com/"],
-    ["bing", "https://www.bing.com/"], ["notion ai", "https://www.notion.so/"]
-  ]},
-  { group: "邮箱", links: [
-    ["qq邮箱", "https://mail.qq.com/"], ["gmail", "https://mail.google.com/"],
-    ["163", "https://mail.163.com/"]
-  ]},
-  { group: "学习", links: [
-    ["菜鸟", "https://www.runoob.com/"], ["课堂派", "https://www.ketangpai.com/"],
-    ["知网", "https://www.cnki.net/"], ["百度翻译", "https://fanyi.baidu.com/"],
-    ["学生服务平台", "https://jwxt.ncepu.edu.cn/jsxsd/"],
-    ["google图书", "https://books.google.com/"], ["国网招聘", "https://zhaopin.sgcc.com.cn/"]
-  ]},
-  { group: "工具", links: [
-    ["文件传输", "https://snapdrop.net/"], ["互传", "http://vs.vivo.com/"],
-    ["文档转换", "https://www.ilovepdf.com/"], ["vscode", "https://vscode.dev/"],
-    ["在线ps", "http://ps.gzqizhen.com/"], ["秀米", "https://xiumi.us/"],
-    ["微信公众平台", "https://mp.weixin.qq.com/"], ["博思白板", "https://boardmix.cn/"],
-    ["css设计", "https://uiverse.io/"], ["css背景", "https://www.svgbackgrounds.com/"]
-  ]},
-  { group: "其他", links: [
-    ["vpn", "https://cv2.work/"], ["sms", "https://sms-activate.org/"],
-    ["后端云", "https://supabase.com/dashboard"], ["bush电池", "https://aacell.me/bush"]
-  ]}
-];
-// 登录后显示账号自己的网址（存 Supabase links 表，多端同步）；未登录显示默认网址。
-// 首次登录自动把默认 32 个网址导入账号，之后增删改都只影响自己。
+// ---------- 快捷入口（账号自定义） ----------
+// 网址只存在账号里（Supabase links 表，多端同步）；未登录不显示任何网址。
 var myLinks = null;      // null = 未登录/用默认
 var manageMode = false;
 var editingLinkId = null;
 var linkKeyword = "";
-
-function defaultLinkRows() {
-  var rows = [], sort = 0;
-  SHORTCUTS.forEach(function (g) {
-    g.links.forEach(function (l) {
-      rows.push({ group_name: g.group, title: l[0], url: l[1], sort: sort++ });
-    });
-  });
-  return rows;
-}
 
 async function loadLinks() {
   if (!currentUser) { myLinks = null; renderLinks(); return; }
@@ -99,12 +59,6 @@ async function loadLinks() {
     .order("sort", { ascending: true })
     .order("created_at", { ascending: true });
   if (res.error) { console.error(res.error); return; }
-  if (!res.data.length) {
-    // 首次登录：导入默认网址作为自己的初始列表
-    var ins = await sb.from("links").insert(defaultLinkRows());
-    if (!ins.error) return loadLinks();
-    console.error(ins.error);
-  }
   myLinks = res.data;
   renderLinks();
 }
@@ -112,7 +66,7 @@ async function loadLinks() {
 function renderLinks() {
   var wrap = document.getElementById("shortcut-groups");
   wrap.textContent = "";
-  var rows = myLinks || defaultLinkRows();
+  var rows = myLinks || [];
   var groups = [], byGroup = {};
   rows.forEach(function (r) {
     if (linkKeyword && r.title.toLowerCase().indexOf(linkKeyword) < 0) return;
@@ -133,7 +87,7 @@ function renderLinks() {
   if (!groups.length) {
     var p = document.createElement("p");
     p.className = "no-match";
-    p.textContent = linkKeyword ? "没有匹配的入口" : "还没有网址，点「管理」添加";
+    p.textContent = linkKeyword ? "没有匹配的入口" : (currentUser ? "还没有网址，点「管理」添加" : "登录后显示你账号下的网址");
     wrap.appendChild(p);
     return;
   }
@@ -373,7 +327,7 @@ function userstate(user) {
     document.getElementById("manage-links").classList.remove("active");
     document.getElementById("manage-links").textContent = "管理";
     document.getElementById("link-editor").hidden = true;
-    document.getElementById("links-hint").textContent = "登录后可自定义自己的网址，多端同步";
+    document.getElementById("links-hint").textContent = "未登录不显示网址，登录后显示你账号下的";
     renderLinks();
     document.getElementById("massages_out").textContent = "";
     document.getElementById("files-list").textContent = "";
