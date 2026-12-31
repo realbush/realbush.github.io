@@ -1,4 +1,4 @@
-// BUSH 1.5.4
+// BUSH 2.0.0
 // 安全与代码修复：
 // - 记录内容改用 textContent 渲染，防止存储型 XSS
 // - 新记录设置仅本人可读写的 ACL
@@ -28,7 +28,14 @@ function SE() {
 
 // 时钟
 function shijian() {
-  document.getElementById("time").textContent = new Date().toLocaleTimeString();
+  var now = new Date();
+  document.getElementById("time").textContent = now.toLocaleTimeString();
+  var dateEl = document.getElementById("date");
+  if (dateEl) {
+    dateEl.textContent = now.toLocaleDateString("zh-CN", {
+      year: "numeric", month: "long", day: "numeric", weekday: "long"
+    });
+  }
   setTimeout(shijian, 1000);
 }
 

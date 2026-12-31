@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-
-<head lang="zh">
+<html lang="zh-CN">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="BUSH 个人导航主页">
+    <meta name="theme-color" content="#0f172a">
     <link rel="icon" href="image/icon.svg" type="image/svg+xml">
     <title>
         BUSH
@@ -29,7 +31,10 @@
         </div>
     </div>
     <!-- 时间 -->
-    <div id="time"></div>
+    <div id="clock">
+        <div id="time"></div>
+        <div id="date"></div>
+    </div>
     <!-- 登录 -->
     <div class="modal" id="login-modal">
         <div class="modal-content">
@@ -68,19 +73,19 @@
             <option value="sogou">sogou</option>
         </select>
         <form action="https://www.google.com/search" target="_blank" method="get">
-            <input id="google" type="hidden" class="search-input" name="q" placeholder="你要google干点啥" autofocus>
+            <input id="google" type="hidden" class="search-input" name="q" placeholder="你要google干点啥">
         </form>
         <form action="https://www.bing.com/search" target="_blank" method="get">
             <input id="bing" type="text" class="search-input" name="q" placeholder="你要bing干点啥" autofocus>
         </form>
         <form action="https://www.baidu.com/s" target="_blank" method="get">
-            <input id="baidu" type="hidden" class="search-input" name="wd" placeholder="你要baidu干点啥" autofocus>
+            <input id="baidu" type="hidden" class="search-input" name="wd" placeholder="你要baidu干点啥">
         </form>
         <form action="https://www.petalsearch.com/search" target="_blank" method="get">
-            <input id="qetal" type="hidden" class="search-input" name="query" placeholder="你要qetal干点啥" autofocus>
+            <input id="qetal" type="hidden" class="search-input" name="query" placeholder="你要qetal干点啥">
         </form>
         <form action="https://www.sogou.com/web" target="_blank" method="get">
-            <input id="sogou" type="hidden" class="search-input" name="query" placeholder="你要sogou干点啥" autofocus>
+            <input id="sogou" type="hidden" class="search-input" name="query" placeholder="你要sogou干点啥">
         </form>
     </div>
     <!-- 实时信息 -->
@@ -110,7 +115,7 @@
             <button class="hang" onclick="window.open('https://jwxt.ncepu.edu.cn/jsxsd/')">学生服务平台</button>
             <button class="hang" onclick="window.open('https://www.google.com/')">google</button>
             <button class="hang" onclick="window.open('https://books.google.com/')">google图书</button>
-            <button class="hang" onclick="window.open('https://chat.openai.com')">chat</button>
+            <button class="hang" onclick="window.open('https://chatgpt.com')">chat</button>
             <button class="hang" onclick="window.open('https://cv2.work/')">vpn</button>
             <button class="hang" onclick="window.open('https://sms-activate.org/')">sms</button>
             <button class="hang" onclick="window.open('https://www.ilovepdf.com/')">文档转换</button>
@@ -130,9 +135,10 @@
     <!-- 页脚 -->
     <p id="foot">
         <script>
-            document.write("version:1.5.4");
+            document.write("version:2.0.0");
         </script>
     </p>
     <script src="av-min.js"></script>
     <script src="wzjs.js"></script>
 </body>
+</html>
