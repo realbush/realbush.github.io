@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0f172a">
   <link rel="icon" href="image/icon.svg" type="image/svg+xml">
   <title>BUSH</title>
-  <link rel="stylesheet" href="wzstyle.css?v=2.2.0">
+  <link rel="stylesheet" href="wzstyle.css?v=2.3.0">
 </head>
 <body>
   <header class="topbar">
@@ -70,14 +70,28 @@
       <section class="panel links-panel" aria-label="快捷入口">
         <div class="panel-head">
           <h2>快捷入口</h2>
-          <input id="link-filter" type="search" placeholder="筛选…" autocomplete="off">
+          <div class="links-tools">
+            <input id="link-filter" type="search" placeholder="筛选…" autocomplete="off">
+            <button id="manage-links" type="button" class="btn btn-ghost btn-small">管理</button>
+          </div>
         </div>
+        <form id="link-editor" class="link-editor" hidden>
+          <input id="link-group" type="text" list="link-groups" placeholder="分组（如 常用）" autocomplete="off">
+          <datalist id="link-groups"></datalist>
+          <input id="link-title" type="text" placeholder="名称（如 b站）" autocomplete="off" required>
+          <input id="link-url" type="text" placeholder="网址（如 bilibili.com）" autocomplete="off" required>
+          <div class="link-editor-actions">
+            <button type="submit" class="btn btn-primary btn-small" id="link-save">添加</button>
+            <button type="button" class="btn btn-ghost btn-small" id="link-cancel">取消</button>
+          </div>
+        </form>
+        <p id="links-hint" class="links-hint">登录后可自定义自己的网址，多端同步</p>
         <div id="shortcut-groups"></div>
       </section>
     </div>
   </main>
 
-  <footer id="foot">version:2.2.0 · Supabase 多端同步</footer>
+  <footer id="foot">version:2.3.0 · Supabase 多端同步</footer>
 
   <!-- 登录 / 注册 -->
   <div class="modal" id="login-modal" hidden>
@@ -108,6 +122,6 @@
   <div id="toast" class="toast" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="wzjs.js?v=2.2.0"></script>
+  <script src="wzjs.js?v=2.3.0"></script>
 </body>
 </html>

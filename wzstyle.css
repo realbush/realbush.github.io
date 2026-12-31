@@ -260,3 +260,32 @@ button { font: inherit; }
   .messages { max-height: 260px; }
   .msg-actions { display: inline-flex; }
 }
+
+/* 2.3.0 自定义网址 */
+.links-tools { display: flex; align-items: center; gap: 8px; }
+.btn-small { padding: 5px 14px; font-size: 13px; }
+.btn-small.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 700; }
+.links-hint { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+.link-editor {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  background: rgba(255,255,255,.05); border: 1px solid var(--border);
+  border-radius: 14px; padding: 12px; margin-bottom: 14px;
+}
+.link-editor[hidden] { display: none; }
+.link-editor input {
+  background: rgba(255,255,255,.07); border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text); font-size: 14px; padding: 9px 12px; outline: none; min-width: 0;
+}
+.link-editor input:focus { border-color: var(--accent); }
+.link-editor input::placeholder { color: var(--muted); }
+#link-url { grid-column: 1 / -1; }
+.link-editor-actions { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
+.hang-wrap { position: relative; }
+.hang-wrap .hang { width: 100%; }
+.hang-ops {
+  display: flex; gap: 4px; justify-content: center; margin-top: 6px;
+}
+@media screen and (max-width: 600px) {
+  .link-editor { grid-template-columns: 1fr; }
+  #link-filter { width: 96px; }
+}

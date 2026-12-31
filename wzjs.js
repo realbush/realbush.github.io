@@ -1,4 +1,4 @@
-// BUSH 2.2.0 — Supabase 后端 + 结构化前端（数据驱动的搜索/快捷入口）
+// BUSH 2.3.0 — Supabase 后端 + 结构化前端（数据驱动的搜索/快捷入口）
 // 多端邮箱登录 + 记录实时同步（Realtime）+ 私有文件收发（Storage）
 // publishable key 本身是公开的，数据安全靠数据库 RLS 与存储策略：每人只能访问自己的数据。
 var SUPABASE_URL = "https://nbshrgtqrozddoqkogel.supabase.co";
@@ -75,44 +75,190 @@ var SHORTCUTS = [
     ["后端云", "https://supabase.com/dashboard"], ["bush电池", "https://aacell.me/bush"]
   ]}
 ];
-(function renderShortcuts() {
-  var wrap = document.getElementById("shortcut-groups");
-  function draw(keyword) {
-    wrap.textContent = "";
-    var any = false;
-    SHORTCUTS.forEach(function (g) {
-      var links = g.links.filter(function (l) {
-        return !keyword || l[0].toLowerCase().indexOf(keyword) >= 0;
-      });
-      if (!links.length) return;
-      any = true;
-      var title = document.createElement("div");
-      title.className = "group-title";
-      title.textContent = g.group;
-      wrap.appendChild(title);
-      var grid = document.createElement("div");
-      grid.className = "group-grid";
-      links.forEach(function (l) {
-        var a = document.createElement("a");
-        a.className = "hang";
-        a.href = l[1];
-        a.target = "_blank";
-        a.rel = "noopener";
-        a.textContent = l[0];
-        grid.appendChild(a);
-      });
-      wrap.appendChild(grid);
+// 登录后显示账号自己的网址（存 Supabase links 表，多端同步）；未登录显示默认网址。
+// 首次登录自动把默认 32 个网址导入账号，之后增删改都只影响自己。
+var myLinks = null;      // null = 未登录/用默认
+var manageMode = false;
+var editingLinkId = null;
+var linkKeyword = "";
+
+function defaultLinkRows() {
+  var rows = [], sort = 0;
+  SHORTCUTS.forEach(function (g) {
+    g.links.forEach(function (l) {
+      rows.push({ group_name: g.group, title: l[0], url: l[1], sort: sort++ });
     });
-    if (!any) {
-      var p = document.createElement("p");
-      p.className = "no-match";
-      p.textContent = "没有匹配的入口";
-      wrap.appendChild(p);
-    }
+  });
+  return rows;
+}
+
+async function loadLinks() {
+  if (!currentUser) { myLinks = null; renderLinks(); return; }
+  var res = await sb.from("links")
+    .select("id,group_name,title,url,sort")
+    .order("sort", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (res.error) { console.error(res.error); return; }
+  if (!res.data.length) {
+    // 首次登录：导入默认网址作为自己的初始列表
+    var ins = await sb.from("links").insert(defaultLinkRows());
+    if (!ins.error) return loadLinks();
+    console.error(ins.error);
   }
-  draw("");
+  myLinks = res.data;
+  renderLinks();
+}
+
+function renderLinks() {
+  var wrap = document.getElementById("shortcut-groups");
+  wrap.textContent = "";
+  var rows = myLinks || defaultLinkRows();
+  var groups = [], byGroup = {};
+  rows.forEach(function (r) {
+    if (linkKeyword && r.title.toLowerCase().indexOf(linkKeyword) < 0) return;
+    if (!byGroup[r.group_name]) { byGroup[r.group_name] = []; groups.push(r.group_name); }
+    byGroup[r.group_name].push(r);
+  });
+  // 分组下拉提示
+  var dl = document.getElementById("link-groups");
+  dl.textContent = "";
+  var seen = {};
+  rows.forEach(function (r) {
+    if (seen[r.group_name]) return;
+    seen[r.group_name] = 1;
+    var opt = document.createElement("option");
+    opt.value = r.group_name;
+    dl.appendChild(opt);
+  });
+  if (!groups.length) {
+    var p = document.createElement("p");
+    p.className = "no-match";
+    p.textContent = linkKeyword ? "没有匹配的入口" : "还没有网址，点「管理」添加";
+    wrap.appendChild(p);
+    return;
+  }
+  groups.forEach(function (name) {
+    var title = document.createElement("div");
+    title.className = "group-title";
+    title.textContent = name;
+    wrap.appendChild(title);
+    var grid = document.createElement("div");
+    grid.className = "group-grid";
+    byGroup[name].forEach(function (r) { grid.appendChild(linkCard(r)); });
+    wrap.appendChild(grid);
+  });
+}
+
+function linkCard(r) {
+  var cell = document.createElement("div");
+  cell.className = "hang-wrap";
+  var a = document.createElement("a");
+  a.className = "hang";
+  a.href = r.url;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.textContent = r.title;
+  a.title = r.url;
+  cell.appendChild(a);
+  if (manageMode && myLinks && r.id) {
+    var ops = document.createElement("div");
+    ops.className = "hang-ops";
+    [["↑", function () { moveLink(r, -1); }],
+     ["↓", function () { moveLink(r, 1); }],
+     ["改", function () { startEditLink(r); }],
+     ["删", function () { deleteLink(r); }]].forEach(function (op) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "mini-btn" + (op[0] === "删" ? " danger" : "");
+      b.textContent = op[0];
+      b.addEventListener("click", op[1]);
+      ops.appendChild(b);
+    });
+    cell.appendChild(ops);
+  }
+  return cell;
+}
+
+async function moveLink(r, dir) {
+  var same = myLinks.filter(function (x) { return x.group_name === r.group_name; });
+  var i = same.indexOf(r), j = i + dir;
+  if (j < 0 || j >= same.length) return;
+  var other = same[j];
+  await sb.from("links").update({ sort: other.sort }).eq("id", r.id);
+  await sb.from("links").update({ sort: r.sort }).eq("id", other.id);
+  loadLinks();
+}
+
+function startEditLink(r) {
+  editingLinkId = r.id;
+  document.getElementById("link-group").value = r.group_name;
+  document.getElementById("link-title").value = r.title;
+  document.getElementById("link-url").value = r.url;
+  document.getElementById("link-save").textContent = "保存修改";
+  document.getElementById("link-editor").hidden = false;
+  document.getElementById("link-title").focus();
+}
+
+async function deleteLink(r) {
+  if (!confirm("删除网址「" + r.title + "」？")) return;
+  var res = await sb.from("links").delete().eq("id", r.id);
+  if (res.error) toast("删除失败：" + res.error.message);
+  else loadLinks();
+}
+
+function normalizeUrl(u) {
+  u = u.trim();
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+  return u;
+}
+
+(function bindLinks() {
+  renderLinks();
   document.getElementById("link-filter").addEventListener("input", function (e) {
-    draw(e.target.value.trim().toLowerCase());
+    linkKeyword = e.target.value.trim().toLowerCase();
+    renderLinks();
+  });
+  var manageBtn = document.getElementById("manage-links");
+  manageBtn.addEventListener("click", function () {
+    if (!currentUser) { toast("登录后可自定义自己的网址"); openlogin(); return; }
+    manageMode = !manageMode;
+    manageBtn.classList.toggle("active", manageMode);
+    manageBtn.textContent = manageMode ? "完成" : "管理";
+    document.getElementById("link-editor").hidden = !manageMode;
+    document.getElementById("links-hint").textContent = manageMode
+      ? "在上方添加网址；卡片下可上移/下移/改/删，改动自动同步到其他设备"
+      : "这是你账号的网址，多端同步";
+    if (!manageMode) resetLinkEditor();
+    renderLinks();
+  });
+  function resetLinkEditor() {
+    editingLinkId = null;
+    document.getElementById("link-title").value = "";
+    document.getElementById("link-url").value = "";
+    document.getElementById("link-save").textContent = "添加";
+  }
+  document.getElementById("link-cancel").addEventListener("click", resetLinkEditor);
+  document.getElementById("link-editor").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (!currentUser) { openlogin(); return; }
+    var row = {
+      group_name: document.getElementById("link-group").value.trim() || "常用",
+      title: document.getElementById("link-title").value.trim(),
+      url: normalizeUrl(document.getElementById("link-url").value)
+    };
+    if (!row.title || !row.url) return;
+    var res;
+    if (editingLinkId) {
+      res = await sb.from("links").update(row).eq("id", editingLinkId);
+    } else {
+      row.sort = myLinks && myLinks.length
+        ? Math.max.apply(null, myLinks.map(function (x) { return x.sort; })) + 1 : 0;
+      res = await sb.from("links").insert(row);
+    }
+    if (res.error) { toast("保存失败：" + res.error.message); return; }
+    toast(editingLinkId ? "已保存" : "已添加");
+    resetLinkEditor();
+    loadLinks();
   });
 })();
 
@@ -212,6 +358,8 @@ function userstate(user) {
     setSyncStatus(true);
     loadRecords();
     loadFiles();
+    loadLinks();
+    document.getElementById("links-hint").textContent = "这是你账号的网址，点「管理」可增删改，多端同步";
     subscribeRealtime();
   } else {
     userEl.style.display = "none";
@@ -220,6 +368,13 @@ function userstate(user) {
     document.getElementById("signout-button").style.display = "none";
     setSyncStatus(false);
     document.getElementById("files-count").textContent = "";
+    myLinks = null;
+    manageMode = false;
+    document.getElementById("manage-links").classList.remove("active");
+    document.getElementById("manage-links").textContent = "管理";
+    document.getElementById("link-editor").hidden = true;
+    document.getElementById("links-hint").textContent = "登录后可自定义自己的网址，多端同步";
+    renderLinks();
     document.getElementById("massages_out").textContent = "";
     document.getElementById("files-list").textContent = "";
     if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
@@ -294,6 +449,9 @@ function subscribeRealtime() {
     .on("postgres_changes",
       { event: "*", schema: "public", table: "records", filter: "user_id=eq." + currentUser.id },
       function () { loadRecords(); loadFiles(); })
+    .on("postgres_changes",
+      { event: "*", schema: "public", table: "links", filter: "user_id=eq." + currentUser.id },
+      function () { loadLinks(); })
     .subscribe();
 }
 
