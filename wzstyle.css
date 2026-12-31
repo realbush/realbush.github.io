@@ -351,3 +351,18 @@ html, body { width: 100%; overflow-x: hidden; }
 @media screen and (max-width: 860px) {
   .topbar, .page, .hero, .search { width: 100%; }
 }
+
+/* 2.5.4 管理模式防溢出：卡片列宽可收缩，操作按钮均分 */
+.group-grid { grid-template-columns: repeat(auto-fill, minmax(min(112px, 100%), 1fr)); }
+.hang-wrap { min-width: 0; }
+.hang { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hang-ops { width: 100%; }
+.hang-ops button { flex: 1 1 0; min-width: 0; padding-left: 0; padding-right: 0; }
+@media screen and (max-width: 860px) {
+  .group-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 480px) {
+  .group-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hang-ops { gap: 3px; }
+  .hang-ops button { font-size: 12px; }
+}
