@@ -423,3 +423,20 @@ html, body { width: 100%; overflow-x: hidden; }
   animation: nyTitle 7s ease forwards;
 }
 @keyframes nyTitle { 0% { opacity: 0; transform: scale(.86); } 12% { opacity: 1; transform: scale(1); } 78% { opacity: 1; } 100% { opacity: 0; transform: scale(1.04); } }
+
+/* 2.8.0 ui-ux-pro-max 方案落地：触摸尺寸 / 焦点环 / SVG 图标 / 等宽时钟 */
+#time { font-family: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 300; }
+.mini-btn { min-height: 36px; padding: 6px 14px; }
+.hang-ops { gap: 8px; margin-top: 8px; }
+.hang-ops button { min-height: 44px; }
+.msg-actions { gap: 8px; }
+.btn { min-height: 40px; }
+.engine-pill { min-height: 36px; }
+.chat-tab { min-height: 44px; }
+.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; }
+#send-button { min-height: 44px; }
+.hang { min-height: 52px; display: grid; place-items: center; }
+button, a, input, .hang { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.clip-icon { display: inline-flex; vertical-align: -2px; margin-right: 6px; color: var(--accent); }
+#foot { color: rgba(255,255,255,.92); }
