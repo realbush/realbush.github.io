@@ -91,7 +91,8 @@ function renderLinks() {
   if (!groups.length) {
     var p = document.createElement("p");
     p.className = "no-match";
-    p.textContent = linkKeyword ? "没有匹配的入口" : (currentUser ? "还没有网址，点「管理」添加" : "登录后显示你账号下的网址");
+    if (!currentUser && !linkKeyword) return; // 未登录已有上方提示，不重复
+    p.textContent = linkKeyword ? "没有匹配的入口" : "还没有网址，点「管理」添加";
     wrap.appendChild(p);
     return;
   }
@@ -631,7 +632,7 @@ function applyChatTab() {
   document.getElementById("upload-button").style.display = mine ? "" : "none";
   document.getElementById("in").placeholder = mine
     ? "发消息给其他设备，回车发送"
-    : "在通用聊天框说话，所有人可见，回车发送";
+    : "说点什么，所有人可见";
   document.getElementById("composer-hint").innerHTML = mine
     ? '拖拽或粘贴文件到此面板即可发送 · 单个 ≤50MB · 输入 <code>-</code> 删除最新一条'
     : "通用聊天框免登录 · 请勿发送隐私信息";
