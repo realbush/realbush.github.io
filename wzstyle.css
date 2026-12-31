@@ -395,7 +395,7 @@ html, body { width: 100%; overflow-x: hidden; }
   position: absolute; left: -25%; top: 50%; width: 150%; height: 3px; border-radius: 3px;
   background: linear-gradient(90deg, transparent, #e0f2fe 18%, #fff 50%, #7dd3fc 82%, transparent);
   box-shadow: 0 0 18px 4px rgba(125,211,252,.85), 0 0 60px 10px rgba(56,189,248,.45);
-  transform: rotate(-12deg) scaleX(0); transform-origin: 0 50%;
+  transform: rotate(-12deg) scaleX(0); transform-origin: 50% 50%;
   animation: splashSlash .34s cubic-bezier(.6,0,.2,1) .58s forwards;
 }
 @keyframes splashWord { from { opacity: 0; transform: scale(1.14); letter-spacing: .3em; } to { opacity: 1; transform: scale(1); letter-spacing: .14em; } }
