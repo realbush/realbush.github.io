@@ -961,6 +961,14 @@ function initCalendar() {
     "2027-02-20":[{text:"元宵",type:"festival"}]
   };
 
+  // 手机日历里读到的每年重复事项
+  function eventsFor(key,d){
+    var list=(EVENTS[key]||[]).slice();
+    if(d.getMonth()===10&&d.getDate()===16)
+      list.push({text:"结婚纪念日",type:"home"});
+    return list;
+  }
+
   var SEED={
     "2027-01-02":[["确认返程","出行","下午"],["整理行李","生活","晚上"]],
     "2027-01-03":[["回海盐","出行","下午"]],
@@ -1085,7 +1093,7 @@ function initCalendar() {
         var we=document.createElement("div");we.className="ck-day-weather";
         we.textContent=weatherText(key,true);
         side.appendChild(dateEl);side.appendChild(wk);side.appendChild(we);
-        (EVENTS[key]||[]).forEach(function(ev){
+        eventsFor(key,d).forEach(function(ev){
           var chip=document.createElement("span");
           chip.className="ck-event "+ev.type;chip.textContent=ev.text;
           side.appendChild(chip);
@@ -1203,10 +1211,10 @@ function initCalendar() {
         var num=document.createElement("span");num.className="ck-cell-num";
         num.textContent=d.getDate();
         cell.appendChild(num);
-        (EVENTS[key]||[]).forEach(function(ev){
+        eventsFor(key,d).forEach(function(ev){
           var chip=document.createElement("span");
           chip.className="ck-event "+ev.type;
-          chip.textContent={"值守开始":"开始","值守结束":"结束","回家出发":"出发"}[ev.text]||ev.text;
+          chip.textContent={"值守开始":"开始","值守结束":"结束","回家出发":"出发","结婚纪念日":"纪念日"}[ev.text]||ev.text;
           chip.title=ev.text;
           cell.appendChild(chip);
         });
