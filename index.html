@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0f172a">
   <link rel="icon" href="image/icon.svg" type="image/svg+xml">
   <title>BUSH</title>
-  <link rel="stylesheet" href="wzstyle.css?v=2.9.1">
+  <link rel="stylesheet" href="wzstyle.css?v=2.9.2">
   <link rel="preload" as="image" href="image/bg-wide.svg" media="(min-width: 861px)">
   <link rel="preload" as="image" href="image/bg-narrow.svg" media="(max-width: 860px)">
 </head>
@@ -128,7 +128,7 @@
     </div>
   </main>
 
-  <footer id="foot">version:2.9.1 · Supabase 多端同步</footer>
+  <footer id="foot">version:2.9.2 · Supabase 多端同步</footer>
 
   <!-- 登录 / 注册 -->
   <div class="modal" id="login-modal" hidden>
@@ -148,6 +148,7 @@
       <button class="close" type="button" data-close aria-label="关闭">&times;</button>
       <form id="signup-form">
         <p class="heading">注册</p>
+        <input type="text" class="in-up" id="name-up" placeholder="你的名字（不能和别人重复）" autocomplete="nickname" maxlength="20" required>
         <input type="email" class="in-up" id="username-up" placeholder="邮箱（注册后多端通用）" autocomplete="email" required>
         <input type="password" class="in-up" id="password-up" placeholder="密码（至少 6 位）" autocomplete="new-password" required>
         <button type="submit" class="in-up-button">Sign up</button>
@@ -159,6 +160,6 @@
   <div id="toast" class="toast" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="wzjs.js?v=2.9.1"></script>
+  <script src="wzjs.js?v=2.9.2"></script>
 </body>
 </html>

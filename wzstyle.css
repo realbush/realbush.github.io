@@ -585,3 +585,10 @@ button, a, input, .hang { touch-action: manipulation; }
   #time{font-size:16px}
   .account .btn{padding:5px 11px;font-size:12px}
 }
+
+
+/* 2.9.2 注销前显示名字（手机上也显示，小字） */
+.user-chip{cursor:pointer}
+@media screen and (max-width:600px){
+  .user-chip{display:block !important;max-width:84px;font-size:13px}
+}

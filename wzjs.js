@@ -289,6 +289,15 @@ function closesignup() { document.getElementById("signup-modal").hidden = true; 
   document.getElementById("login-button").addEventListener("click", openlogin);
   document.getElementById("signup-button").addEventListener("click", opensignup);
   document.getElementById("signout-button").addEventListener("click", signout);
+  document.getElementById("user").addEventListener("click", async function () {
+    if (!currentUser) return;
+    var name = prompt(myUsername ? "修改你的名字（不能和别人重复）" : "设置你的名字（不能和别人重复）",
+      myUsername || "");
+    if (name === null) return;
+    name = name.trim();
+    if (!name) { toast("名字不能为空"); return; }
+    if (await saveUsername(name)) toast("名字已保存");
+  });
   document.getElementById("goto-signup").addEventListener("click", function () { closelogin(); opensignup(); });
   document.getElementById("goto-login").addEventListener("click", function () { closesignup(); openlogin(); });
   document.querySelectorAll(".modal").forEach(function (modal) {
@@ -316,15 +325,62 @@ async function login() {
   closelogin();
 }
 
+var myUsername = null;
+async function usernameTaken(name) {
+  var res = await sb.from("profiles").select("id")
+    .ilike("username", name.replace(/[%_\\]/g, "\\$&")).limit(1);
+  if (res.error) return null;
+  return res.data.length > 0;
+}
+async function saveUsername(name) {
+  var taken = await usernameTaken(name);
+  if (taken === null) { toast("名字检查失败，稍后再试"); return false; }
+  if (taken && name.toLowerCase() !== (myUsername || "").toLowerCase()) {
+    toast("这个名字已被占用，换一个"); return false;
+  }
+  var res = await sb.from("profiles")
+    .upsert({ id: currentUser.id, username: name });
+  if (res.error) { toast("名字保存失败：" + res.error.message); return false; }
+  myUsername = name;
+  showUsername();
+  return true;
+}
+function showUsername() {
+  var userEl = document.getElementById("user");
+  if (!currentUser) return;
+  userEl.textContent = myUsername || currentUser.email.split("@")[0];
+  userEl.title = myUsername ? currentUser.email + "（点名字可改）" : "点这里设置你的名字";
+}
+async function loadProfile() {
+  myUsername = null;
+  showUsername();
+  var res = await sb.from("profiles").select("username")
+    .eq("id", currentUser.id).maybeSingle();
+  if (!res.error && res.data) myUsername = res.data.username;
+  showUsername();
+}
+
 async function signup() {
+  var name = document.getElementById("name-up").value.trim();
   var email = document.getElementById("username-up").value.trim();
   var password = document.getElementById("password-up").value;
+  if (!name) { toast("请填你的名字"); return; }
   if (!email || !password) { toast("请输入邮箱和密码"); return; }
   if (password.length < 6) { toast("密码至少 6 位"); return; }
-  var res = await sb.auth.signUp({ email: email, password: password });
+  var taken = await usernameTaken(name);
+  if (taken === null) { toast("名字检查失败，稍后再试"); return; }
+  if (taken) { toast("这个名字已被占用，换一个"); return; }
+  var res = await sb.auth.signUp({ email: email, password: password,
+    options: { data: { username: name } } });
   if (res.error) { toast("注册失败：" + res.error.message); return; }
   closesignup();
-  if (!res.data.session) toast("注册成功，请登录");
+  if (res.data.session && res.data.user) {
+    currentUser = res.data.user;
+    await saveUsername(name);
+    toast("注册成功，欢迎 " + name);
+  } else {
+    toast("注册成功，请登录");
+  }
 }
 
 async function signout() {
@@ -338,7 +394,7 @@ function userstate(user) {
   var userEl = document.getElementById("user");
   if (user) {
     userEl.style.display = "block";
-    userEl.textContent = user.email;
+    loadProfile();
     document.getElementById("login-button").style.display = "none";
     document.getElementById("signup-button").style.display = "none";
     document.getElementById("signout-button").style.display = "block";
@@ -1165,7 +1221,7 @@ function initCalendar() {
         cell.appendChild(num);cell.appendChild(we);
         (EVENTS[key]||[]).forEach(function(ev){
           var chip=document.createElement("span");
-          chip.className="ck-cell-event event "+ev.type;chip.textContent=ev.text;
+          chip.className="ck-event "+ev.type;chip.textContent=ev.text;
           cell.appendChild(chip);
         });
         var list=todos[key]||[];
