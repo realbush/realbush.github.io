@@ -601,3 +601,8 @@ button, a, input, .hang { touch-action: manipulation; }
 .ck-cell .ck-event{font-size:10px;line-height:1.3;padding:1px 5px;margin-top:2px;white-space:nowrap;align-self:flex-start}
 .ck-dots{margin-top:2px;flex-wrap:nowrap}
 .ck-dots .count{font-size:10px;white-space:nowrap}
+
+
+/* 2.9.4 表头今日天气；月格子无逐天天气，矮一点 */
+.ck-today-weather{color:#bae6fd;font-size:12px;white-space:nowrap;margin-left:4px}
+.ck-cell{height:48px;min-height:48px}

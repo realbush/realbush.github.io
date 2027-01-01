@@ -957,13 +957,6 @@ function initCalendar() {
 
   var EVENTS={
     "2027-01-01":[{text:"元旦",type:"festival"}],
-    "2027-01-04":[{text:"值守开始",type:"duty"}],
-    "2027-01-05":[{text:"值守",type:"duty"}],
-    "2027-01-06":[{text:"值守",type:"duty"}],
-    "2027-01-07":[{text:"值守",type:"duty"}],
-    "2027-01-08":[{text:"值守",type:"duty"}],
-    "2027-01-09":[{text:"值守",type:"duty"}],
-    "2027-01-10":[{text:"值守结束",type:"duty"}],
     "2027-01-15":[{text:"腊八",type:"festival"}],
     "2027-01-31":[{text:"调休",type:"work"}],
     "2027-02-03":[{text:"回家出发",type:"home"}],
@@ -1072,6 +1065,8 @@ function initCalendar() {
   function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
 
   function render(){
+    var tw=$("ck-today-weather");
+    if(tw)tw.textContent="今日 "+weatherText(todayKey(),true);
     $("ck-mode-week").classList.toggle("active",mode==="week");
     $("ck-mode-month").classList.toggle("active",mode==="month");
     if(mode==="week")renderWeek();else renderMonth();
@@ -1216,9 +1211,7 @@ function initCalendar() {
           (key===todayKey()?" today":"");
         var num=document.createElement("span");num.className="ck-cell-num";
         num.textContent=d.getDate();
-        var we=document.createElement("span");we.className="ck-cell-weather";
-        we.textContent=weatherText(key,false);
-        cell.appendChild(num);cell.appendChild(we);
+        cell.appendChild(num);
         (EVENTS[key]||[]).forEach(function(ev){
           var chip=document.createElement("span");
           chip.className="ck-event "+ev.type;
