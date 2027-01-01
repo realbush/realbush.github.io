@@ -557,3 +557,31 @@ button, a, input, .hang { touch-action: manipulation; }
 @media screen and (max-width:600px){
   .links-panel.collapsed .panel-head{right:12px;top:10px}
 }
+
+
+/* 2.9.1 日历字缩小 + 顶栏左右收紧 */
+.ck-cell{min-height:62px;padding:5px 6px;gap:2px;border-radius:10px}
+.ck-cell-num{font-size:14px}
+.ck-cell-weather{font-size:10px}
+.ck-cell .ck-event{font-size:11px;line-height:1.35;padding:1px 4px;margin-top:2px;border-radius:5px;word-break:break-all}
+.ck-dots i{width:7px;height:7px}
+.ck-dots .count{font-size:10px}
+.ck-weekdays div{font-size:11px;padding-bottom:4px}
+.ck-title{font-size:14px}
+.ck-seg button{padding:3px 12px;font-size:12px}
+.ck-nav{width:25px;height:25px;font-size:14px}
+.topbar{grid-template-columns:auto 1fr auto;gap:8px}
+.brand{gap:7px}
+.brand-mark{width:30px;height:30px;font-size:15px;border-radius:9px}
+.brand-text{font-size:15px}
+.account{gap:6px}
+.account .btn{padding:5px 12px;font-size:13px;white-space:nowrap}
+.user-chip{max-width:110px;font-size:12px}
+#time{font-size:17px}
+#date{font-size:10px}
+@media screen and (max-width:600px){
+  .user-chip{display:none !important}
+  .brand-text{display:none}
+  #time{font-size:16px}
+  .account .btn{padding:5px 11px;font-size:12px}
+}
