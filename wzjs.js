@@ -964,8 +964,6 @@ function initCalendar() {
   var SEED={
     "2027-01-02":[["确认返程","出行","下午"],["整理行李","生活","晚上"]],
     "2027-01-03":[["回海盐","出行","下午"]],
-    "2027-01-04":[["值守交接","工作","上午"]],
-    "2027-01-10":[["值守结束","工作","上午"]],
     "2027-02-01":[["行李清单","出行","晚上"]],
     "2027-02-02":[["行李装车","出行","晚上"]],
     "2027-02-03":[["出发回平乡","出行","上午"]],
@@ -1216,7 +1214,7 @@ function initCalendar() {
         var undone=list.filter(function(t){return !t.done;});
         undone.slice(0,2).forEach(function(t){
           var kw=document.createElement("span");kw.className="ck-keyword";
-          kw.textContent=t.text.length>4?t.text.slice(0,4):t.text;
+          kw.textContent=t.text.length>2?t.text.slice(-2):t.text;
           kw.title=t.text;
           kw.style.color=TYPE_COLORS[t.type||"生活"]||"#fff";
           cell.appendChild(kw);
@@ -1257,9 +1255,9 @@ function initCalendar() {
   seedOnce();
   // v0.8：清掉已预填的车类和每日重复内容，只留关键事项
   try{
-    if(!localStorage.getItem("bush-cockpit-clean-v8")){
+    if(!localStorage.getItem("bush-cockpit-clean-v9")){
       var drop={"比亚迪签到":1,"替班值守":1,"电话畅通":1,"车况检查":1,
-        "车辆检查":1,"调休上班":1,"早休息":1,"补休整理":1};
+        "车辆检查":1,"调休上班":1,"早休息":1,"补休整理":1,"值守交接":1,"值守结束":1};
       var data8=loadTodos();
       Object.keys(data8).forEach(function(day){
         data8[day]=data8[day].filter(function(t){
@@ -1269,7 +1267,7 @@ function initCalendar() {
         if(!data8[day].length)delete data8[day];
       });
       saveTodos(data8);
-      localStorage.setItem("bush-cockpit-clean-v8","1");
+      localStorage.setItem("bush-cockpit-clean-v9","1");
     }
   }catch(e){}
   render();
