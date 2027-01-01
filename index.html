@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0f172a">
   <link rel="icon" href="image/icon.svg" type="image/svg+xml">
   <title>BUSH</title>
-  <link rel="stylesheet" href="wzstyle.css?v=2.8.2">
+  <link rel="stylesheet" href="wzstyle.css?v=2.9.0">
   <link rel="preload" as="image" href="image/bg-wide.svg" media="(min-width: 861px)">
   <link rel="preload" as="image" href="image/bg-narrow.svg" media="(max-width: 860px)">
 </head>
@@ -24,6 +24,10 @@
       <span class="brand-mark">B</span>
       <span class="brand-text">BUSH<small>from BUSH</small></span>
     </a>
+    <div id="clock">
+      <div id="time">--:--:--</div>
+      <div id="date"></div>
+    </div>
     <nav class="account" aria-label="账号">
       <span id="user" class="user-chip"></span>
       <button id="login-button" type="button" class="btn btn-ghost">登录</button>
@@ -35,10 +39,6 @@
   <main class="page">
     <!-- 时钟 + 搜索 -->
     <section class="hero">
-      <div id="clock">
-        <div id="time">--:--:--</div>
-        <div id="date"></div>
-      </div>
       <form id="search-form" class="search" target="_blank" rel="noopener">
         <div id="engine-pills" class="engine-pills" role="tablist" aria-label="搜索引擎"></div>
         <div class="search-row">
@@ -47,12 +47,45 @@
           <button type="submit" class="search-go" aria-label="搜索">→</button>
         </div>
       </form>
-      <div class="hero-links">
-        <a class="english-entry" href="/english/">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-          采购英语练习
-        </a>
+    </section>
+
+      <!-- 快捷入口（数据驱动，见 wzjs.js 的 SHORTCUTS） -->
+      <section class="panel links-panel collapsed" id="links-panel" aria-label="快捷入口">
+        <div class="panel-head">
+          <div class="links-tools">
+            <input id="link-filter" type="search" placeholder="筛选…" autocomplete="off">
+            <button id="manage-links" type="button" class="btn btn-ghost btn-small">管理</button>
+            <button id="links-toggle" type="button" class="btn btn-ghost btn-small links-toggle" aria-expanded="false" aria-label="展开快捷入口">▾</button>
+          </div>
+        </div>
+        <form id="link-editor" class="link-editor" hidden>
+          <input id="link-group" type="text" list="link-groups" placeholder="分组（如 常用）" autocomplete="off">
+          <datalist id="link-groups"></datalist>
+          <input id="link-title" type="text" placeholder="名称" autocomplete="off" required>
+          <input id="link-url" type="text" placeholder="网址（如 example.com）" autocomplete="off" required>
+          <div class="link-editor-actions">
+            <button type="submit" class="btn btn-primary btn-small" id="link-save">添加</button>
+            <button type="button" class="btn btn-ghost btn-small" id="link-cancel">取消</button>
+          </div>
+        </form>
+        <p id="links-hint" class="links-hint">通用入口 · 登录后显示你账号的网址</p>
+        <div id="shortcut-groups"></div>
+      </section>
+
+    <!-- 日历：登录后显示 -->
+    <section id="cockpit" class="panel" aria-label="日历" hidden>
+      <div class="ck-head">
+        <button class="ck-nav" id="ck-prev" type="button" aria-label="上一页">‹</button>
+        <span class="ck-title" id="ck-title"></span>
+        <button class="ck-nav" id="ck-next" type="button" aria-label="下一页">›</button>
+        <span class="ck-spacer"></span>
+        <span class="ck-seg" role="tablist" aria-label="月周切换">
+          <button id="ck-mode-week" type="button">周</button>
+          <button id="ck-mode-month" type="button">月</button>
+        </span>
       </div>
+      <div id="ck-table"></div>
+      <p class="ck-hint" id="ck-hint"></p>
     </section>
 
     <div class="layout">
@@ -92,32 +125,10 @@
         <p class="composer-hint" id="composer-hint">拖拽或粘贴文件到此面板即可发送 · 单个 ≤50MB · 输入 <code>-</code> 删除最新一条</p>
       </section>
 
-      <!-- 快捷入口（数据驱动，见 wzjs.js 的 SHORTCUTS） -->
-      <section class="panel links-panel" aria-label="快捷入口">
-        <div class="panel-head">
-          <h2>快捷入口</h2>
-          <div class="links-tools">
-            <input id="link-filter" type="search" placeholder="筛选…" autocomplete="off">
-            <button id="manage-links" type="button" class="btn btn-ghost btn-small">管理</button>
-          </div>
-        </div>
-        <form id="link-editor" class="link-editor" hidden>
-          <input id="link-group" type="text" list="link-groups" placeholder="分组（如 常用）" autocomplete="off">
-          <datalist id="link-groups"></datalist>
-          <input id="link-title" type="text" placeholder="名称" autocomplete="off" required>
-          <input id="link-url" type="text" placeholder="网址（如 example.com）" autocomplete="off" required>
-          <div class="link-editor-actions">
-            <button type="submit" class="btn btn-primary btn-small" id="link-save">添加</button>
-            <button type="button" class="btn btn-ghost btn-small" id="link-cancel">取消</button>
-          </div>
-        </form>
-        <p id="links-hint" class="links-hint">未登录不显示网址，登录后显示你账号下的</p>
-        <div id="shortcut-groups"></div>
-      </section>
     </div>
   </main>
 
-  <footer id="foot">version:2.8.2 · Supabase 多端同步</footer>
+  <footer id="foot">version:2.9.0 · Supabase 多端同步</footer>
 
   <!-- 登录 / 注册 -->
   <div class="modal" id="login-modal" hidden>
@@ -148,6 +159,6 @@
   <div id="toast" class="toast" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="wzjs.js?v=2.8.2"></script>
+  <script src="wzjs.js?v=2.9.0"></script>
 </body>
 </html>

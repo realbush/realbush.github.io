@@ -64,13 +64,32 @@ async function loadLinks() {
     .order("created_at", { ascending: true });
   if (res.error) { console.error(res.error); return; }
   myLinks = res.data;
+  // 每个账号默认带一个采购英语练习，可在管理里删掉，删了不会再自动加回
+  try {
+    var seedKey = "bush-seeded-english-" + currentUser.id;
+    if (!myLinks.length && !localStorage.getItem(seedKey)) {
+      localStorage.setItem(seedKey, "1");
+      var ins = await sb.from("links").insert(
+        { group_name: "工具", title: "采购英语练习",
+          url: "https://realbush.github.io/english/", sort: 0 });
+      if (!ins.error) {
+        var again = await sb.from("links")
+          .select("id,group_name,title,url,sort")
+          .order("sort", { ascending: true })
+          .order("created_at", { ascending: true });
+        if (!again.error) myLinks = again.data;
+      }
+    } else if (myLinks.length) {
+      localStorage.setItem(seedKey, "1");
+    }
+  } catch (e) {}
   renderLinks();
 }
 
 function renderLinks() {
   var wrap = document.getElementById("shortcut-groups");
   wrap.textContent = "";
-  var rows = myLinks || [];
+  var rows = myLinks || (currentUser ? [] : [{group_name:"通用",title:"采购英语练习",url:"https://realbush.github.io/english/",sort:0}]);
   var groups = [], byGroup = {};
   rows.forEach(function (r) {
     if (linkKeyword && r.title.toLowerCase().indexOf(linkKeyword) < 0) return;
@@ -177,9 +196,18 @@ function normalizeUrl(u) {
     linkKeyword = e.target.value.trim().toLowerCase();
     renderLinks();
   });
+  var linksPanel = document.getElementById("links-panel");
+  var linksToggle = document.getElementById("links-toggle");
+  linksToggle.addEventListener("click", function () {
+    var collapsed = linksPanel.classList.toggle("collapsed");
+    linksToggle.setAttribute("aria-expanded", String(!collapsed));
+    linksToggle.setAttribute("aria-label", collapsed ? "展开快捷入口" : "收起快捷入口");
+  });
   var manageBtn = document.getElementById("manage-links");
   manageBtn.addEventListener("click", function () {
     if (!currentUser) { toast("登录后可自定义自己的网址"); openlogin(); return; }
+    linksPanel.classList.remove("collapsed");
+    linksToggle.setAttribute("aria-expanded", "true");
     manageMode = !manageMode;
     manageBtn.classList.toggle("active", manageMode);
     manageBtn.textContent = manageMode ? "完成" : "管理";
@@ -319,6 +347,8 @@ function userstate(user) {
     loadRecords();
     loadFiles();
     loadLinks();
+    document.getElementById("cockpit").hidden = false;
+    initCalendar();
     document.getElementById("links-hint").textContent = "这是你账号的网址，点「管理」可增删改，多端同步";
     subscribeRealtime();
   } else {
@@ -334,8 +364,9 @@ function userstate(user) {
     document.getElementById("manage-links").classList.remove("active");
     document.getElementById("manage-links").textContent = "管理";
     document.getElementById("link-editor").hidden = true;
-    document.getElementById("links-hint").textContent = "未登录不显示网址，登录后显示你账号下的";
+    document.getElementById("links-hint").textContent = "通用入口 · 登录后显示你账号的网址";
     renderLinks();
+    document.getElementById("cockpit").hidden = true;
     document.getElementById("files-list").textContent = "";
     loadPublicMessages();
     if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
@@ -852,3 +883,363 @@ function ToBottom() {
   requestAnimationFrame(frame);
   setTimeout(randomBurst, 1700);
 })();
+
+// ---------- 日历（2.9.0，登录后显示） ----------
+var calendarStarted = false;
+function initCalendar() {
+  if (calendarStarted) return;
+  calendarStarted = true;
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  function pad(n){return (n<10?"0":"")+n;}
+  function keyOf(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+  function todayKey(){return keyOf(new Date());}
+  var WEEK_NAMES=["周日","周一","周二","周三","周四","周五","周六"];
+  var TYPE_COLORS={"工作":"#fbbf24","生活":"#34d399","出行":"#fb7185"};
+  var PERIOD_ORDER={"上午":0,"下午":1,"晚上":2,"全天":3};
+
+  var EVENTS={
+    "2027-01-01":[{text:"元旦",type:"festival"}],
+    "2027-01-04":[{text:"值守开始",type:"duty"}],
+    "2027-01-05":[{text:"值守",type:"duty"}],
+    "2027-01-06":[{text:"值守",type:"duty"}],
+    "2027-01-07":[{text:"值守",type:"duty"}],
+    "2027-01-08":[{text:"值守",type:"duty"}],
+    "2027-01-09":[{text:"值守",type:"duty"}],
+    "2027-01-10":[{text:"值守结束",type:"duty"}],
+    "2027-01-15":[{text:"腊八",type:"festival"}],
+    "2027-01-31":[{text:"调休",type:"work"}],
+    "2027-02-03":[{text:"回家出发",type:"home"}],
+    "2027-02-04":[{text:"立春",type:"festival"}],
+    "2027-02-05":[{text:"除夕",type:"home"}],
+    "2027-02-06":[{text:"春节",type:"home"}],
+    "2027-02-13":[{text:"假期结束",type:"home"}],
+    "2027-02-14":[{text:"调休",type:"work"}],
+    "2027-02-20":[{text:"元宵",type:"festival"}]
+  };
+
+  var SEED={
+    "2027-01-02":[["确认返程","出行","下午"],["整理行李","生活","晚上"]],
+    "2027-01-03":[["回海盐","出行","下午"]],
+    "2027-01-04":[["值守交接","工作","上午"]],
+    "2027-01-10":[["值守结束","工作","上午"]],
+    "2027-02-01":[["行李清单","出行","晚上"]],
+    "2027-02-02":[["行李装车","出行","晚上"]],
+    "2027-02-03":[["出发回平乡","出行","上午"]],
+    "2027-02-05":[["除夕团年","生活","晚上"]],
+    "2027-02-06":[["春节拜年","生活","上午"]],
+    "2027-02-13":[["返程窗口","出行","全天"]]
+  };
+
+  var TODO_KEY="bush-cockpit-todos-v2";
+  function loadTodos(){
+    try{
+      var data=JSON.parse(localStorage.getItem(TODO_KEY));
+      if(data&&typeof data==="object")return data;
+    }catch(e){}
+    return {};
+  }
+  function saveTodos(data){
+    try{localStorage.setItem(TODO_KEY,JSON.stringify(data));}catch(e){}
+  }
+  function seedOnce(){
+    try{
+      if(localStorage.getItem("bush-cockpit-seeded-v5"))return;
+      var data=loadTodos();
+      Object.keys(SEED).forEach(function(day){
+        if(!data[day])data[day]=[];
+        SEED[day].forEach(function(t){
+          data[day].push({text:t[0],type:t[1],period:t[2],done:false,seed:true});
+        });
+      });
+      saveTodos(data);
+      localStorage.setItem("bush-cockpit-seeded-v5","1");
+    }catch(e){}
+  }
+
+  // 天气：Open-Meteo，过去7天+未来16天，带缓存
+  var WEATHER_TEXT={0:"晴",1:"晴多云",2:"多云",3:"阴",45:"雾",48:"雾凇",51:"毛雨",53:"毛雨",55:"毛雨",56:"冻毛雨",57:"冻毛雨",61:"小雨",63:"中雨",65:"大雨",66:"冻雨",67:"冻雨",71:"小雪",73:"中雪",75:"大雪",77:"雪粒",80:"阵雨",81:"阵雨",82:"暴雨",85:"阵雪",86:"阵雪",95:"雷雨",96:"雷雨雹",99:"雷雨雹"};
+  var weatherByDate={},weatherLoaded=false;
+  try{
+    var cached=JSON.parse(localStorage.getItem("bush-cockpit-weather-cache"));
+    if(cached&&cached.map){weatherByDate=cached.map;weatherLoaded=true;}
+  }catch(e){}
+  function fetchWeather(lat,lon,label){
+    
+    var url="https://api.open-meteo.com/v1/forecast?latitude="+lat.toFixed(3)+
+      "&longitude="+lon.toFixed(3)+
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"+
+      "&timezone=Asia%2FShanghai&past_days=7&forecast_days=16";
+    fetch(url).then(function(r){return r.json();}).then(function(data){
+      var d=data.daily||{},map={};
+      (d.time||[]).forEach(function(day,i){
+        map[day]={text:WEATHER_TEXT[d.weather_code[i]]||"—",
+          max:d.temperature_2m_max[i],min:d.temperature_2m_min[i],
+          rain:d.precipitation_probability_max[i]};
+      });
+      weatherByDate=map;weatherLoaded=true;
+      try{localStorage.setItem("bush-cockpit-weather-cache",JSON.stringify({map:map,at:Date.now()}));}catch(e){}
+      
+      render();
+    }).catch(function(){
+      if(!fetchWeather.retried){
+        fetchWeather.retried=true;
+        setTimeout(function(){fetchWeather(lat,lon,label);},2000);
+      }else{
+        
+      }
+    });
+  }
+  function weatherText(key,full){
+    var w=weatherByDate[key];
+    if(!w)return weatherLoaded?"—":"…";
+    var temp=Math.round(w.max)+"°/"+Math.round(w.min)+"°";
+    if(!full)return w.text+" "+temp;
+    return w.text+" "+temp+(typeof w.rain==="number"&&w.rain>=20?" · 雨"+w.rain+"%":"");
+  }
+
+  // 状态：默认周视图（内容看得清），月视图看概览
+  var mode="month";
+  try{
+    var savedMode=localStorage.getItem("bush-cockpit-mode-v9");
+    if(savedMode==="month"||savedMode==="week")mode=savedMode;
+  }catch(e){}
+  var anchor=new Date();anchor.setHours(0,0,0,0);
+  var picked=null,editingKey=null;
+
+  function mondayOf(d){
+    var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+    x.setDate(x.getDate()-((x.getDay()+6)%7));
+    return x;
+  }
+  function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
+
+  function render(){
+    $("ck-mode-week").classList.toggle("active",mode==="week");
+    $("ck-mode-month").classList.toggle("active",mode==="month");
+    if(mode==="week")renderWeek();else renderMonth();
+  }
+
+  function renderWeek(){
+    var start=mondayOf(anchor),end=addDays(start,6);
+    $("ck-title").textContent=(start.getMonth()+1)+"/"+start.getDate()+" — "+(end.getMonth()+1)+"/"+end.getDate();
+    $("ck-hint").textContent="点圆圈划掉/恢复，点「+ 填待办」直接填在那天。切到「月」看整月概览。";
+    var todos=loadTodos();
+    var table=document.createElement("div");table.className="ck-week-table";
+    var focusInput=null;
+
+    for(var i=0;i<7;i++){
+      (function(d){
+        var key=keyOf(d);
+        var row=document.createElement("div");
+        row.className="ck-day-row"+(key===todayKey()?" today":"")+(key===picked?" picked":"");
+
+        var side=document.createElement("div");side.className="ck-day-side";
+        var dateEl=document.createElement("div");dateEl.className="ck-day-date";
+        dateEl.textContent=(d.getMonth()+1)+"/"+d.getDate();
+        var wk=document.createElement("div");wk.className="ck-day-week";
+        wk.textContent=WEEK_NAMES[d.getDay()]+(key===todayKey()?" · 今天":"");
+        var we=document.createElement("div");we.className="ck-day-weather";
+        we.textContent=weatherText(key,true);
+        side.appendChild(dateEl);side.appendChild(wk);side.appendChild(we);
+        (EVENTS[key]||[]).forEach(function(ev){
+          var chip=document.createElement("span");
+          chip.className="ck-event "+ev.type;chip.textContent=ev.text;
+          side.appendChild(chip);
+        });
+
+        var main=document.createElement("div");main.className="ck-day-main";
+        var list=(todos[key]||[]).slice();
+        list.sort(function(a,b){
+          return PERIOD_ORDER[a.period||"全天"]-PERIOD_ORDER[b.period||"全天"];
+        });
+        if(!list.length){
+          var empty=document.createElement("div");empty.className="ck-empty";
+          empty.textContent="没安排";
+          main.appendChild(empty);
+        }
+        list.forEach(function(item){
+          var idx=(todos[key]||[]).indexOf(item);
+          var t=document.createElement("div");
+          t.className="ck-task"+(item.done?" done":"");
+          var check=document.createElement("button");
+          check.type="button";check.className="ck-check";
+          check.textContent=item.done?"✓":"";
+          check.setAttribute("aria-label",item.done?"恢复":"划掉");
+          function toggle(){
+            var data=loadTodos();data[key][idx].done=!data[key][idx].done;
+            saveTodos(data);render();
+          }
+          check.addEventListener("click",toggle);
+          var text=document.createElement("span");
+          text.className="ck-task-text";text.textContent=item.text;
+          text.addEventListener("click",toggle);
+          var meta=document.createElement("span");meta.className="ck-meta";
+          var dot=document.createElement("span");dot.className="ck-type-dot";
+          dot.style.background=TYPE_COLORS[item.type||"生活"]||"#fff";
+          meta.appendChild(dot);
+          meta.appendChild(document.createTextNode(
+            (item.type||"生活")+((item.period&&item.period!=="全天")?" · "+item.period:"")));
+          var del=document.createElement("button");
+          del.type="button";del.className="ck-del";del.textContent="×";
+          del.setAttribute("aria-label","删除");
+          del.addEventListener("click",function(){
+            var data=loadTodos();data[key].splice(idx,1);
+            if(!data[key].length)delete data[key];
+            saveTodos(data);render();
+          });
+          t.appendChild(check);t.appendChild(text);t.appendChild(meta);t.appendChild(del);
+          main.appendChild(t);
+        });
+
+        if(editingKey===key){
+          var form=document.createElement("form");form.className="ck-form";
+          var input=document.createElement("input");
+          input.type="text";input.maxLength=80;input.placeholder="填待办…";
+          var typeSel=document.createElement("select");
+          ["工作","生活","出行"].forEach(function(v){
+            var o=document.createElement("option");o.value=v;o.textContent=v;typeSel.appendChild(o);
+          });
+          var periodSel=document.createElement("select");
+          ["全天","上午","下午","晚上"].forEach(function(v){
+            var o=document.createElement("option");o.value=v;o.textContent=v;periodSel.appendChild(o);
+          });
+          var ok=document.createElement("button");ok.type="submit";ok.textContent="填上";
+          var cancel=document.createElement("button");
+          cancel.type="button";cancel.className="cancel";cancel.textContent="收起";
+          cancel.addEventListener("click",function(){editingKey=null;render();});
+          form.appendChild(input);form.appendChild(typeSel);form.appendChild(periodSel);
+          form.appendChild(ok);form.appendChild(cancel);
+          form.addEventListener("submit",function(e){
+            e.preventDefault();
+            var text=input.value.trim();
+            if(!text){editingKey=null;render();return;}
+            var data=loadTodos();
+            if(!data[key])data[key]=[];
+            data[key].push({text:text,type:typeSel.value,period:periodSel.value,done:false});
+            saveTodos(data);render();
+          });
+          main.appendChild(form);
+          focusInput=input;
+        }else{
+          var add=document.createElement("button");
+          add.type="button";add.className="ck-add";add.textContent="+ 填待办";
+          add.addEventListener("click",function(){editingKey=key;render();});
+          main.appendChild(add);
+        }
+
+        row.appendChild(side);row.appendChild(main);
+        table.appendChild(row);
+      })(addDays(start,i));
+    }
+
+    var box=$("ck-table");box.textContent="";box.appendChild(table);
+    if(focusInput)focusInput.focus();
+  }
+
+  function renderMonth(){
+    $("ck-title").textContent=anchor.getFullYear()+"年"+(anchor.getMonth()+1)+"月";
+    $("ck-hint").textContent="月视图只看概览：颜色点是一件件待办。点任意一天，跳到那一周看清内容、填和划掉。";
+    var todos=loadTodos();
+    var wrap=document.createElement("div");
+    var weekdays=document.createElement("div");weekdays.className="ck-weekdays";
+    ["一","二","三","四","五","六","日"].forEach(function(w){
+      var d=document.createElement("div");d.textContent=w;weekdays.appendChild(d);
+    });
+    wrap.appendChild(weekdays);
+    var grid=document.createElement("div");grid.className="ck-month-grid";
+    var start=mondayOf(new Date(anchor.getFullYear(),anchor.getMonth(),1));
+
+    for(var i=0;i<42;i++){
+      (function(d){
+        var key=keyOf(d);
+        var cell=document.createElement("button");
+        cell.type="button";
+        cell.className="ck-cell"+(d.getMonth()!==anchor.getMonth()?" other":"")+
+          (key===todayKey()?" today":"");
+        var num=document.createElement("span");num.className="ck-cell-num";
+        num.textContent=d.getDate();
+        var we=document.createElement("span");we.className="ck-cell-weather";
+        we.textContent=weatherText(key,false);
+        cell.appendChild(num);cell.appendChild(we);
+        (EVENTS[key]||[]).forEach(function(ev){
+          var chip=document.createElement("span");
+          chip.className="ck-cell-event event "+ev.type;chip.textContent=ev.text;
+          cell.appendChild(chip);
+        });
+        var list=todos[key]||[];
+        var undone=list.filter(function(t){return !t.done;});
+        if(undone.length){
+          var dots=document.createElement("span");dots.className="ck-dots";
+          undone.slice(0,5).forEach(function(t){
+            var dot=document.createElement("i");
+            dot.style.background=TYPE_COLORS[t.type||"生活"]||"#fff";
+            dots.appendChild(dot);
+          });
+          var count=document.createElement("span");count.className="count";
+          count.textContent=undone.length+"件";
+          dots.appendChild(count);
+          cell.appendChild(dots);
+        }
+        cell.addEventListener("click",function(){
+          anchor=new Date(d);picked=key;setMode("week");
+        });
+        grid.appendChild(cell);
+      })(addDays(start,i));
+    }
+    wrap.appendChild(grid);
+    var box=$("ck-table");box.textContent="";box.appendChild(wrap);
+  }
+
+  function setMode(m){
+    mode=m;editingKey=null;
+    try{localStorage.setItem("bush-cockpit-mode-v9",m);}catch(e){}
+    render();
+  }
+  $("ck-mode-week").addEventListener("click",function(){setMode("week");});
+  $("ck-mode-month").addEventListener("click",function(){setMode("month");});
+  $("ck-prev").addEventListener("click",function(){
+    if(mode==="week")anchor=addDays(anchor,-7);
+    else anchor=new Date(anchor.getFullYear(),anchor.getMonth()-1,1);
+    editingKey=null;render();
+  });
+  $("ck-next").addEventListener("click",function(){
+    if(mode==="week")anchor=addDays(anchor,7);
+    else anchor=new Date(anchor.getFullYear(),anchor.getMonth()+1,1);
+    editingKey=null;render();
+  });
+
+  seedOnce();
+  // v0.8：清掉已预填的车类和每日重复内容，只留关键事项
+  try{
+    if(!localStorage.getItem("bush-cockpit-clean-v8")){
+      var drop={"比亚迪签到":1,"替班值守":1,"电话畅通":1,"车况检查":1,
+        "车辆检查":1,"调休上班":1,"早休息":1,"补休整理":1};
+      var data8=loadTodos();
+      Object.keys(data8).forEach(function(day){
+        data8[day]=data8[day].filter(function(t){
+          return !(t.seed&&(t.type==="车"||drop[t.text]));
+        });
+        data8[day].forEach(function(t){if(t.type==="车")t.type="生活";});
+        if(!data8[day].length)delete data8[day];
+      });
+      saveTodos(data8);
+      localStorage.setItem("bush-cockpit-clean-v8","1");
+    }
+  }catch(e){}
+  render();
+  // 天气只用你的定位：先用上次定位缓存立刻显示，再更新定位
+  try{
+    var savedCoords=JSON.parse(localStorage.getItem("bush-cockpit-coords"));
+    if(savedCoords&&savedCoords.lat)fetchWeather(savedCoords.lat,savedCoords.lon,"我这里");
+  }catch(e){}
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(function(pos){
+      try{localStorage.setItem("bush-cockpit-coords",
+        JSON.stringify({lat:pos.coords.latitude,lon:pos.coords.longitude}));}catch(e){}
+      fetchWeather(pos.coords.latitude,pos.coords.longitude,"我这里");
+    },function(){},{timeout:10000});
+  }
+})();
+}

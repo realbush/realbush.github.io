@@ -446,3 +446,114 @@ button, a, input, .hang { touch-action: manipulation; }
 @media screen and (max-width: 480px) {
   .english-entry { padding: 6px 14px; font-size: 13px; }
 }
+
+/* 2.9.0 日历 + 简化（时钟进顶栏 / 快捷入口一行收起） */
+/* ===== 新增：日历表（原主页其余部分不变） ===== */
+#cockpit{margin:0 0 18px}
+#cockpit .ck-head{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-bottom:10px}
+#cockpit h2{font-size:17px;margin:0}
+#cockpit h2 small{color:var(--muted);font-size:12px;font-weight:400;margin-left:6px}
+.ck-seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.07)}
+.ck-seg button{border:0;background:none;color:var(--muted);padding:4px 13px;font-size:13px;cursor:pointer}
+.ck-nav{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:rgba(255,255,255,.08);color:var(--text);cursor:pointer;font-size:16px;line-height:1;padding:0}
+.ck-seg button.active{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.ck-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.ck-title{font-size:15px;font-weight:800;white-space:nowrap}
+.ck-spacer{flex:1}
+.ck-loc{color:var(--muted);font-size:12px;display:inline-flex;align-items:center;gap:6px}
+.ck-loc .ck-seg button{padding:4px 11px;font-size:12px}
+#ck-weather-status{color:var(--muted);font-size:12px}
+.ck-week-table{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:rgba(4,20,36,.30)}
+.ck-day-row{display:grid;grid-template-columns:92px minmax(0,1fr);border-top:1px solid var(--border);background:rgba(255,255,255,.05)}
+.ck-day-row:first-child{border-top:0}
+.ck-day-row.today{background:rgba(56,189,248,.13)}
+.ck-day-row.picked{box-shadow:inset 3px 0 0 var(--accent)}
+.ck-day-side{padding:11px 10px;border-right:1px solid var(--border)}
+.ck-day-date{font-size:16px;font-weight:800;line-height:1.25;white-space:nowrap}
+.ck-day-row.today .ck-day-date{color:var(--accent)}
+.ck-day-week{color:var(--muted);font-size:12px}
+.ck-day-weather{color:#bae6fd;font-size:12px;margin-top:5px;line-height:1.45}
+.ck-event{display:inline-block;margin-top:6px;font-size:12px;border-radius:6px;padding:2px 7px;line-height:1.4}
+.ck-event.duty{background:rgba(251,191,36,.24);color:#fde68a}
+.ck-event.home{background:rgba(251,113,133,.26);color:#fecdd3}
+.ck-event.festival{background:rgba(52,211,153,.22);color:#a7f3d0}
+.ck-event.work{background:rgba(56,189,248,.22);color:#bae6fd}
+.ck-day-main{padding:9px 12px;min-width:0}
+.ck-task{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed rgba(255,255,255,.10)}
+.ck-task:first-child{border-top:0}
+.ck-check{flex:none;width:21px;height:21px;border-radius:50%;cursor:pointer;padding:0;border:2px solid rgba(255,255,255,.45);background:none;color:var(--accent-ink);font-size:13px;line-height:1}
+.ck-task.done .ck-check{background:var(--accent);border-color:var(--accent)}
+.ck-task-text{flex:1;min-width:0;font-size:15px;line-height:1.45;word-break:break-word;cursor:pointer}
+.ck-task.done .ck-task-text{color:var(--muted);text-decoration:line-through}
+.ck-meta{flex:none;color:var(--muted);font-size:11px}
+.ck-type-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.ck-del{flex:none;border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 4px}
+.ck-empty{color:var(--muted);font-size:13px;padding:6px 0}
+.ck-add{margin-top:8px;border:1px dashed rgba(255,255,255,.30);background:none;color:var(--accent);border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer}
+.ck-form{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.ck-form input{flex:1;min-width:130px;border:1px solid var(--accent);border-radius:10px;background:rgba(2,12,27,.6);color:var(--text);padding:8px 11px;font-size:15px;outline:none}
+.ck-form select{border:1px solid var(--border);border-radius:10px;background:rgba(2,12,27,.65);color:var(--text);padding:8px 5px;font-size:13px;outline:none}
+.ck-form button{border:0;border-radius:10px;cursor:pointer;padding:0 15px;font-size:14px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.ck-form button.cancel{background:rgba(255,255,255,.12);color:var(--muted);font-weight:400}
+.ck-weekdays,.ck-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.ck-weekdays div{text-align:center;color:var(--muted);font-size:12px;padding:2px 0 6px}
+.ck-cell{min-height:84px;border:1px solid var(--border);border-radius:12px;cursor:pointer;background:rgba(255,255,255,.05);color:var(--text);text-align:left;padding:7px;font:inherit;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ck-cell.other{opacity:.38}
+.ck-cell.today{border-color:var(--accent);background:rgba(56,189,248,.13)}
+.ck-cell-num{font-size:16px;font-weight:800;line-height:1.1}
+.ck-cell.today .ck-cell-num{color:var(--accent)}
+.ck-cell-weather{color:#bae6fd;font-size:11px;white-space:nowrap;overflow:hidden}
+.ck-dots{display:flex;gap:4px;align-items:center;margin-top:auto;flex-wrap:wrap}
+.ck-dots i{width:8px;height:8px;border-radius:50%;display:block}
+.ck-dots .count{color:var(--muted);font-size:11px}
+.ck-hint{color:var(--muted);font-size:13px;line-height:1.6;margin:11px 2px 0}
+@media(max-width:600px){
+  .ck-title{min-width:0;font-size:15px}
+  .ck-day-row{grid-template-columns:80px minmax(0,1fr)}
+  .ck-day-side{padding:10px 8px}
+  .ck-day-main{padding:8px 10px}
+  .ck-cell{min-height:76px;padding:6px;border-radius:10px}
+  .ck-cell-num{font-size:15px}
+}
+
+
+/* ===== 简化版：时钟进顶栏 / 快捷入口一行收起 ===== */
+.topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.brand{justify-self:start}
+.account{justify-self:end}
+#clock{text-align:center;line-height:1.15}
+#time{font-size:20px;font-weight:600}
+#date{margin-top:1px;font-size:11px;color:var(--muted)}
+.hero{margin:16px 0 16px}
+.search{margin-top:0}
+.layout{grid-template-columns:1fr}
+.links-panel{margin-bottom:18px}
+.links-toggle{padding:5px 11px;transition:transform .2s}
+.links-panel:not(.collapsed) .links-toggle{transform:rotate(180deg)}
+.links-panel.collapsed .panel-head{margin-bottom:8px}
+.links-panel.collapsed #link-filter,
+.links-panel.collapsed #links-hint{display:none}
+.links-panel.collapsed #shortcut-groups{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.links-panel.collapsed #shortcut-groups::-webkit-scrollbar{display:none}
+.links-panel.collapsed .group-title{display:none}
+.links-panel.collapsed .group-grid{display:contents}
+.links-panel.collapsed .hang-wrap{flex:none}
+.links-panel.collapsed .hang{font-size:12px;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.links-panel.collapsed .no-match{padding:4px 2px;font-size:13px}
+@media screen and (max-width:600px){
+  #time{font-size:17px}
+  #date{font-size:10px}
+  .brand-mark{width:32px;height:32px;font-size:16px;border-radius:10px}
+  .account .btn{padding:5px 11px;font-size:13px}
+  .hero{margin:12px 0 14px}
+}
+
+/* 快捷入口收起：一行到底，箭头同行右侧，管理展开才出现 */
+.links-panel{position:relative}
+.links-panel .panel-head{justify-content:flex-end}
+.links-panel.collapsed .panel-head{position:absolute;right:14px;top:12px;margin:0;z-index:2}
+.links-panel.collapsed #manage-links{display:none}
+.links-panel.collapsed #shortcut-groups{padding-right:48px}
+@media screen and (max-width:600px){
+  .links-panel.collapsed .panel-head{right:12px;top:10px}
+}
