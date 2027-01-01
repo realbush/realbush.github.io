@@ -606,3 +606,9 @@ button, a, input, .hang { touch-action: manipulation; }
 /* 2.9.4 表头今日天气；月格子无逐天天气，矮一点 */
 .ck-today-weather{color:#bae6fd;font-size:12px;white-space:nowrap;margin-left:4px}
 .ck-cell{height:48px;min-height:48px}
+
+
+/* 2.9.5 月格子直接写待办重点词 */
+.ck-cell{height:62px;min-height:62px}
+.ck-keyword{font-size:10px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ck-keyword.more{color:var(--muted)}

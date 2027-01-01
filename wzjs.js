@@ -1066,7 +1066,7 @@ function initCalendar() {
 
   function render(){
     var tw=$("ck-today-weather");
-    if(tw)tw.textContent="今日 "+weatherText(todayKey(),true);
+    if(tw)tw.textContent=weatherText(todayKey(),true);
     $("ck-mode-week").classList.toggle("active",mode==="week");
     $("ck-mode-month").classList.toggle("active",mode==="month");
     if(mode==="week")renderWeek();else renderMonth();
@@ -1191,7 +1191,7 @@ function initCalendar() {
 
   function renderMonth(){
     $("ck-title").textContent=anchor.getFullYear()+"年"+(anchor.getMonth()+1)+"月";
-    $("ck-hint").textContent="月视图只看概览：颜色点是一件件待办。点任意一天，跳到那一周看清内容、填和划掉。";
+    $("ck-hint").textContent="点任意一天，看那一周。";
     var todos=loadTodos();
     var wrap=document.createElement("div");
     var weekdays=document.createElement("div");weekdays.className="ck-weekdays";
@@ -1221,17 +1221,17 @@ function initCalendar() {
         });
         var list=todos[key]||[];
         var undone=list.filter(function(t){return !t.done;});
-        if(undone.length){
-          var dots=document.createElement("span");dots.className="ck-dots";
-          undone.slice(0,5).forEach(function(t){
-            var dot=document.createElement("i");
-            dot.style.background=TYPE_COLORS[t.type||"生活"]||"#fff";
-            dots.appendChild(dot);
-          });
-          var count=document.createElement("span");count.className="count";
-          count.textContent=undone.length+"件";
-          dots.appendChild(count);
-          cell.appendChild(dots);
+        undone.slice(0,2).forEach(function(t){
+          var kw=document.createElement("span");kw.className="ck-keyword";
+          kw.textContent=t.text.length>4?t.text.slice(0,4):t.text;
+          kw.title=t.text;
+          kw.style.color=TYPE_COLORS[t.type||"生活"]||"#fff";
+          cell.appendChild(kw);
+        });
+        if(undone.length>2){
+          var more=document.createElement("span");more.className="ck-keyword more";
+          more.textContent="+"+(undone.length-2);
+          cell.appendChild(more);
         }
         cell.addEventListener("click",function(){
           anchor=new Date(d);picked=key;setMode("week");
