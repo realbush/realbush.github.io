@@ -1214,7 +1214,8 @@ function initCalendar() {
         var undone=list.filter(function(t){return !t.done;});
         undone.slice(0,2).forEach(function(t){
           var kw=document.createElement("span");kw.className="ck-keyword";
-          kw.textContent=t.text.length>2?t.text.slice(-2):t.text;
+          var kwLen=window.innerWidth>=768?8:2;
+          kw.textContent=t.text.length>kwLen?t.text.slice(-kwLen):t.text;
           kw.title=t.text;
           kw.style.color=TYPE_COLORS[t.type||"生活"]||"#fff";
           cell.appendChild(kw);
