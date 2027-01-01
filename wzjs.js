@@ -86,45 +86,32 @@ async function loadLinks() {
   renderLinks();
 }
 
+function isBushPage(r) {
+  return r.url.indexOf("realbush.github.io/english") >= 0;
+}
 function renderLinks() {
   var wrap = document.getElementById("shortcut-groups");
   wrap.textContent = "";
   var rows = myLinks || (currentUser ? [] : [{group_name:"通用",title:"采购英语练习",url:"https://realbush.github.io/english/",sort:0}]);
-  var groups = [], byGroup = {};
-  rows.forEach(function (r) {
-    if (linkKeyword && r.title.toLowerCase().indexOf(linkKeyword) < 0) return;
-    if (!byGroup[r.group_name]) { byGroup[r.group_name] = []; groups.push(r.group_name); }
-    byGroup[r.group_name].push(r);
+  var shown = rows.filter(function (r) {
+    return !linkKeyword || r.title.toLowerCase().indexOf(linkKeyword) >= 0;
   });
-  // 分组下拉提示
-  var dl = document.getElementById("link-groups");
-  dl.textContent = "";
-  var seen = {};
-  rows.forEach(function (r) {
-    if (seen[r.group_name]) return;
-    seen[r.group_name] = 1;
-    var opt = document.createElement("option");
-    opt.value = r.group_name;
-    dl.appendChild(opt);
+  // 不分组平铺；自己的嵌入页面（采购英语练习）排最前面
+  shown.sort(function (a, b) {
+    return (isBushPage(b) ? 1 : 0) - (isBushPage(a) ? 1 : 0);
   });
-  if (!groups.length) {
+  if (!shown.length) {
     var p = document.createElement("p");
     p.className = "no-match";
-    if (!currentUser && !linkKeyword) return; // 未登录已有上方提示，不重复
+    if (!currentUser && !linkKeyword) return;
     p.textContent = linkKeyword ? "没有匹配的入口" : "还没有网址，点「管理」添加";
     wrap.appendChild(p);
     return;
   }
-  groups.forEach(function (name) {
-    var title = document.createElement("div");
-    title.className = "group-title";
-    title.textContent = name;
-    wrap.appendChild(title);
-    var grid = document.createElement("div");
-    grid.className = "group-grid";
-    byGroup[name].forEach(function (r) { grid.appendChild(linkCard(r)); });
-    wrap.appendChild(grid);
-  });
+  var grid = document.createElement("div");
+  grid.className = "group-grid";
+  shown.forEach(function (r) { grid.appendChild(linkCard(r)); });
+  wrap.appendChild(grid);
 }
 
 function linkCard(r) {
@@ -137,6 +124,12 @@ function linkCard(r) {
   a.rel = "noopener";
   a.textContent = r.title;
   a.title = r.url;
+  if (isBushPage(r)) {
+    var badge = document.createElement("span");
+    badge.className = "bush-badge";
+    badge.textContent = "BUSH";
+    a.appendChild(badge);
+  }
   cell.appendChild(a);
   if (manageMode && myLinks && r.id) {
     var ops = document.createElement("div");
