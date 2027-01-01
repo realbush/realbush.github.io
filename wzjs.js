@@ -1015,7 +1015,7 @@ function initCalendar() {
   }
 
   // 天气：Open-Meteo，过去7天+未来16天，带缓存
-  var WEATHER_TEXT={0:"晴",1:"晴多云",2:"多云",3:"阴",45:"雾",48:"雾凇",51:"毛雨",53:"毛雨",55:"毛雨",56:"冻毛雨",57:"冻毛雨",61:"小雨",63:"中雨",65:"大雨",66:"冻雨",67:"冻雨",71:"小雪",73:"中雪",75:"大雪",77:"雪粒",80:"阵雨",81:"阵雨",82:"暴雨",85:"阵雪",86:"阵雪",95:"雷雨",96:"雷雨雹",99:"雷雨雹"};
+  var WEATHER_TEXT={0:"晴",1:"多云",2:"多云",3:"阴",45:"雾",48:"雾凇",51:"毛雨",53:"毛雨",55:"毛雨",56:"冻毛雨",57:"冻毛雨",61:"小雨",63:"中雨",65:"大雨",66:"冻雨",67:"冻雨",71:"小雪",73:"中雪",75:"大雪",77:"雪粒",80:"阵雨",81:"阵雨",82:"暴雨",85:"阵雪",86:"阵雪",95:"雷雨",96:"雷雨雹",99:"雷雨雹"};
   var weatherByDate={},weatherLoaded=false;
   try{
     var cached=JSON.parse(localStorage.getItem("bush-cockpit-weather-cache"));
@@ -1051,7 +1051,7 @@ function initCalendar() {
     var w=weatherByDate[key];
     if(!w)return weatherLoaded?"—":"…";
     var temp=Math.round(w.max)+"°/"+Math.round(w.min)+"°";
-    if(!full)return w.text+" "+temp;
+    if(!full)return w.text+Math.round(w.max);
     return w.text+" "+temp+(typeof w.rain==="number"&&w.rain>=20?" · 雨"+w.rain+"%":"");
   }
 
@@ -1221,7 +1221,9 @@ function initCalendar() {
         cell.appendChild(num);cell.appendChild(we);
         (EVENTS[key]||[]).forEach(function(ev){
           var chip=document.createElement("span");
-          chip.className="ck-event "+ev.type;chip.textContent=ev.text;
+          chip.className="ck-event "+ev.type;
+          chip.textContent={"值守开始":"开始","值守结束":"结束","回家出发":"出发"}[ev.text]||ev.text;
+          chip.title=ev.text;
           cell.appendChild(chip);
         });
         var list=todos[key]||[];

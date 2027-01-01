@@ -592,3 +592,12 @@ button, a, input, .hang { touch-action: manipulation; }
 @media screen and (max-width:600px){
   .user-chip{display:block !important;max-width:84px;font-size:13px}
 }
+
+
+/* 2.9.3 月视图：格子等高、字小、每格一行重点词 */
+.ck-cell{height:56px;min-height:56px;overflow:hidden;padding:5px 6px;gap:1px}
+.ck-cell-num{font-size:13px;line-height:1.2}
+.ck-cell-weather{font-size:10px;line-height:1.3}
+.ck-cell .ck-event{font-size:10px;line-height:1.3;padding:1px 5px;margin-top:2px;white-space:nowrap;align-self:flex-start}
+.ck-dots{margin-top:2px;flex-wrap:nowrap}
+.ck-dots .count{font-size:10px;white-space:nowrap}
