@@ -1,4 +1,4 @@
-const CACHE = "procurement-english-v17";
+const CACHE = "procurement-english-v18";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -17,8 +17,23 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-  // 跨域请求（在线 TTS 音频等）直接走网络，不拦截、不缓存，避免缓存失败或音频被拦
-  if (new URL(event.request.url).origin !== self.location.origin) return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  // 音频文件缓存优先：听过一次就存本机，下次秒播、离线可听
+  if (url.pathname.includes("/audio2/")) {
+    event.respondWith(
+      caches.match(event.request).then((hit) =>
+        hit || fetch(event.request).then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          }
+          return response;
+        })
+      )
+    );
+    return;
+  }
   event.respondWith(
     fetch(event.request)
       .then((response) => {
