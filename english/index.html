@@ -494,7 +494,7 @@ function speakOnline(text,auto,token,onFail){
   const sources=t=>{
     const all={
       google:"https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q="+encodeURIComponent(t),
-      baidu:"https://fanyi.baidu.com/gettts?lan=en&spd=3&source=web&text="+encodeURIComponent(t),
+      baidu:"https://nbshrgtqrozddoqkogel.supabase.co/functions/v1/tts-proxy?text="+encodeURIComponent(t),
       youdao:t.length<=60?"https://dict.youdao.com/dictvoice?type=2&audio="+encodeURIComponent(t):null
     };
     const pref=localStorage.getItem("en-online-voice")||"baidu";
@@ -509,7 +509,7 @@ function speakOnline(text,auto,token,onFail){
       if(token!==ttsToken||failed)return;
       if(k>=urls.length){fallback();return;}
       const a=getAudioEl();let settled=false;
-      const stall=setTimeout(()=>{if(!settled&&token===ttsToken&&a.paused){k++;tryUrl();}},3000);
+      const stall=setTimeout(()=>{if(!settled&&token===ttsToken&&a.paused){k++;tryUrl();}},8000);
       a.onplaying=()=>{settled=true;clearTimeout(stall);};
       a.onended=()=>{clearTimeout(stall);if(token===ttsToken){i++;playNext();}};
       a.onerror=()=>{clearTimeout(stall);if(!settled){k++;tryUrl();}};
