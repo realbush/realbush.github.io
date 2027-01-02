@@ -253,7 +253,7 @@ const DIALOGUES=[
    换手机登录同一账号即可恢复。未登录也能练，进度只在本机。 */
 const store={get(k,d){try{const v=localStorage.getItem("en-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("en-"+k,JSON.stringify(v))}catch(e){}}};
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
-function emptyProgress(){return{vocab:{},daily:{},streak:{last:"",days:0},shadow:{count:0,best:{}},ise:{count:0,best:{}},dialogue:{count:0,rounds:0},updatedAt:0};}
+function emptyProgress(){return{vocab:{},customVocab:[],daily:{},streak:{last:"",days:0},shadow:{count:0,best:{}},ise:{count:0,best:{}},dialogue:{count:0,rounds:0},updatedAt:0};}
 let progress=store.get("progress-v2",null);
 if(!progress){
   progress=emptyProgress();
@@ -303,6 +303,8 @@ function mergeProgress(a,b){
     keys.forEach(key=>out[k].best[key]=Math.max(a[k]?.best?.[key]||0,b[k]?.best?.[key]||0));
   });
   out.dialogue={count:Math.max(a.dialogue?.count||0,b.dialogue?.count||0),rounds:Math.max(a.dialogue?.rounds||0,b.dialogue?.rounds||0)};
+  const seen=new Set();out.customVocab=[];
+  [...(a.customVocab||[]),...(b.customVocab||[])].forEach(c=>{const k=(c.w||"").toLowerCase();if(k&&!seen.has(k)){seen.add(k);out.customVocab.push(c);}});
   out.updatedAt=Math.max(a.updatedAt||0,b.updatedAt||0);
   return out;
 }
@@ -718,6 +720,81 @@ function showTab(id){
 }
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 $("#head-user").onclick=()=>showTab("me");
+/* ---------- 查生词 / 我的词库 ---------- */
+function allVocab(){
+  const custom=(progress.customVocab||[]).map(c=>[c.w,c.ipa||"",c.zh||"","我的词库"]);
+  return VOCAB.concat(custom);
+}
+let lookupResult=null,lookupBusy=false;
+async function translateZh(text){
+  try{
+    const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q="+encodeURIComponent(text));
+    const j=await r.json();
+    return (j[0]||[]).map(x=>x[0]).join("");
+  }catch(e){return "";}
+}
+async function lookupWord(raw){
+  const word=raw.trim().toLowerCase().replace(/[^a-z' -]/g,"");
+  if(!word)return null;
+  const local=allVocab().find(v=>v[0].toLowerCase()===word);
+  let phonetic=local?local[1]:"",zh=local?local[2]:"",defs=[];
+  try{
+    const r=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));
+    if(r.ok){
+      const j=await r.json();const e=j[0];
+      phonetic=phonetic||e.phonetic||(e.phonetics||[]).map(p=>p.text).find(Boolean)||"";
+      defs=(e.meanings||[]).slice(0,3).map(m=>({pos:m.partOfSpeech,def:m.definitions[0].definition,ex:m.definitions[0].example||""}));
+    }
+  }catch(e){}
+  if(!zh)zh=await translateZh(word);
+  const ex=defs.map(d=>d.ex).find(Boolean)||"";
+  const exZh=ex?await translateZh(ex):"";
+  return{word,phonetic,zh,defs,ex,exZh,inBank:!!local};
+}
+function lookupCardHtml(){
+  let result="";
+  if(lookupBusy)result=`<div class="status">查询中…</div>`;
+  else if(lookupResult){
+    const r=lookupResult;
+    result=`<div style="margin-top:12px">
+      <div class="en">${esc(r.word)} <span class="phon" style="font-size:15px">${esc(r.phonetic)}</span></div>
+      <div class="zh">${esc(r.zh||"未查到中文释义")}</div>
+      ${r.defs.map(d=>`<p class="muted" style="margin-top:8px"><i>${esc(d.pos)}</i> ${esc(d.def)}</p>`).join("")}
+      ${r.ex?`<p style="margin-top:10px">${esc(r.ex)}</p><p class="muted">${esc(r.exZh)}</p>`:""}
+      <div class="row" style="margin-top:12px">
+        <button id="lk-speak">▶ 朗读</button>
+        ${r.inBank?`<button disabled>已在单词库</button>`:`<button id="lk-add" class="primary">＋ 加入单词库</button>`}
+      </div></div>`;
+  }
+  return `<div class="card"><h2>查生词</h2>
+    <div class="sendrow" style="margin-top:10px">
+      <input id="lk-input" placeholder="工作中遇到的生词，如 expedite" autocomplete="off" style="flex:1">
+      <button id="lk-btn" class="primary" style="height:48px;border-radius:12px">查询</button>
+    </div>${result}</div>`;
+}
+function wireLookup(){
+  const btn=$("#lk-btn"),input=$("#lk-input");
+  if(!btn)return;
+  const go=async()=>{
+    const q=input.value.trim();if(!q)return;
+    lookupBusy=true;lookupResult=null;render.vocab();
+    lookupResult=await lookupWord(q);
+    lookupBusy=false;render.vocab();
+    const inp=$("#lk-input");if(inp)inp.value=q;
+  };
+  btn.onclick=go;
+  input.onkeydown=e=>{if(e.key==="Enter")go();};
+  const sp=$("#lk-speak");if(sp)sp.onclick=()=>speak(lookupResult.word);
+  const add=$("#lk-add");
+  if(add)add.onclick=()=>{
+    progress.customVocab=progress.customVocab||[];
+    progress.customVocab.push({w:lookupResult.word,ipa:lookupResult.phonetic,zh:lookupResult.zh});
+    lookupResult.inBank=true;
+    vocabQueue=[];
+    saveProgress();toast("已加入单词库");
+    render.vocab();
+  };
+}
 /* ---------- 背单词（间隔复习） ----------
    等级 0-5，答对升级、答错降级，到期时间按等级拉长；队列优先到期复习，其次新词。 */
 const SRS_DAYS=[0,1,2,4,7,15,30];
@@ -725,7 +802,7 @@ let vocabCat="全部",vocabQueue=[],vocabFlip=false,vocabDoneToday=0;
 function vocabState(w){return progress.vocab[w]||null;}
 function buildVocabQueue(){
   const now=Date.now();
-  const pool=VOCAB.filter(v=>vocabCat==="全部"||(v[3]||"采购")===vocabCat);
+  const pool=allVocab().filter(v=>vocabCat==="全部"||(v[3]||"采购")===vocabCat);
   const due=pool.filter(v=>{const s=vocabState(v[0]);return s&&s.due<=now;});
   const fresh=pool.filter(v=>!vocabState(v[0]));
   const later=pool.filter(v=>{const s=vocabState(v[0]);return s&&s.due>now;})
@@ -734,13 +811,13 @@ function buildVocabQueue(){
 }
 render.vocab=function(){
   if(!vocabQueue.length)buildVocabQueue();
-  const cats=["全部",...new Set(VOCAB.map(v=>v[3]||"采购"))];
+  const cats=["全部",...new Set(allVocab().map(v=>v[3]||"采购"))];
   const learned=Object.keys(progress.vocab).length;
   const masteredCount=Object.values(progress.vocab).filter(s=>s.l>=3).length;
-  const dueCount=VOCAB.filter(v=>{const s=vocabState(v[0]);return s&&s.due<=Date.now();}).length;
-  const head=`<div class="chips">${cats.map(c=>`<button data-vcat="${esc(c)}" class="${c===vocabCat?"on":""}">${esc(c)}</button>`).join("")}</div>
+  const dueCount=allVocab().filter(v=>{const s=vocabState(v[0]);return s&&s.due<=Date.now();}).length;
+  const head=lookupCardHtml()+`<div class="chips">${cats.map(c=>`<button data-vcat="${esc(c)}" class="${c===vocabCat?"on":""}">${esc(c)}</button>`).join("")}</div>
    <div class="card"><div class="stats">
-    <div class="stat"><b>${masteredCount}/${VOCAB.length}</b><span>已掌握</span></div>
+    <div class="stat"><b>${masteredCount}/${allVocab().length}</b><span>已掌握</span></div>
     <div class="stat"><b>${dueCount}</b><span>待复习</span></div>
     <div class="stat"><b>${progress.daily[todayStr()]||0}</b><span>今日练习</span></div></div>
 </div>`;
@@ -778,6 +855,7 @@ render.vocab=function(){
     if(yes)yes.onclick=()=>grade(1);
   }
   document.querySelectorAll("[data-vcat]").forEach(b=>b.onclick=()=>{vocabCat=b.dataset.vcat;vocabQueue=[];vocabFlip=false;render.vocab();});
+  wireLookup();
 };
 /* ---------- 练习 ---------- */
 let practiceMode="shadow",shadowIdx=0,dialogue=null,shadowCat="全部";
@@ -1092,7 +1170,7 @@ render.me=function(){
   $("#page-me").innerHTML=loginCard+`
   <div class="card"><h2>学习进度</h2>
    <div class="stats">
-    <div class="stat"><b>${masteredCount}/${VOCAB.length}</b><span>已掌握词汇</span></div>
+    <div class="stat"><b>${masteredCount}/${allVocab().length}</b><span>已掌握词汇</span></div>
     <div class="stat"><b>${progress.streak.days||0}</b><span>连续天数</span></div>
     <div class="stat"><b>${progress.daily[todayStr()]||0}</b><span>今日练习</span></div></div>
    <div class="stats" style="margin-top:10px">
