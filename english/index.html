@@ -371,12 +371,26 @@ async function copyText(txt){try{await navigator.clipboard.writeText(txt);toast(
    绝不异步 then 里播放——那会被微信/Chrome 自动播放策略拒绝，表现为点朗读无声。 */
 let ttsEl=null,ttsToken=0,ttsText="",audioUnlocked=false,synthSpeaking=false;
 let ttsMode=localStorage.getItem("en-tts-mode")||"auto"; // auto|native|audio
+function enVoices(){
+  if(!("speechSynthesis" in window))return [];
+  try{return (speechSynthesis.getVoices()||[]).filter(v=>/^en/i.test(v.lang));}catch(e){return [];}
+}
+function voiceScore(v){
+  let sc=0;const n=v.name||"";
+  if(/natural|neural/i.test(n))sc+=100;                 // Edge 自然语音最好听
+  if(/online/i.test(n))sc+=40;
+  if(/google/i.test(n))sc+=30;                          // Chrome 的 Google US English
+  if(/aria|jenny|guy|christopher|eric|ana/i.test(n))sc+=20;
+  if(/samantha|zira|david|mark/i.test(n))sc+=10;
+  if(/^en[-_]US/i.test(v.lang))sc+=5;
+  if(/compact|espeak|festival/i.test(n))sc-=50;         // 机器人音色垫底
+  return sc;
+}
 function enVoice(){
-  if(!("speechSynthesis" in window))return null;
-  try{
-    const vs=speechSynthesis.getVoices()||[];
-    return vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en[-_]/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;
-  }catch(e){return null;}
+  const vs=enVoices();if(!vs.length)return null;
+  const saved=localStorage.getItem("en-voice-name");
+  if(saved){const hit=vs.find(v=>v.name===saved);if(hit)return hit;}
+  return vs.slice().sort((a,b)=>voiceScore(b)-voiceScore(a))[0];
 }
 function nativeTtsReady(){return !!enVoice();}
 if("speechSynthesis" in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{try{speechSynthesis.getVoices();}catch(e){}};}catch(e){}}
@@ -1156,7 +1170,10 @@ render.me=function(){
     <div class="stat"><b>${learned}</b><span>已学词</span></div>
     <div class="stat"><b>${progress.shadow.count+progress.ise.count}</b><span>跟读</span></div>
     <div class="stat"><b>${progress.dialogue.count}</b><span>对话</span></div></div>
-</div>`;
+</div>
+  <div class="card"><h2>朗读音色</h2>
+   <select id="me-voice" style="width:100%;padding:10px;border-radius:10px"></select>
+   <div class="row" style="margin-top:12px"><button id="me-voice-test">▶ 试听</button></div></div>`;
   const loginBtn=$("#me-login");
   if(loginBtn)loginBtn.onclick=async()=>{
     const st=$("#me-login-status");
@@ -1173,6 +1190,19 @@ render.me=function(){
   if(outBtn)outBtn.onclick=async()=>{if(sb)await sb.auth.signOut();onAuth(null);toast("已退出，进度保留在本机");};
   const syncBtn=$("#me-sync");
   if(syncBtn)syncBtn.onclick=()=>pullProgress();
+  const voiceSel=$("#me-voice");
+  if(voiceSel){
+    const fill=()=>{
+      const vs=enVoices().slice().sort((a,b)=>voiceScore(b)-voiceScore(a));
+      const cur=enVoice();
+      voiceSel.innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.name)}" ${cur&&v.name===cur.name?"selected":""}>${esc(v.name)}（${esc(v.lang)}）</option>`).join(""):`<option value="">此浏览器无英文语音</option>`;
+    };
+    fill();
+    if("speechSynthesis" in window)speechSynthesis.onvoiceschanged=fill;
+    voiceSel.onchange=()=>{localStorage.setItem("en-voice-name",voiceSel.value);speak("Could you please send us your best quotation?");};
+    const testBtn=$("#me-voice-test");
+    if(testBtn)testBtn.onclick=()=>speak("Could you please send us your best quotation?");
+  }
 };
 /* ---------- 启动 ---------- */
 showTab("vocab");
