@@ -519,13 +519,12 @@ function speak(text,opts){
   text=String(text||"").trim();if(!text)return;
   if(!auto&&ttsText===text&&((ttsEl&&!ttsEl.paused)||synthSpeaking)){stopSpeak();return;}
   stopSpeak();const token=++ttsToken;ttsText=text;
-  const preferNative=ttsMode==="native"||(ttsMode==="auto"&&nativeTtsReady());
-  if(preferNative){
-    // 手机语音优先：即时出声；失败自动切预生成音频
-    speakSynth(text,auto,token,()=>{if(token===ttsToken){ttsText=text;speakAudio(text,auto,token,null);}});
+  // 手机/浏览器自带语音优先（Edge、Chrome 效果最好，即时出声、不用下载音频）；
+  // 自带语音不出声时自动切在线语音流兜底。
+  if("speechSynthesis" in window){
+    speakSynth(text,auto,token,()=>{if(token===ttsToken){ttsText=text;speakOnline(text,auto,token,null);}});
   }else{
-    // 无英文语音（如微信）或用户选了预置音频：音频优先，失败再试手机语音
-    speakAudio(text,auto,token,()=>{if(token===ttsToken&&nativeTtsReady()){ttsText=text;speakSynth(text,auto,token,null);}});
+    speakOnline(text,auto,token,null);
   }
 }
 /* 优先预载：今日句所在分片 + 口语对话分片，其余按需加载。
