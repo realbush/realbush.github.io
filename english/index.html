@@ -815,14 +815,14 @@ render.vocab=function(){
   const learned=Object.keys(progress.vocab).length;
   const masteredCount=Object.values(progress.vocab).filter(s=>s.l>=3).length;
   const dueCount=allVocab().filter(v=>{const s=vocabState(v[0]);return s&&s.due<=Date.now();}).length;
-  const head=lookupCardHtml()+`<div class="chips">${cats.map(c=>`<button data-vcat="${esc(c)}" class="${c===vocabCat?"on":""}">${esc(c)}</button>`).join("")}</div>
+  const head=`<div class="chips">${cats.map(c=>`<button data-vcat="${esc(c)}" class="${c===vocabCat?"on":""}">${esc(c)}</button>`).join("")}</div>
    <div class="card"><div class="stats">
     <div class="stat"><b>${masteredCount}/${allVocab().length}</b><span>已掌握</span></div>
     <div class="stat"><b>${dueCount}</b><span>待复习</span></div>
-    <div class="stat"><b>${progress.daily[todayStr()]||0}</b><span>今日练习</span></div></div>
+    <div class="stat"><b>${progress.daily[todayStr()]||0}</b><span>今日</span></div></div>
 </div>`;
   if(!vocabQueue.length){
-    $("#page-vocab").innerHTML=head+`<div class="card"><p class="muted">这个分类的词都学完了，换个分类或明天再来复习。</p></div>`;
+    $("#page-vocab").innerHTML=head+`<div class="card"><p class="muted">这个分类的词都学完了，换个分类或明天再来复习。</p></div>`+lookupCardHtml();
   }else{
     const v=vocabQueue[0],st=vocabState(v[0]);
     $("#page-vocab").innerHTML=head+`<div class="card">
@@ -834,7 +834,7 @@ render.vocab=function(){
        <button id="v-speak">▶ 朗读</button>
        ${vocabFlip?`<button id="v-no">不认识</button><button id="v-mid">模糊</button><button id="v-yes" class="primary">认识了</button>`
                   :`<button id="v-show" class="primary">看答案</button>`}
-     </div></div>`;
+     </div></div>`+lookupCardHtml();
     $("#flash").onclick=()=>{if(!vocabFlip){vocabFlip=true;render.vocab();}};
     $("#v-speak").onclick=e=>{e.stopPropagation();speak(v[0]);};
     const show=$("#v-show");if(show)show.onclick=()=>{vocabFlip=true;render.vocab();};
@@ -1172,7 +1172,7 @@ render.me=function(){
    <div class="stats">
     <div class="stat"><b>${masteredCount}/${allVocab().length}</b><span>已掌握词汇</span></div>
     <div class="stat"><b>${progress.streak.days||0}</b><span>连续天数</span></div>
-    <div class="stat"><b>${progress.daily[todayStr()]||0}</b><span>今日练习</span></div></div>
+    <div class="stat"><b>${progress.daily[todayStr()]||0}</b><span>今日</span></div></div>
    <div class="stats" style="margin-top:10px">
     <div class="stat"><b>${learned}</b><span>已学词汇</span></div>
     <div class="stat"><b>${progress.shadow.count+progress.ise.count}</b><span>跟读次数</span></div>
