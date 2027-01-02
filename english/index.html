@@ -95,7 +95,7 @@ button.rec-on{background:var(--bad);border-color:var(--bad);color:#fff}
 <header>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
     <div><h1>采购商业英语练习</h1>
-    <p>背单词 · 跟读对话 · 采购与项目汇报</p></div>
+    </div>
     <button id="head-user" style="flex:0 0 auto">登录</button>
   </div>
 </header>
@@ -742,16 +742,16 @@ render.vocab=function(){
     <div class="stat"><b>${masteredCount}/${VOCAB.length}</b><span>已掌握</span></div>
     <div class="stat"><b>${dueCount}</b><span>待复习</span></div>
     <div class="stat"><b>${progress.daily[todayStr()]||0}</b><span>今日练习</span></div></div>
-   <p class="muted" style="margin-top:8px">${currentUser?"进度已按账号同步，换手机登录同一账号即可恢复。":"未登录：进度只存本机。点右上角「登录」用主页账号同步进度。"}</p></div>`;
+</div>`;
   if(!vocabQueue.length){
     $("#page-vocab").innerHTML=head+`<div class="card"><p class="muted">这个分类的词都学完了，换个分类或明天再来复习。</p></div>`;
   }else{
     const v=vocabQueue[0],st=vocabState(v[0]);
     $("#page-vocab").innerHTML=head+`<div class="card">
-     <div class="muted">${esc(v[3]||"采购")} · ${st?("复习 · 等级 "+st.l+"/5"):"新词"} · 本轮还剩 ${vocabQueue.length} 个 · 已学 ${learned} 词</div>
+     <div class="muted">${esc(v[3]||"采购")} · ${st?("复习 · 等级 "+st.l+"/5"):"新词"} · 还剩 ${vocabQueue.length} 个</div>
      <div class="flash" id="flash">${vocabFlip
        ?`<div class="word">${esc(v[2])}</div><div class="zh">${esc(v[0])} ${esc(v[1])}</div>`
-       :`<div class="word">${esc(v[0])}</div><div class="phon">${esc(v[1])}</div><div class="muted" style="margin-top:10px">先想中文意思，点卡片看答案</div>`}</div>
+       :`<div class="word">${esc(v[0])}</div><div class="phon">${esc(v[1])}</div><div class="muted" style="margin-top:10px">点卡片看答案</div>`}</div>
      <div class="row" style="justify-content:center">
        <button id="v-speak">▶ 朗读</button>
        ${vocabFlip?`<button id="v-no">不认识</button><button id="v-mid">模糊</button><button id="v-yes" class="primary">认识了</button>`
@@ -820,7 +820,7 @@ function renderShadow(){
    <div class="row" style="margin-top:12px">
    <button id="s-ise" class="primary">🎯 讯飞发音评测</button>
    <button id="s-rec">● 录我的发音</button></div>
-   <div class="status" id="s-ise-status">先听原句，再点讯飞评测开口读，给总分、准确度、流利度、完整度和逐词分。</div>
+   <div class="status" id="s-ise-status">点讯飞评测开口读。</div>
    <div id="s-ise-result"></div>
    <div class="row" style="margin-top:12px">
    <button id="s-play-mine" disabled>▶ 回放我的</button>
@@ -896,7 +896,7 @@ function renderShadow(){
 function renderDialogue(){
   const body=$("#practice-body");
   if(!dialogue){
-    body.innerHTML=`<div class="card"><h2>口语对话</h2><p class="muted">选一个场景：对方先用英文提问（只播声音，不显示文字，练听力），你点麦克风开口回答或打字。回答后显示问题文字和教练提示。参考句型来自句库，回答后有教练提示。</p></div>`+
+    body.innerHTML=`<div class="card"><h2>口语对话</h2><p class="muted">选场景，先听问题再开口回答。</p></div>`+
      DIALOGUES.map(d=>`<button class="scenario" data-scene="${d.id}"><b>${d.name}</b><span>${d.desc}（${d.rounds.length} 轮）</span></button>`).join("");
     document.querySelectorAll("[data-scene]").forEach(b=>b.onclick=()=>{dialogue={scene:DIALOGUES.find(d=>d.id===b.dataset.scene),round:0,history:[],revealed:false,scores:[]};renderDialogue();setTimeout(()=>speak(dialogue.scene.rounds[0].en,{auto:true}),350);});
     return;
@@ -919,10 +919,10 @@ function renderDialogue(){
      <div class="coach"><b>教练提示</b>（本轮 ${h.score} 分）：${esc(h.feedback)}<br>参考表达：${esc(h.ref)}<br><span class="muted">${esc(h.tip)}</span></div>`).join("")}
    <div class="card"><div class="muted">${sc.name} · 第 ${d.round+1}/${sc.rounds.length} 轮</div>
     ${d.revealed?`<div class="en" style="margin-top:8px">${esc(r.en)}</div><div class="zh">${esc(r.zh)}</div>`
-      :`<p class="muted" style="margin-top:8px">对方提问中，先听再回答（文字已隐藏，回答后显示）。</p>`}
+      :`<p class="muted" style="margin-top:8px">先听，再回答。</p>`}
     <div class="row" style="margin-top:10px"><button id="d-listen">▶ ${d.revealed?"再听一遍":"重听问题"}</button>
     ${d.revealed?"":`<button id="d-reveal">听不清，查看文字</button>`}</div>
-    <p class="muted" style="margin-top:14px">💡 没思路？点一句参考句型填入输入框：</p>
+    <p class="muted" style="margin-top:14px">参考句型：</p>
     ${r.hints.map((h,i)=>`<button class="hintbtn" data-hint="${i}">${esc(h)}</button>`).join("")}
     <div class="status" id="d-status"></div>
     <div class="sendrow" style="margin-top:10px">
@@ -963,11 +963,11 @@ render.me=function(){
   const iseAvg=iseBestVals.length?Math.round(iseBestVals.reduce((a,b)=>a+b,0)/iseBestVals.length):null;
   const loginCard=currentUser?`
   <div class="card"><h2>${esc(myUsername||currentUser.email.split("@")[0])}</h2>
-   <p class="muted">${esc(currentUser.email)} · 与 BUSH 主页同一账号<br>学习进度${syncState==="synced"?"已同步到云端":syncState==="syncing"?"同步中…":syncState==="error"?"同步失败（云端表可能未建好，进度仍存本机）":"同步中…"}</p>
+   <p class="muted">${esc(currentUser.email)}<br>${syncState==="synced"?"进度已同步":syncState==="error"?"同步失败，进度存本机":"同步中…"}</p>
    <div class="row" style="margin-top:12px"><button id="me-sync">立即同步</button><button id="me-signout">退出登录</button></div></div>`
   :`
   <div class="card"><h2>登录</h2>
-   <p class="muted">和 BUSH 主页同一个账号（邮箱+密码）。登录后学习进度同步到云端，换手机也能恢复；不登录也能练，进度只存本机。在主页登录过的话，这里会自动是登录状态。</p>
+   <p class="muted">和 BUSH 主页同一账号。登录后进度同步，换手机可恢复。</p>
    <label>邮箱</label><input id="me-email" type="email" autocomplete="username" placeholder="主页账号邮箱">
    <label>密码</label><input id="me-pass" type="password" autocomplete="current-password" placeholder="主页账号密码">
    <div class="row" style="margin-top:12px"><button class="primary" id="me-login">登录</button></div>
@@ -982,7 +982,7 @@ render.me=function(){
     <div class="stat"><b>${learned}</b><span>已学词汇</span></div>
     <div class="stat"><b>${progress.shadow.count+progress.ise.count}</b><span>跟读次数</span></div>
     <div class="stat"><b>${progress.dialogue.count}</b><span>完成对话</span></div></div>
-   <p class="muted" style="margin-top:8px">讯飞评测 ${progress.ise.count} 次${iseAvg!==null?"，已练句子最佳分平均 "+iseAvg:""}；对话共 ${progress.dialogue.rounds} 轮。</p></div>`;
+</div>`;
   const loginBtn=$("#me-login");
   if(loginBtn)loginBtn.onclick=async()=>{
     const st=$("#me-login-status");
