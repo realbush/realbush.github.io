@@ -59,6 +59,14 @@ table.spec th{color:var(--muted);font-weight:600;width:34%}
 .detail-head b{font-size:17px;flex:1;line-height:1.3}
 .detail-main{max-width:720px;margin:0 auto;padding:14px}
 .detail .art{width:100%;height:210px;background:var(--accent2);border:1px solid var(--line);border-radius:var(--radius)}
+.photo-wrap{position:relative;display:block;overflow:hidden;background:var(--accent2)}
+.item .photo-wrap{height:104px}
+.photo-wrap .art{position:absolute;inset:0;width:100%;height:100%}
+.photo-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.detail .photo-wrap{height:230px;border:1px solid var(--line);border-radius:var(--radius)}
+.photo-cap{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.photo-cap a{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}
+a.src-btn{display:inline-block;border:1px solid var(--accent);color:var(--accent);background:var(--accent2);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;text-decoration:none}
 .callout{border:1px solid rgba(178,106,0,.4);background:rgba(178,106,0,.09);border-radius:12px;padding:11px 12px;font-size:13.5px;line-height:1.6;margin:10px 0}
 .callout.blue{border-color:var(--line);background:var(--accent2)}
 pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:13.5px;line-height:1.65;margin:12px 0 0}
@@ -75,7 +83,7 @@ pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);b
 <body>
 <header>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-    <h1>MRO 学习 <span>v1</span></h1>
+    <h1>MRO 学习 <span>v2</span></h1>
     <button id="head-user" style="flex:0 0 auto">登录</button>
   </div>
 </header>
@@ -335,7 +343,33 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800);}
 async function copyText(txt){try{await navigator.clipboard.writeText(txt);toast("已复制");}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("已复制");}catch(_){toast("复制失败，请长按选择");}ta.remove();}}
-/* 示意图：线描结构图，帮认形制，不替代厂家图纸 */
+/* 实物典型图：[图片地址, 来源原网页, 来源名称]，点图或来源入口跳转原网页 */
+const PHOTOS={
+bearing:["https://commons.wikimedia.org/wiki/Special:FilePath/Ball_bearing.jpg?width=512","https://commons.wikimedia.org/wiki/File:Ball_bearing.jpg","Wikimedia Commons"],
+gearbox:["https://commons.wikimedia.org/wiki/Special:FilePath/%D0%A0%D0%B5%D0%B4%D1%83%D0%BA%D1%82%D0%BE%D1%80_%D0%BA%D0%BE%D0%BD%D0%B2%D0%B5%D0%B9%D0%B5%D1%80%D0%B0_4.JPG?width=512","https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B5%D0%B4%D1%83%D0%BA%D1%82%D0%BE%D1%80_%D0%BA%D0%BE%D0%BD%D0%B2%D0%B5%D0%B9%D0%B5%D1%80%D0%B0_4.JPG","Wikimedia Commons"],
+coupling:["https://handwiki.org/wiki/images/a/a5/Klauenkupplung_1.jpg","https://handwiki.org/wiki/File:Klauenkupplung_1.jpg","HandWiki"],
+belt:["https://www.limora.com/media/c1/29/9a/1776444235/sys__product_image__136037.jpg?ts=1776444235","https://www.limora.com/en/fan-belt/285544/","Limora 产品页"],
+pump:["https://commons.wikimedia.org/wiki/Special:FilePath/Warman_centrifugal_pump.jpg?width=512","https://commons.wikimedia.org/wiki/File:Warman_centrifugal_pump.jpg","Wikimedia Commons"],
+valve:["https://commons.wikimedia.org/wiki/Special:FilePath/Super-duplex-valves.jpg?width=512","https://commons.wikimedia.org/wiki/File:Super-duplex-valves.jpg","Wikimedia Commons"],
+flange:["https://commons.wikimedia.org/wiki/Special:FilePath/Flanschverbindung_Gasleitung.jpg?width=512","https://commons.wikimedia.org/wiki/File:Flanschverbindung_Gasleitung.jpg","Wikimedia Commons"],
+pipe:["https://commons.wikimedia.org/wiki/Special:FilePath/304_STAINLESS_STEEL_PIPE.png?width=512","https://commons.wikimedia.org/wiki/File:304_STAINLESS_STEEL_PIPE.png","Wikimedia Commons"],
+motor:["https://commons.wikimedia.org/wiki/Special:FilePath/Three_Phase_Induction_Motor.jpg?width=512","https://commons.wikimedia.org/wiki/File:Three_Phase_Induction_Motor.jpg","Wikimedia Commons"],
+inverter:["https://commons.wikimedia.org/wiki/Special:FilePath/Variable_Frequency_Drive_%28VFD%29_-_7.jpeg?width=512","https://commons.wikimedia.org/wiki/File:Variable_Frequency_Drive_%28VFD%29_-_7.jpeg","Wikimedia Commons"],
+breaker:["https://commons.wikimedia.org/wiki/Special:FilePath/SHT-06.jpg?width=512","https://commons.wikimedia.org/wiki/File:SHT-06.jpg","Wikimedia Commons"],
+cable:["https://commons.wikimedia.org/wiki/Special:FilePath/Hochspannungskabel_400kV_Querschnitt.JPG?width=512","https://commons.wikimedia.org/wiki/File:Hochspannungskabel_400kV_Querschnitt.JPG","Wikimedia Commons"],
+transmitter:["https://commons.wikimedia.org/wiki/Special:FilePath/%D0%94%D0%B0%D1%82%D1%87%D0%B8%D0%BA_%D0%B4%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.JPG?width=512","https://commons.wikimedia.org/wiki/File:%D0%94%D0%B0%D1%82%D1%87%D0%B8%D0%BA_%D0%B4%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.JPG","Wikimedia Commons"],
+pt100:["https://commons.wikimedia.org/wiki/Special:FilePath/3_wire_PT100_Sensor.jpg?width=512","https://commons.wikimedia.org/wiki/File:3_wire_PT100_Sensor.jpg","Wikimedia Commons"],
+plc:["https://commons.wikimedia.org/wiki/Special:FilePath/S71500.JPG?width=512","https://commons.wikimedia.org/wiki/File:S71500.JPG","Wikimedia Commons"],
+flowmeter:["https://commons.wikimedia.org/wiki/Special:FilePath/%D0%A0%D0%B0%D1%81%D1%85%D0%BE%D0%B4%D0%BE%D0%BC%D0%B5%D1%80_%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%B0%D0%B3%D0%BD%D0%B8%D1%82%D0%BD%D1%8B%D0%B9.jpg?width=512","https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B0%D1%81%D1%85%D0%BE%D0%B4%D0%BE%D0%BC%D0%B5%D1%80_%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%B0%D0%B3%D0%BD%D0%B8%D1%82%D0%BD%D1%8B%D0%B9.jpg","Wikimedia Commons"],
+mechseal:["https://commons.wikimedia.org/wiki/Special:FilePath/Mechanical_seal_part01.jpg?width=512","https://commons.wikimedia.org/wiki/File:Mechanical_seal_part01.jpg","Wikimedia Commons"],
+oring:["https://commons.wikimedia.org/wiki/Special:FilePath/O-ring_collection.jpg?width=512","https://commons.wikimedia.org/wiki/File:O-ring_collection.jpg","Wikimedia Commons"],
+oil:["https://commons.wikimedia.org/wiki/Special:FilePath/B200.jpg?width=512","https://commons.wikimedia.org/wiki/File:B200.jpg","Wikimedia Commons"],
+grease:["https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9B%D0%B8%D1%82%D0%BE%D0%BB.jpg?width=512","https://commons.wikimedia.org/wiki/File:%D0%9B%D0%B8%D1%82%D0%BE%D0%BB.jpg","Wikimedia Commons"],
+bolt:["https://commons.wikimedia.org/wiki/Special:FilePath/DIN6914_UNI5587.jpg?width=512","https://commons.wikimedia.org/wiki/File:DIN6914_UNI5587.jpg","Wikimedia Commons"],
+torque:["https://commons.wikimedia.org/wiki/Special:FilePath/Llaves.JPG?width=512","https://commons.wikimedia.org/wiki/File:Llaves.JPG","Wikimedia Commons"],
+weld:["https://tikpigiau.lt/185688-large_default/e6013-rutilo-celiuliozes-suvirinimo-elektrodai-sk-2-x-300mm-5kg-rinkinys.jpg","https://tikpigiau.lt/suvirinimo-aparatai-ir-priedai/32217-e6013-rutilo-celiuliozes-suvirinimo-elektrodai-sk-2-x-300mm-5kg-rinkinys-4062859168160.html","供应商产品页"],
+ppe:["https://commons.wikimedia.org/wiki/Special:FilePath/Yellow_hard_hat.jpg?width=512","https://commons.wikimedia.org/wiki/File:Yellow_hard_hat.jpg","Wikimedia Commons"]};
+/* 线描图仅作图片加载失败时的兜底 */
 const ART={
 bearing:'<circle cx="100" cy="60" r="42"/><circle cx="100" cy="60" r="24"/><circle cx="100" cy="60" r="13"/><g fill="#0b5cad" stroke="none"><circle cx="100" cy="27" r="7"/><circle cx="129" cy="44" r="7"/><circle cx="129" cy="77" r="7"/><circle cx="100" cy="93" r="7"/><circle cx="71" cy="77" r="7"/><circle cx="71" cy="44" r="7"/></g>',
 gear:'<circle cx="82" cy="60" r="34"/><circle cx="82" cy="60" r="12"/><path d="M82 18v14M82 88v14M40 60h14M110 60h14M52 30l10 10M102 80l10 10M112 30l-10 10M62 80l-10 10"/><circle cx="140" cy="60" r="20"/><circle cx="140" cy="60" r="7"/>',
@@ -362,6 +396,8 @@ wrench:'<path d="M132 22a26 26 0 1 0 18 40L84 98a14 14 0 0 1-20-20l36-36a26 26 0
 weld:'<path d="M36 96L118 26"/><path d="M104 20l22 22M126 20l-8 8M138 34l-10 2M118 48l-4-10"/><path d="M30 104h92"/>',
 ppe:'<path d="M64 104V58a10 10 0 0 1 20 0V34a9 9 0 0 1 18 0v18a9 9 0 0 1 18 0v24a34 34 0 0 1-34 34H64z"/><path d="M64 78H48a8 8 0 0 1 0-16h16"/>'};
 function art(type,label){return `<svg class="art" viewBox="0 0 200 120" role="img" aria-label="${esc(label)}示意图"><g fill="none" stroke="#0b5cad" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${ART[type]||ART.gear}</g></svg>`;}
+function photo(i){const p=PHOTOS[i.id];if(!p)return art(i.a,i.n);
+ return `<span class="photo-wrap">${art(i.a,i.n)}<img src="${p[0]}" alt="${esc(i.n)}实物典型图" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>`;}
 /* 本机进度：收藏 / 已学 / 笔记 */
 const store={get(k,d){try{const v=localStorage.getItem("mro-"+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem("mro-"+k,JSON.stringify(v));}catch(e){}}};
 let favs=new Set(store.get("favs",[])),learned=new Set(store.get("learned",[]));
@@ -379,14 +415,14 @@ render.library=()=>{
   <input id="lib-search" type="search" placeholder="搜材料、型号、品牌，如 6205 / 变频器 / SKF" value="${esc(keyword)}" autocomplete="off">
   <div class="chips" style="margin-top:10px">${CATS.map(c=>`<button data-cat="${c}" class="${c===curCat?"on":""}">${c}</button>`).join("")}</div>
   ${list.length?`<div class="grid">${list.map(i=>`
-   <button class="item" data-open="${i.id}">${art(i.a,i.n)}<span class="body" style="display:block">
+   <button class="item" data-open="${i.id}">${photo(i)}<span class="body" style="display:block">
     <b>${esc(i.n)}${learned.has(i.id)?' <span class="tag good">已学</span>':""}${favs.has(i.id)?' <span class="tag warn">★</span>':""}</b>
     <span class="sum">${esc(i.s)}</span>
     <span class="meta"><span class="tag">${esc(i.c)}</span>${volTag(i.vol)}</span>
     <span class="price" style="display:block"><span>参考价</span> ${esc(i.price)}</span>
    </span></button>`).join("")}</div>`
   :`<div class="card"><p class="muted">没找到，换个关键词试试。</p></div>`}
-  <p class="muted small" style="margin-top:12px">图片为结构示意图；价格为学习参考区间（2027-01），不是实时报价。</p>`;
+  <p class="muted small" style="margin-top:12px">图片为实物典型图，点开条目可跳转来源原网页看详细信息；价格为学习参考区间（2027-01），不是实时报价。</p>`;
   $("#lib-search").oninput=e=>{keyword=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;render.library();const el=$("#lib-search");el.focus();el.setSelectionRange(pos,pos);};
   document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{curCat=b.dataset.cat;render.library();});
   document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openDetail(b.dataset.open));
@@ -397,7 +433,8 @@ function openDetail(id){
    <div class="detail-head"><button id="d-back">‹ 返回</button><b>${esc(i.n)}</b>
     <button id="d-fav" class="${favs.has(id)?"on":""}">${favs.has(id)?"★ 已收藏":"☆ 收藏"}</button></div>
    <div class="detail-main">
-    ${art(i.a,i.n)}
+    ${PHOTOS[i.id]?`<a href="${PHOTOS[i.id][1]}" target="_blank" rel="noopener" title="查看来源原网页">${photo(i)}</a>
+    <div class="photo-cap"><span>实物典型图 · 来源：${esc(PHOTOS[i.id][2])}</span><a href="${PHOTOS[i.id][1]}" target="_blank" rel="noopener">详细信息来源 ↗</a></div>`:art(i.a,i.n)}
     <div class="card" style="margin-top:12px"><div class="meta" style="margin:0 0 8px"><span class="tag">${esc(i.c)}</span>${volTag(i.vol)}</div>
      <p class="muted" style="margin:0">${esc(i.s)}</p>
      <h3>型号怎么读</h3><ul class="tight">${i.m.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
@@ -410,7 +447,8 @@ function openDetail(id){
      <h3>到货验收清单</h3><ul class="tight">${i.check.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
      <div class="row" style="margin-top:14px">
       <button class="primary" id="d-learned">${learned.has(id)?"✓ 已学（点按取消）":"标为已学"}</button>
-      <button id="d-rfq">生成询价单</button></div>
+      <button id="d-rfq">生成询价单</button>
+      ${PHOTOS[i.id]?`<a class="src-btn" href="${PHOTOS[i.id][1]}" target="_blank" rel="noopener">详细信息来源 ↗</a>`:""}</div>
     </div>
     <div class="callout">涉核、压力容器、起重、电气作业等按单位规程与资质执行，本页只作学习参考，不能替代厂家手册与工艺文件。</div>
    </div></div>`;
