@@ -94,7 +94,7 @@ button.rec-on{background:var(--bad);border-color:var(--bad);color:#fff}
 <body>
 <header>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-    <div><h1>采购商业英语练习 <span style="font-size:12px;color:#8aa;font-weight:400">v26</span></h1>
+    <div><h1>采购商业英语练习 <span style="font-size:12px;color:#8aa;font-weight:400">v27</span></h1>
     </div>
     <button id="head-user" style="flex:0 0 auto">登录</button>
   </div>
@@ -712,12 +712,27 @@ async function iseEvaluate(sentence,pcm,onStatus){
 const render={};
 const TABS=[["vocab","背单词","M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"],["practice","跟读对话","M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8z"],["reports","汇报范例","M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M16 13H8M16 17H8"],["me","我的","M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z"]];
 $("#tabs").innerHTML=TABS.map(([id,label,d])=>`<button data-tab="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${label}</button>`).join("");
-function showTab(id){
+/* 返回键：页签进浏览器历史，手机返回键先回背单词，不直接退出 */
+let curTab="vocab";
+function showTab(id,push=true){
+  if(push&&id!==curTab){
+    try{
+      if(curTab==="vocab"&&id!=="vocab")history.pushState({en:"tab",tab:id},"");
+      else history.replaceState({en:"tab",tab:id},"");
+    }catch(e){}
+  }
+  curTab=id;
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
   window.scrollTo(0,0);render[id]&&render[id]();
 }
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+window.addEventListener("popstate",e=>{
+  showTab(e.state&&e.state.en==="tab"?e.state.tab:"vocab",false);
+});
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.tab==="vocab"&&curTab!=="vocab"&&history.state&&history.state.en==="tab")history.back();
+  else showTab(b.dataset.tab);
+});
 $("#head-user").onclick=()=>showTab("me");
 /* ---------- 查生词 / 我的词库 ---------- */
 function allVocab(){
@@ -1221,7 +1236,8 @@ render.me=function(){
   }
 };
 /* ---------- 启动 ---------- */
-showTab("vocab");
+try{history.replaceState({en:"tab",tab:"vocab"},"");}catch(e){}
+showTab("vocab",false);
 renderHeadUser();
 if(sb){
   sb.auth.getSession().then(({data})=>onAuth(data.session?data.session.user:null)).catch(()=>{});
