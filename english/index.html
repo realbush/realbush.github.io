@@ -44,7 +44,7 @@ button:disabled{opacity:.5}
 .stat b{font-size:22px;display:block}.stat span{font-size:12px;color:var(--muted)}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{border:0;background:none;border-radius:0;padding:8px 0 7px;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.tabs button svg{width:21px;height:21px}
 nav.tabs button.on{color:var(--accent);font-weight:700}
@@ -93,19 +93,20 @@ button.rec-on{background:var(--bad);border-color:var(--bad);color:#fff}
 </head>
 <body>
 <header>
-  <h1>采购商业英语练习</h1>
-  <p>采购文件交流 · 项目工作汇报</p>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <div><h1>采购商业英语练习</h1>
+    <p>背单词 · 跟读对话 · 采购与项目汇报</p></div>
+    <button id="head-user" style="flex:0 0 auto">登录</button>
+  </div>
 </header>
 <main>
-  <section class="page active" id="page-today"></section>
-  <section class="page" id="page-phrases"></section>
-  <section class="page" id="page-templates"></section>
+  <section class="page active" id="page-vocab"></section>
   <section class="page" id="page-practice"></section>
-  <section class="page" id="page-vocab"></section>
-  <section class="page" id="page-grade"></section>
+  <section class="page" id="page-me"></section>
 </main>
 <nav class="tabs" id="tabs"></nav>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
 /* ---------- 数据 ---------- */
@@ -210,38 +211,13 @@ const PHRASES=[
 const VOCAB=[
 ["procurement","/prəˈkjʊəmənt/","采购"],["quotation","/kwəʊˈteɪʃn/","报价"],["vendor","/ˈvendə/","供应商"],["supplier","/səˈplaɪə/","供应商"],["purchase order","/ˈpɜːtʃəs ˈɔːdə/","采购订单"],["lead time","/liːd taɪm/","交期/提前期"],["MOQ","/ˌem əʊ ˈkjuː/","最小起订量"],["specification","/ˌspesɪfɪˈkeɪʃn/","规格"],["compliance","/kəmˈplaɪəns/","合规/符合"],["warranty","/ˈwɒrənti/","质保"],["invoice","/ˈɪnvɔɪs/","发票"],["payment term","/ˈpeɪmənt tɜːm/","付款条件"],["advance payment","/ədˈvɑːns ˈpeɪmənt/","预付款"],["delivery","/dɪˈlɪvəri/","交付"],["shipment","/ˈʃɪpmənt/","装运/发货"],["inspection","/ɪnˈspekʃn/","检验"],["defect","/ˈdiːfekt/","缺陷"],["rejection","/rɪˈdʒekʃn/","拒收/不合格"],["acceptance","/əkˈseptəns/","验收"],["bidder","/ˈbɪdə/","投标人"],["tender","/ˈtendə/","招标"],["award","/əˈwɔːd/","授标"],["contract","/ˈkɒntrækt/","合同"],["clause","/klɔːz/","条款"],["penalty","/ˈpenəlti/","罚金"],["budget","/ˈbʌdʒɪt/","预算"],["cost saving","/kɒst ˈseɪvɪŋ/","成本节约"],["negotiation","/nɪˌɡəʊʃiˈeɪʃn/","谈判"],["discount","/ˈdɪskaʊnt/","折扣"],["bulk order","/bʌlk ˈɔːdə/","大批量订单"],["inventory","/ˈɪnvəntri/","库存"],["warehouse","/ˈweəhaʊs/","仓库"],["freight","/freɪt/","运费"],["customs","/ˈkʌstəmz/","海关"],["tariff","/ˈtærɪf/","关税"],["milestone","/ˈmaɪlstəʊn/","里程碑"],["schedule","/ˈʃedjuːl/","进度计划"],["delay","/dɪˈleɪ/","延迟"],["risk","/rɪsk/","风险"],["mitigation","/ˌmɪtɪˈɡeɪʃn/","缓解措施"],["stakeholder","/ˈsteɪkhəʊldə/","相关方"],["approval","/əˈpruːvl/","批准"],["document","/ˈdɒkjumənt/","文件"],["attachment","/əˈtætʃmənt/","附件"],["revision","/rɪˈvɪʒn/","修订版"],["drawing","/ˈdrɔːɪŋ/","图纸"],["certificate","/səˈtɪfɪkət/","证书"],["compliance check","/kəmˈplaɪəns tʃek/","合规审查"],["expedite","/ˈekspədaɪt/","催办/加急"],["follow up","/ˈfɒləʊ ʌp/","跟进"],["confirm","/kənˈfɜːm/","确认"],["acknowledge","/əkˈnɒlɪdʒ/","确认收悉"],["validity","/vəˈlɪdəti/","有效期"],["unit price","/ˈjuːnɪt praɪs/","单价"],["total amount","/ˈtəʊtl əˈmaʊnt/","总金额"],["quantity","/ˈkwɒntəti/","数量"],["quality assurance","/ˈkwɒləti əˈʃʊərəns/","质量保证"],["corrective action","/kəˈrektɪv ˈækʃn/","纠正措施"],["spare parts","/speə pɑːts/","备件"],["after-sales service","/ˈɑːftə seɪlz ˈsɜːvɪs/","售后服务"]
 ];
-const QUIZ=[
-["询价邮件里“请提供最优报价”最自然的说法是？",["Please give me your cheapest price.","Could you please send us your best quotation?","Tell me your lowest money.","What price you want?"],1,"best quotation 是采购询价的标准表达，礼貌且专业。"],
-["lead time 指的是？",["领导的时间","交期/提前期","运输保险","付款周期"],1,"lead time = 从下单到交货所需时间。"],
-["“请确认收到此采购订单”应说？",["Please know this PO.","Kindly acknowledge receipt of this purchase order.","You received PO, right?","Confirm you see it."],1,"acknowledge receipt 是正式文件往来的固定搭配。"],
-["behind schedule 的意思是？",["在日程表后面","落后于计划","提前完成","按计划"],1,"behind schedule 落后于计划；on schedule 按计划；ahead of schedule 提前。"],
-["Net 60 付款条件指？",["打六折","60 天账期","预付 60%","分 60 期"],1,"Net 60 = 收到发票后 60 天内付款。"],
-["“分批交货”的英文是？",["part delivery","partial shipment","half shipping","split goods"],1,"partial shipment 是贸易文件里的标准术语。"],
-["汇报时说“项目进展正常”用？",["The project is normal.","The project is on track.","The project goes fine maybe.","Project no problem."],1,"on track 是项目汇报最高频的表达。"],
-["expedite 在采购语境中指？",["加快/催办","出口","过期","延期"],0,"expedite the order = 催办/加急订单。"],
-["“质保期为验收后 24 个月”合同写法？",["Warranty 24 months after acceptance.","The warranty period shall be 24 months from final acceptance.","We guarantee two years maybe.","Quality time is 24 months."],1,"合同条款用 shall 表义务，from final acceptance 起算点明确。"],
-["MOQ 的全称是？",["Maximum Order Quantity","Minimum Order Quantity","Monthly Order Quota","Main Order Quality"],1,"MOQ = Minimum Order Quantity 最小起订量。"],
-["“附件为更新后的图纸”邮件句式？",["Attachment is new drawing.","Attached please find the updated drawing.","I attach drawing, see it.","Drawing in email."],1,"Attached please find… 是商务邮件固定句式。"],
-["at your expense 指？",["在你的经验里","费用由你方承担","很贵","免费"],1,"returned at your expense = 退回费用由你方承担。"],
-["“主要风险是交期长”汇报句？",["The main risk is the long lead time.","Risk is time long.","Main dangerous is delivery.","We fear lead time."],0,"The main risk is… 简洁直接，适合汇报。"],
-["align on 在会议中指？",["排队","对齐/达成一致","签字","延期"],1,"align on the criteria = 对齐标准。"],
-["“请在周五前反馈意见”应说？",["Give opinions before Friday.","Please share your comments by Friday.","Friday tell me.","Comments Friday ok?"],1,"share your comments by + 时间，文件往来标准句。"],
-["superseded 指文件？",["超级重要","已被新版取代/作废","已批准","待审核"],1,"旧版文件被新版取代时用 superseded。"]
+const VOCAB_EXTRA=[
+["sourcing","/ˈsɔːsɪŋ/","寻源/采购来源","采购"],["evaluation","/ɪˌvæljuˈeɪʃn/","评估","采购"],["shortlist","/ˈʃɔːtlɪst/","入围名单","采购"],["criteria","/kraɪˈtɪəriə/","标准/准则","采购"],["benchmark","/ˈbentʃmɑːk/","基准/对标","采购"],["margin","/ˈmɑːdʒɪn/","利润率/余量","采购"],["rebate","/ˈriːbeɪt/","返利","采购"],["surcharge","/ˈsɜːtʃɑːdʒ/","附加费","采购"],["deposit","/dɪˈpɒzɪt/","订金/保证金","采购"],["balance","/ˈbæləns/","尾款/余额","采购"],["outstanding","/aʊtˈstændɪŋ/","未结的/未完成的","采购"],["overdue","/ˌəʊvəˈdjuː/","逾期的","采购"],["settlement","/ˈsetlmənt/","结算","采购"],["currency","/ˈkʌrənsi/","货币","采购"],["exchange rate","/ɪksˈtʃeɪndʒ reɪt/","汇率","采购"],["exclusive","/ɪkˈskluːsɪv/","独家的/不含的","采购"],["inclusive","/ɪnˈkluːsɪv/","包含的","采购"],["manufacturer","/ˌmænjuˈfæktʃərə/","制造商","采购"],["distributor","/dɪˈstrɪbjətə/","经销商","采购"],["subcontractor","/ˌsʌbkənˈtræktə/","分包商","采购"],["capacity","/kəˈpæsəti/","产能/容量","采购"],["raw material","/rɔː məˈtɪəriəl/","原材料","采购"],["component","/kəmˈpəʊnənt/","部件/组件","采购"],["assembly","/əˈsembli/","装配/组装","采购"],["tolerance","/ˈtɒlərəns/","公差/容差","采购"],["dimension","/daɪˈmenʃn/","尺寸","采购"],["coating","/ˈkəʊtɪŋ/","涂层","采购"],["welding","/ˈweldɪŋ/","焊接","采购"],["calibration","/ˌkælɪˈbreɪʃn/","校准","采购"],["batch","/bætʃ/","批次","采购"],["packing list","/ˈpækɪŋ lɪst/","装箱单","采购"],["bill of lading","/bɪl əv ˈleɪdɪŋ/","提单","采购"],["insurance","/ɪnˈʃʊərəns/","保险","采购"],["clearance","/ˈklɪərəns/","清关/间隙","采购"],["exemption","/ɪɡˈzempʃn/","豁免","采购"],["origin","/ˈɒrɪdʒɪn/","产地/起源","采购"],["consumable","/kənˈsjuːməbl/","消耗品","采购"],["shelf life","/ʃelf laɪf/","保质期","采购"],["serial number","/ˈsɪəriəl ˈnʌmbə/","序列号","采购"],
+["liability","/ˌlaɪəˈbɪləti/","责任/负债","合同"],["breach","/briːtʃ/","违约","合同"],["termination","/ˌtɜːmɪˈneɪʃn/","终止","合同"],["amendment","/əˈmendmənt/","修订/补充协议","合同"],["appendix","/əˈpendɪks/","附件/附录","合同"],["obligation","/ˌɒblɪˈɡeɪʃn/","义务","合同"],["dispute","/dɪˈspjuːt/","争议","合同"],["arbitration","/ˌɑːbɪˈtreɪʃn/","仲裁","合同"],["confidential","/ˌkɒnfɪˈdenʃl/","保密的","合同"],["force majeure","/ˌfɔːs mæˈʒɜː/","不可抗力","合同"],["liquidated damages","/ˈlɪkwɪdeɪtɪd ˈdæmɪdʒɪz/","违约金","合同"],["retention","/rɪˈtenʃn/","质保金/保留金","合同"],["guarantee","/ˌɡærənˈtiː/","担保/保证","合同"],["claim","/kleɪm/","索赔/主张","合同"],["waiver","/ˈweɪvə/","弃权/豁免","合同"],["scope","/skəʊp/","范围","合同"],["deliverable","/dɪˈlɪvərəbl/","交付物","合同"],["handover","/ˈhændəʊvə/","移交","合同"],["commissioning","/kəˈmɪʃənɪŋ/","调试/投运","合同"],["punch list","/pʌntʃ lɪst/","尾项清单","合同"],["rectification","/ˌrektɪfɪˈkeɪʃn/","整改","合同"],["governing law","/ˈɡʌvənɪŋ lɔː/","适用法律","合同"],["intellectual property","/ˌɪntəˈlektʃuəl ˈprɒpəti/","知识产权","合同"],["effective date","/ɪˈfektɪv deɪt/","生效日期","合同"],["expiry","/ɪkˈspaɪəri/","到期","合同"],
+["progress","/ˈprəʊɡres/","进展","项目"],["overall","/ˌəʊvərˈɔːl/","总体上","项目"],["ahead of schedule","/əˈhed əv ˈʃedjuːl/","提前于计划","项目"],["behind schedule","/bɪˈhaɪnd ˈʃedjuːl/","落后于计划","项目"],["dependency","/dɪˈpendənsi/","依赖关系","项目"],["constraint","/kənˈstreɪnt/","约束/限制","项目"],["resource","/rɪˈsɔːs/","资源","项目"],["manpower","/ˈmænpaʊə/","人力","项目"],["bottleneck","/ˈbɒtlnek/","瓶颈","项目"],["escalation","/ˌeskəˈleɪʃn/","升级上报","项目"],["action item","/ˈækʃn ˈaɪtəm/","行动项","项目"],["deadline","/ˈdedlaɪn/","截止日期","项目"],["priority","/praɪˈɒrəti/","优先事项","项目"],["urgent","/ˈɜːdʒənt/","紧急的","项目"],["highlight","/ˈhaɪlaɪt/","重点/亮点","项目"],["concern","/kənˈsɜːn/","关切/担忧","项目"],["recommendation","/ˌrekəmenˈdeɪʃn/","建议","项目"],["proposal","/prəˈpəʊzl/","提案/方案","项目"],["alternative","/ɔːlˈtɜːnətɪv/","替代方案","项目"],["impact","/ˈɪmpækt/","影响","项目"],["contingency","/kənˈtɪndʒənsi/","应急/预备","项目"],["forecast","/ˈfɔːkɑːst/","预测","项目"],["estimate","/ˈestɪmət/","估算","项目"],["actual","/ˈæktʃuəl/","实际的","项目"],["variance","/ˈveəriəns/","偏差/差异","项目"],["baseline","/ˈbeɪslaɪn/","基准线","项目"],["target","/ˈtɑːɡɪt/","目标","项目"],["completion","/kəmˈpliːʃn/","完成","项目"],["phase","/feɪz/","阶段","项目"],["kickoff","/ˈkɪkɒf/","启动会","项目"],["workshop","/ˈwɜːkʃɒp/","研讨会/车间","项目"],["site visit","/saɪt ˈvɪzɪt/","现场考察","项目"],["audit","/ˈɔːdɪt/","审计/审核","项目"],["feedback","/ˈfiːdbæk/","反馈","项目"],["pending","/ˈpendɪŋ/","待定的","项目"],["close out","/kləʊz aʊt/","收尾/关闭","项目"],["lessons learned","/ˈlesnz lɜːnd/","经验教训","项目"],["root cause","/ruːt kɔːz/","根本原因","项目"],["preventive","/prɪˈventɪv/","预防性的","项目"],["safety stock","/ˈseɪfti stɒk/","安全库存","项目"],["backup","/ˈbækʌp/","备选/备份","项目"],
+["appreciate","/əˈpriːʃieɪt/","感激/理解","沟通"],["apologize","/əˈpɒlədʒaɪz/","道歉","沟通"],["inconvenience","/ˌɪnkənˈviːniəns/","不便","沟通"],["clarify","/ˈklærəfaɪ/","澄清","沟通"],["remind","/rɪˈmaɪnd/","提醒","沟通"],["attached","/əˈtætʃt/","附件中的","沟通"],["regarding","/rɪˈɡɑːdɪŋ/","关于","沟通"],["furthermore","/ˌfɜːðəˈmɔː/","此外","沟通"],["however","/haʊˈevə/","然而","沟通"],["therefore","/ˈðeəfɔː/","因此","沟通"],["meanwhile","/ˈmiːnwaɪl/","与此同时","沟通"],["otherwise","/ˈʌðəwaɪz/","否则","沟通"],["instead","/ɪnˈsted/","代替/反而","沟通"],["actually","/ˈæktʃuəli/","实际上","沟通"],["basically","/ˈbeɪsɪkli/","基本上","沟通"],["specifically","/spəˈsɪfɪkli/","具体来说","沟通"],["in particular","/ɪn pəˈtɪkjələ/","尤其","沟通"],["as soon as possible","/əz suːn əz ˈpɒsəbl/","尽快","沟通"],["at your convenience","/ət jɔː kənˈviːniəns/","在您方便时","沟通"],["in advance","/ɪn ədˈvɑːns/","提前","沟通"],["in charge of","/ɪn tʃɑːdʒ əv/","负责","沟通"],["responsible for","/rɪˈspɒnsəbl fɔː/","对…负责","沟通"],["familiar with","/fəˈmɪliə wɪð/","熟悉","沟通"],["aware of","/əˈweər əv/","意识到","沟通"],["available","/əˈveɪləbl/","可用的/有空的","沟通"],["reschedule","/ˌriːˈʃedjuːl/","改期","沟通"],["postpone","/pəˈspəʊn/","推迟","沟通"],["arrange","/əˈreɪndʒ/","安排","沟通"],["organize","/ˈɔːɡənaɪz/","组织","沟通"],["prepare","/prɪˈpeə/","准备","沟通"],["provide","/prəˈvaɪd/","提供","沟通"],["require","/rɪˈkwaɪə/","需要/要求","沟通"],["request","/rɪˈkwest/","请求","沟通"],["suggest","/səˈdʒest/","建议","沟通"],["recommend","/ˌrekəˈmend/","推荐/建议","沟通"],["consider","/kənˈsɪdə/","考虑","沟通"],["decide","/dɪˈsaɪd/","决定","沟通"],["agree","/əˈɡriː/","同意","沟通"],["accept","/əkˈsept/","接受","沟通"],["refuse","/rɪˈfjuːz/","拒绝","沟通"],["prefer","/prɪˈfɜː/","更喜欢","沟通"],["expect","/ɪkˈspekt/","预计/期望","沟通"],["ensure","/ɪnˈʃʊə/","确保","沟通"],["avoid","/əˈvɔɪd/","避免","沟通"],["prevent","/prɪˈvent/","防止","沟通"],["improve","/ɪmˈpruːv/","改善","沟通"],["reduce","/rɪˈdjuːs/","减少","沟通"],["increase","/ɪnˈkriːs/","增加","沟通"],["maintain","/meɪnˈteɪn/","维护/保持","沟通"],["support","/səˈpɔːt/","支持","沟通"],["assist","/əˈsɪst/","协助","沟通"],["handle","/ˈhændl/","处理","沟通"],["deal with","/diːl wɪð/","处理/应对","沟通"],["solution","/səˈluːʃn/","解决方案","沟通"],["reason","/ˈriːzn/","原因","沟通"],["purpose","/ˈpɜːpəs/","目的","沟通"],["benefit","/ˈbenɪfɪt/","好处/利益","沟通"],["advantage","/ədˈvɑːntɪdʒ/","优势","沟通"],["opportunity","/ˌɒpəˈtjuːnəti/","机会","沟通"],["challenge","/ˈtʃælɪndʒ/","挑战","沟通"],["experience","/ɪkˈspɪəriəns/","经验","沟通"],["effort","/ˈefət/","努力","沟通"],["attempt","/əˈtempt/","尝试","沟通"],["get back to you","/ɡet bæk tə juː/","回复你","沟通"],["look forward to","/lʊk ˈfɔːwəd tə/","期待","沟通"],["take into account","/teɪk ˈɪntə əˈkaʊnt/","考虑到","沟通"],["in terms of","/ɪn tɜːmz əv/","就…而言","沟通"],["as a result","/əz ə rɪˈzʌlt/","结果是","沟通"],["on the other hand","/ɒn ði ˈʌðə hænd/","另一方面","沟通"],["to sum up","/tə sʌm ʌp/","总结一下","沟通"],["in my opinion","/ɪn maɪ əˈpɪnjən/","在我看来","沟通"],["as far as I know","/əz fɑːr əz aɪ nəʊ/","据我所知","沟通"],["by the way","/baɪ ðə weɪ/","顺便说一下","沟通"],["in fact","/ɪn fækt/","事实上","沟通"]
 ];
-const TEMPLATES=[
-{id:"rfq",name:"询价邮件",fields:[["supplier","供应商称呼","Mr. Smith"],["item","物料名称","gate valves DN80"],["qty","数量","200 pcs"],["deadline","报价截止日期","20 January"]],
- make:f=>({subject:`Request for Quotation – ${f.item}`,body:`Dear ${f.supplier},\n\nWe are sourcing ${f.item} for our upcoming project and would like to request your best quotation for ${f.qty}.\n\nPlease quote on a CIF Shanghai basis, including packing and delivery charges, and confirm your minimum order quantity, standard lead time and the validity period of the quotation.\n\nKindly send your quotation by ${f.deadline}. The technical specifications are attached for your reference.\n\nThank you, and we look forward to your reply.\n\nBest regards`})},
-{id:"po",name:"下单确认",fields:[["supplier","供应商称呼","Ms. Lee"],["po","订单号","PO-2026-0315"],["item","物料名称","stainless steel pipes"],["date","交货日期","15 March 2026"]],
- make:f=>({subject:`Purchase Order Confirmation – ${f.po}`,body:`Dear ${f.supplier},\n\nWe are pleased to confirm our purchase order ${f.po} for ${f.item}, as per the attached document.\n\nPlease acknowledge receipt of this order and confirm that delivery will be made by ${f.date}. Any change to the specifications must be approved in writing before production.\n\nThank you for your support.\n\nBest regards`})},
-{id:"expedite",name:"催交期",fields:[["supplier","供应商称呼","Mr. Smith"],["po","订单号","PO-2026-0315"],["delay","已延迟","one week"],["date","要求交货日期","28 February"]],
- make:f=>({subject:`Urgent: Delivery Status of ${f.po}`,body:`Dear ${f.supplier},\n\nI am writing to follow up on purchase order ${f.po}, which is already ${f.delay} behind schedule.\n\nThis delay is affecting our project timeline. Please expedite the order and confirm the revised delivery date. We need the goods delivered no later than ${f.date}.\n\nPlease keep us updated on the production status daily until shipment.\n\nBest regards`})},
-{id:"quality",name:"质量通知",fields:[["supplier","供应商称呼","Ms. Lee"],["item","物料名称","control valves"],["issue","质量问题","leakage during pressure testing"],["days","回复期限(工作日)","five"]],
- make:f=>({subject:`Quality Issue – ${f.item}`,body:`Dear ${f.supplier},\n\nDuring incoming inspection of ${f.item}, we found ${f.issue}. Please see the attached inspection report for details.\n\nThe affected items are rejected and will be returned at your expense. Please provide a corrective action report within ${f.days} working days, including root cause analysis and preventive measures.\n\nWe expect your prompt attention to this matter.\n\nBest regards`})},
-{id:"weekly",name:"项目周报",fields:[["project","项目名称","Phase II Expansion Project"],["progress","本周进展","completed technical evaluation of 3 packages"],["risk","主要风险","long lead time of imported valves"],["next","下周计划","start commercial negotiation"]],
- make:f=>({subject:`Weekly Procurement Report – ${f.project}`,body:`Dear all,\n\nPlease find below the weekly procurement update for ${f.project}.\n\nProgress this week: We have ${f.progress}. The project remains on track overall.\n\nKey risk: The main risk is the ${f.risk}. We are following up with the vendor closely.\n\nPlan for next week: We will ${f.next}.\n\nPlease let me know if you need any further details.\n\nBest regards`})},
-{id:"minutes",name:"会议纪要",fields:[["topic","会议主题","Supplier Evaluation Meeting"],["date","会议日期","12 January 2026"],["decision","会议决定","shortlist three suppliers for the next round"],["action","行动项","procurement team to issue RFQ by Friday"]],
- make:f=>({subject:`Meeting Minutes – ${f.topic}`,body:`Dear all,\n\nThank you for attending the ${f.topic} on ${f.date}. Please find the key points below.\n\nDecision: It was agreed to ${f.decision}.\n\nAction item: ${f.action}.\n\nPlease share your comments on these minutes by the end of this week. If no comments are received, the minutes will be considered confirmed.\n\nBest regards`})}
-];
+VOCAB.push(...VOCAB_EXTRA);
 const DIALOGUES=[
 {id:"price",name:"与供应商谈价格",desc:"对方是阀门供应商销售经理，你要压价并争取账期。",rounds:[
 {en:"Hello, this is Smith from ABC Valves. I understand you would like to discuss our quotation. What concerns do you have about the price?",zh:"您好，我是 ABC 阀门的 Smith。听说您想讨论我们的报价，价格方面有什么顾虑？",hints:["Your price is about fifteen percent higher than other offers we have received.","Is there any room for improvement if we increase the order quantity?","If you can match the competitor's price, we are ready to place the order this week."],keys:["higher","percent","competitor","match","discount","improvement","quantity"],tip:"谈判先摆事实（高多少），再给交换条件（量大/快下单），不要一上来只说 too expensive。",ref:"Your price is about fifteen percent higher than other offers we have received."},
@@ -270,16 +246,115 @@ const DIALOGUES=[
 {en:"No problem. I will send the quotation by email tomorrow. May I have your email address?",zh:"没问题。我明天邮件发报价。能给我您的邮箱吗？",hints:["Please send it to my email, and confirm the validity period.","I will share my email after this call. Thank you.","Please also attach the technical datasheet."],keys:["email","validity","datasheet","attach","thank"],tip:"结尾确认报价形式、有效期和附带文件。",ref:"Please send the quotation by email and confirm its validity period. Please also attach the datasheet."}]}
 ];
 
-/* ---------- 状态 ---------- */
+/* ---------- 状态 / 学习进度 / 登录同步 ----------
+   登录与 BUSH 主页同一套 Supabase 账号（同域名，登录状态自动共享）。
+   进度先存本机，登录后同步到云端 english_progress 表（每人一行，RLS 只看自己的），
+   换手机登录同一账号即可恢复。未登录也能练，进度只在本机。 */
 const store={get(k,d){try{const v=localStorage.getItem("en-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("en-"+k,JSON.stringify(v))}catch(e){}}};
-let favs=new Set(store.get("favs",[])), mastered=new Set(store.get("mastered",[]));
-let daily=store.get("daily",{}); // {date:count}
-let stats=store.get("stats",null);
-if(!stats){stats={total:Object.values(daily).reduce((a,b)=>a+(+b||0),0),quizTotal:0,quizRight:0};store.set("stats",stats);}
-let streak=store.get("streak",{last:"",days:0});
-const todayStr=()=>new Date().toISOString().slice(0,10);
-function bumpDaily(){const t=todayStr();daily[t]=(daily[t]||0)+1;store.set("daily",daily);stats.total=(stats.total||0)+1;store.set("stats",stats);
-  if(streak.last!==t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);streak.days=(streak.last===y)?streak.days+1:1;streak.last=t;store.set("streak",streak);}}
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function emptyProgress(){return{vocab:{},daily:{},streak:{last:"",days:0},shadow:{count:0,best:{}},ise:{count:0,best:{}},dialogue:{count:0,rounds:0},updatedAt:0};}
+let progress=store.get("progress-v2",null);
+if(!progress){
+  progress=emptyProgress();
+  /* 迁移旧版进度：已掌握词汇/每日计数/连续天数 */
+  (store.get("mastered",[])||[]).forEach(i=>{const v=VOCAB[i];if(v)progress.vocab[v[0]]={l:3,due:Date.now()+7*864e5,seen:1};});
+  progress.daily=store.get("daily",{})||{};
+  progress.streak=store.get("streak",{last:"",days:0});
+  store.set("progress-v2",progress);
+}
+let currentUser=null,myUsername=null,syncState="local"; // local|syncing|synced|error
+const SUPABASE_URL="https://nbshrgtqrozddoqkogel.supabase.co";
+const SUPABASE_KEY="sb_publishable_RqzMkDsPFSstTPBsyN-Llw_nEWCTsJr";
+let sb=null;
+try{if(window.supabase)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);}catch(e){}
+let syncTimer=null;
+function saveProgress(){
+  progress.updatedAt=Date.now();
+  store.set("progress-v2",progress);
+  if(currentUser&&sb){clearTimeout(syncTimer);syncTimer=setTimeout(pushProgress,1200);}
+}
+async function pushProgress(){
+  if(!currentUser||!sb)return;
+  syncState="syncing";renderHeadUser();
+  try{
+    const {error}=await sb.from("english_progress").upsert({user_id:currentUser.id,data:progress,updated_at:new Date().toISOString()});
+    syncState=error?"error":"synced";
+    if(error)console.warn("progress sync",error.message);
+  }catch(e){syncState="error";}
+  renderHeadUser();
+  if(document.querySelector("#page-me.active"))render.me();
+}
+function mergeProgress(a,b){
+  /* a=本机 b=云端：词汇取等级高/到期晚的，计数取大，best 取高 */
+  const out=emptyProgress();
+  const words=new Set([...Object.keys(a.vocab||{}),...Object.keys(b.vocab||{})]);
+  words.forEach(w=>{
+    const x=(a.vocab||{})[w],y=(b.vocab||{})[w];
+    if(!x){out.vocab[w]=y;return;} if(!y){out.vocab[w]=x;return;}
+    out.vocab[w]={l:Math.max(x.l||0,y.l||0),due:Math.max(x.due||0,y.due||0),seen:Math.max(x.seen||0,y.seen||0)};
+  });
+  const days=new Set([...Object.keys(a.daily||{}),...Object.keys(b.daily||{})]);
+  days.forEach(d=>out.daily[d]=Math.max((a.daily||{})[d]||0,(b.daily||{})[d]||0));
+  out.streak=(a.streak&&a.streak.last)>=(b.streak&&b.streak.last||"")?a.streak:b.streak;
+  ["shadow","ise"].forEach(k=>{
+    out[k].count=Math.max(a[k]?.count||0,b[k]?.count||0);
+    const keys=new Set([...Object.keys(a[k]?.best||{}),...Object.keys(b[k]?.best||{})]);
+    keys.forEach(key=>out[k].best[key]=Math.max(a[k]?.best?.[key]||0,b[k]?.best?.[key]||0));
+  });
+  out.dialogue={count:Math.max(a.dialogue?.count||0,b.dialogue?.count||0),rounds:Math.max(a.dialogue?.rounds||0,b.dialogue?.rounds||0)};
+  out.updatedAt=Math.max(a.updatedAt||0,b.updatedAt||0);
+  return out;
+}
+async function pullProgress(){
+  if(!currentUser||!sb)return;
+  syncState="syncing";renderHeadUser();
+  try{
+    const {data,error}=await sb.from("english_progress").select("data").eq("user_id",currentUser.id).maybeSingle();
+    if(error){syncState="error";console.warn("progress pull",error.message);}
+    else{
+      if(data&&data.data)progress=mergeProgress(progress,data.data);
+      store.set("progress-v2",progress);
+      await pushProgress();
+    }
+  }catch(e){syncState="error";}
+  renderHeadUser();
+  const active=document.querySelector(".page.active");
+  if(active)render[active.id.replace("page-","")]?.();
+}
+async function loadUsername(){
+  myUsername=null;renderHeadUser();
+  if(!currentUser||!sb)return;
+  try{
+    const {data}=await sb.from("profiles").select("username").eq("id",currentUser.id).maybeSingle();
+    if(data)myUsername=data.username;
+  }catch(e){}
+  renderHeadUser();
+}
+function renderHeadUser(){
+  const btn=document.querySelector("#head-user");if(!btn)return;
+  if(currentUser){
+    const name=myUsername||currentUser.email.split("@")[0];
+    btn.textContent=name+(syncState==="synced"?" · 已同步":syncState==="syncing"?" · 同步中":syncState==="error"?" · 同步失败":"");
+  }else btn.textContent="登录";
+}
+function onAuth(user){
+  const changed=(user&&user.id)!==(currentUser&&currentUser.id);
+  currentUser=user;
+  if(!user){syncState="local";myUsername=null;}
+  renderHeadUser();
+  if(changed&&user){loadUsername();pullProgress();}
+  if(document.querySelector("#page-me.active"))render.me();
+}
+function bumpDaily(){
+  const t=todayStr();
+  progress.daily[t]=(progress.daily[t]||0)+1;
+  if(progress.streak.last!==t){
+    const y=new Date(Date.now()-864e5);const ys=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+    progress.streak.days=(progress.streak.last===ys)?(progress.streak.days||0)+1:1;
+    progress.streak.last=t;
+  }
+  saveProgress();
+}
 const $=s=>document.querySelector(s);
 function toast(msg,ms){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),ms||1800);}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -288,7 +363,7 @@ async function copyText(txt){try{await navigator.clipboard.writeText(txt);toast(
    历史：第一版只用手机语音，微信/国产浏览器没有英文语音引擎，直接报「不支持朗读」；
    后改预生成音频分片，又出现「音频加载中」等待。现在自动模式：检测到英文语音就优先用
    手机语音（即时出声、任意文本都能读、不用等分片加载），没有英文语音才走预生成音频；
-   任一路失败自动切另一路。批改页可手动切换朗读方式。
+   任一路失败自动切另一路。我的页可手动切换朗读方式。
    关键：play()/speak() 必须在用户点击的手势同步链内调用；音频分片未就绪时只提示等待，
    绝不异步 then 里播放——那会被微信/Chrome 自动播放策略拒绝，表现为点朗读无声。 */
 let ttsEl=null,ttsToken=0,ttsText="",audioUnlocked=false,synthSpeaking=false;
@@ -483,7 +558,7 @@ if(ttsMode==="audio"||!nativeTtsReady()){
    注意：浏览器 SpeechRecognition 只是语音转文字(ASR)，不是发音评测。它会按语言模型
    自动纠错，口音重也可能转对、读对了也可能因噪音转错，给不出音素/重音/语调分。
    跟读页的分数因此叫「可懂度」=机器听懂了多少词；真发音评测要接讯飞/腾讯云评测接口
-   （需实名开通+后端签名，见批改页说明），或把语音发给 Muse 听。 */
+   （需实名开通，见我的页说明），或把语音发给 Muse 听。 */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 async function recognize(onStatus){
   if(!SR){onStatus("当前浏览器不支持语音识别（建议用 Android Chrome 打开本页），可以打字回答。","err");return null;}
@@ -506,7 +581,7 @@ async function recognize(onStatus){
   });
 }
 /* ---------- 讯飞语音评测（流式版）----------
-   密钥由用户在批改页填写，只存本机 localStorage，不进公开页面代码、不上传任何服务器；
+   密钥由用户在我的页填写，只存本机 localStorage，不进公开页面代码、不上传任何服务器；
    页面用 WebCrypto 在本地做 HMAC-SHA256 签名，直连 wss://ise-api.xfyun.cn/v2/open-ise。
    协议：首帧 cmd=ssb 带评测文本（[content] 节点，UTF-8 BOM，base64），
    后续 cmd=auw 分帧传 16k/16bit/单声道 PCM（aus 1/2/4，status 1..2），
@@ -586,7 +661,7 @@ function parseIseXml(xml){
 }
 async function iseEvaluate(sentence,pcm,onStatus){
   const keys=iseKeys();
-  if(!keys||!keys.appId||!keys.apiKey||!keys.apiSecret)throw new Error("还没填讯飞密钥：到批改页「讯飞发音评测」里填 APPID / APIKey / APISecret。");
+  if(!keys||!keys.appId||!keys.apiKey||!keys.apiSecret)throw new Error("还没填讯飞密钥：到我的页「讯飞发音评测」里填 APPID / APIKey / APISecret。");
   if(pcm.length<16000*0.5)throw new Error("录音太短，请读完整句再停止。");
   const url=await iseSignedUrl(keys);
   return await new Promise((resolve,reject)=>{
@@ -594,7 +669,7 @@ async function iseEvaluate(sentence,pcm,onStatus){
     let settled=false;
     const fail=msg=>{if(!settled){settled=true;try{ws.close();}catch(e){}reject(new Error(msg));}};
     const timer=setTimeout(()=>fail("评测超时，请检查网络后重试。"),30000);
-    ws.onerror=()=>{clearTimeout(timer);fail("连接讯飞失败：多半是密钥填错、免费额度没领，或网络拦截。检查批改页三件套和控制台服务量。");};
+    ws.onerror=()=>{clearTimeout(timer);fail("连接讯飞失败：多半是密钥填错、免费额度没领，或网络拦截。检查我的页三件套和控制台服务量。");};
     ws.onopen=async()=>{
       try{
         onStatus("已连接讯飞，正在上传录音评测…","");
@@ -631,115 +706,87 @@ async function iseEvaluate(sentence,pcm,onStatus){
   });
 }
 /* ---------- 导航 ---------- */
-const TABS=[["today","今日","M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10"],["phrases","句库","M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13zM4 19.5A2.5 2.5 0 006.5 22H20v-5"],["templates","模板","M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6M9 13h6M9 17h6"],["practice","练习","M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"],["vocab","词汇","M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"],["grade","批改","M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"]];
-$("#tabs").innerHTML=TABS.map(([id,label,d])=>`<button data-tab="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${label}</button>`).join("");
-function showTab(id){const needAudio=ttsMode==="audio"||!nativeTtsReady();if(needAudio){if(id==="phrases")loadShard("p0");else if(id==="vocab")loadShard("v0");else if(id==="practice"){loadShard("d0");loadShard("d1");}}document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));window.scrollTo(0,0);render[id]&&render[id]();}
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-/* ---------- 今日 ---------- */
 const render={};
-render.today=function(){
-  const t=todayStr(),done=daily[t]||0,goal=10;
-  const dayIdx=Math.floor(Date.now()/864e5)%PHRASES.length;const p=PHRASES[dayIdx];
-  const acc=stats.quizTotal?Math.round(stats.quizRight/stats.quizTotal*100)+"%":"—";
-  const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-  $("#page-today").innerHTML=`
-  <div class="card"><h2>今日目标</h2>
-    <div class="stats"><div class="stat"><b>${Math.min(done,goal)}/${goal}</b><span>今日练习</span></div>
-    <div class="stat"><b>${streak.days||0}</b><span>连续天数</span></div>
-    <div class="stat"><b>${mastered.size}/${VOCAB.length}</b><span>已掌握词汇</span></div></div>
-    <div class="bar"><i style="width:${Math.min(100,done/goal*100)}%"></i></div>
-    <p class="muted">${done>=goal?"今日目标已完成，继续保持！":"做选择题、跟读、对话、标记词汇都计入今日目标。"}</p></div>
-  <div class="card"><h2>今日句 · ${esc(p[0])}</h2><div class="en">${esc(p[1])}</div><div class="zh">${esc(p[2])}</div><div class="tip">${esc(p[3])}</div>
-    <div class="row" style="margin-top:12px"><button class="primary" id="t-speak">朗读跟读</button><button id="t-copy">复制</button><button id="t-shadow">去跟读练习</button></div></div>
-  <div class="entries">
-    <button class="entry" data-go="practice" data-mode="dialogue">${ico("M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8z")}<b>口语对话</b><span>扮供应商/领导，英文实战对话</span></button>
-    <button class="entry" data-go="practice" data-mode="shadow">${ico("M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4")}<b>跟读练习</b><span>听原句跟读，识别打分纠音</span></button>
-    <button class="entry" data-go="phrases">${ico("M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13zM4 19.5A2.5 2.5 0 006.5 22H20v-5")}<b>场景句库</b><span>${PHRASES.length} 句可直接套用，带朗读</span></button>
-    <button class="entry" data-go="templates">${ico("M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6M9 13h6M9 17h6")}<b>邮件模板</b><span>填空生成询价、催货、周报</span></button>
-    <button class="entry" data-go="vocab">${ico("M12 3l9 5-9 5-9-5zM3 13l9 5 9-5")}<b>词汇闪卡</b><span>已掌握 ${mastered.size} / ${VOCAB.length} 词</span></button>
-    <button class="entry" data-go="grade">${ico("M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z")}<b>AI 批改</b><span>改邮件、中文转商务英文</span></button>
-  </div>
-  <div class="stats4">
-    <div class="stat"><b>${stats.total||0}</b><span>累计做题</span></div>
-    <div class="stat"><b>${acc}</b><span>正确率</span></div>
-    <div class="stat"><b>${favs.size}</b><span>收藏句</span></div>
-    <div class="stat"><b>—</b><span>批改次数</span></div>
-  </div>
-  <p class="muted">口语练习请用手机浏览器（推荐 Chrome）打开本页，点麦克风时允许授权。添加到主屏幕后和 app 一样方便。AI 批改在独立版不可用，点「AI 批改」卡片看说明。</p>`;
-  $("#t-speak").onclick=()=>speak(p[1]);$("#t-copy").onclick=()=>copyText(p[1]);
-  $("#t-shadow").onclick=()=>{practiceMode="shadow";shadowIdx=dayIdx;showTab("practice");};
-  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{if(b.dataset.mode)practiceMode=b.dataset.mode;showTab(b.dataset.go);});
-};
-/* ---------- 句库 ---------- */
-let phraseCat="全部",phraseShown=48;
-render.phrases=function(){
-  const cats=["全部","收藏",...new Set(PHRASES.map(p=>p[0]))];
-  const all=PHRASES.map((p,i)=>[p,i]).filter(([p,i])=>phraseCat==="全部"||(phraseCat==="收藏"?favs.has(i):p[0]===phraseCat));
-  const paged=phraseCat==="全部";
-  const list=paged?all.slice(0,phraseShown):all;
-  const remain=all.length-list.length;
-  $("#page-phrases").innerHTML=`<div class="chips">${cats.map(c=>`<button data-cat="${esc(c)}" class="${c===phraseCat?"on":""}">${esc(c)}</button>`).join("")}</div>`+
-   (list.length?list.map(([p,i])=>`<div class="card"><div class="muted">${esc(p[0])}</div><div class="en">${esc(p[1])}</div><div class="zh">${esc(p[2])}</div><div class="tip">${esc(p[3])}</div>
-    <div class="row" style="margin-top:10px"><button data-speak="${i}">朗读</button><button data-copy="${i}">复制</button><button data-fav="${i}" class="fav ${favs.has(i)?"on":""}">${favs.has(i)?"★ 已收藏":"☆ 收藏"}</button></div></div>`).join("")
-   :`<div class="card"><p class="muted">这里还没有句子。${phraseCat==="收藏"?"在句库里点 ☆ 收藏常用句。":""}</p></div>`)+
-   (paged?(remain>0?`<div class="card" style="text-align:center"><p class="muted">已显示 ${list.length} / ${all.length} 句</p><button class="primary" id="phrases-more">加载更多句子（还剩 ${remain} 句）</button></div>`
-                     :`<p class="muted" style="text-align:center">已全部加载，共 ${all.length} 句</p>`):"");
-  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{phraseCat=b.dataset.cat;render.phrases();});
-  const moreBtn=$("#phrases-more");
-  if(moreBtn)moreBtn.onclick=()=>{const y=window.scrollY;phraseShown=Math.min(PHRASES.length,phraseShown+24);render.phrases();window.scrollTo(0,y);};
-  document.querySelectorAll("[data-speak]").forEach(b=>b.onclick=()=>speak(PHRASES[+b.dataset.speak][1]));
-  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText(PHRASES[+b.dataset.copy][1]));
-  document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const i=+b.dataset.fav;favs.has(i)?favs.delete(i):favs.add(i);store.set("favs",[...favs]);render.phrases();});
-};
-/* ---------- 模板 ---------- */
-let tplId=TEMPLATES[0].id;
-render.templates=function(){
-  const tpl=TEMPLATES.find(t=>t.id===tplId);
-  $("#page-templates").innerHTML=`<div class="chips">${TEMPLATES.map(t=>`<button data-tpl="${t.id}" class="${t.id===tplId?"on":""}">${t.name}</button>`).join("")}</div>
-  <div class="card"><h2>${tpl.name}</h2><p class="muted">填空后自动生成可直接发送的英文邮件。</p>
-  ${tpl.fields.map(([k,label,ph])=>`<label>${label}</label><input data-field="${k}" placeholder="${esc(ph)}" value="${esc(ph)}">`).join("")}
-  <pre class="out" id="tpl-out"></pre>
-  <div class="row" style="margin-top:12px"><button class="primary" id="tpl-copy">复制全文</button><button id="tpl-speak">朗读正文</button></div></div>`;
-  const update=()=>{const f={};document.querySelectorAll("[data-field]").forEach(i=>f[i.dataset.field]=i.value.trim()||i.placeholder);const m=tpl.make(f);$("#tpl-out").textContent="Subject: "+m.subject+"\n\n"+m.body;return m;};
-  update();
-  document.querySelectorAll("[data-field]").forEach(i=>i.oninput=update);
-  document.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{tplId=b.dataset.tpl;render.templates();});
-  $("#tpl-copy").onclick=()=>copyText($("#tpl-out").textContent);
-  $("#tpl-speak").onclick=()=>speak(update().body);
-};
-/* ---------- 词汇 ---------- */
-let vocabIdx=0,vocabFlip=false;
+const TABS=[["vocab","背单词","M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"],["practice","跟读对话","M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8z"],["me","我的","M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z"]];
+$("#tabs").innerHTML=TABS.map(([id,label,d])=>`<button data-tab="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${label}</button>`).join("");
+function showTab(id){
+  const needAudio=ttsMode==="audio"||!nativeTtsReady();
+  if(needAudio){if(id==="vocab")loadShard("v0");else if(id==="practice"){loadShard("d0");loadShard("d1");}}
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
+  window.scrollTo(0,0);render[id]&&render[id]();
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$("#head-user").onclick=()=>showTab("me");
+/* ---------- 背单词（间隔复习） ----------
+   等级 0-5，答对升级、答错降级，到期时间按等级拉长；队列优先到期复习，其次新词。 */
+const SRS_DAYS=[0,1,2,4,7,15,30];
+let vocabCat="全部",vocabQueue=[],vocabFlip=false,vocabDoneToday=0;
+function vocabState(w){return progress.vocab[w]||null;}
+function buildVocabQueue(){
+  const now=Date.now();
+  const pool=VOCAB.filter(v=>vocabCat==="全部"||(v[3]||"采购")===vocabCat);
+  const due=pool.filter(v=>{const s=vocabState(v[0]);return s&&s.due<=now;});
+  const fresh=pool.filter(v=>!vocabState(v[0]));
+  const later=pool.filter(v=>{const s=vocabState(v[0]);return s&&s.due>now;})
+    .sort((a,b)=>vocabState(a[0]).due-vocabState(b[0]).due);
+  vocabQueue=[...due,...fresh,...later];
+}
 render.vocab=function(){
-  const v=VOCAB[vocabIdx];
-  $("#page-vocab").innerHTML=`<div class="card"><div class="muted">词汇闪卡 ${vocabIdx+1} / ${VOCAB.length} · 已掌握 ${mastered.size}</div>
-   <div class="flash" id="flash">${vocabFlip?`<div class="word">${esc(v[2])}</div><div class="zh">${esc(v[0])} ${esc(v[1])}</div>`:`<div class="word">${esc(v[0])}</div><div class="phon">${esc(v[1])}</div><div class="muted" style="margin-top:10px">点卡片看中文</div>`}</div>
-   <div class="row" style="justify-content:center">
-     <button id="v-speak">朗读</button>
-     <button id="v-know" class="${mastered.has(vocabIdx)?"on":""}">${mastered.has(vocabIdx)?"✓ 已掌握":"认识了"}</button>
-     <button id="v-next" class="primary">下一个</button></div></div>`;
-  $("#flash").onclick=()=>{vocabFlip=!vocabFlip;render.vocab();};
-  $("#v-speak").onclick=e=>{e.stopPropagation();speak(v[0]);};
-  $("#v-know").onclick=()=>{if(!mastered.has(vocabIdx)){mastered.add(vocabIdx);store.set("mastered",[...mastered]);bumpDaily();}vocabFlip=false;vocabIdx=(vocabIdx+1)%VOCAB.length;render.vocab();};
-  $("#v-next").onclick=()=>{vocabFlip=false;vocabIdx=(vocabIdx+1)%VOCAB.length;render.vocab();};
+  if(!vocabQueue.length)buildVocabQueue();
+  const cats=["全部",...new Set(VOCAB.map(v=>v[3]||"采购"))];
+  const learned=Object.keys(progress.vocab).length;
+  const masteredCount=Object.values(progress.vocab).filter(s=>s.l>=3).length;
+  const dueCount=VOCAB.filter(v=>{const s=vocabState(v[0]);return s&&s.due<=Date.now();}).length;
+  const head=`<div class="chips">${cats.map(c=>`<button data-vcat="${esc(c)}" class="${c===vocabCat?"on":""}">${esc(c)}</button>`).join("")}</div>
+   <div class="card"><div class="stats">
+    <div class="stat"><b>${masteredCount}/${VOCAB.length}</b><span>已掌握</span></div>
+    <div class="stat"><b>${dueCount}</b><span>待复习</span></div>
+    <div class="stat"><b>${progress.daily[todayStr()]||0}</b><span>今日练习</span></div></div>
+   <p class="muted" style="margin-top:8px">${currentUser?"进度已按账号同步，换手机登录同一账号即可恢复。":"未登录：进度只存本机。点右上角「登录」用主页账号同步进度。"}</p></div>`;
+  if(!vocabQueue.length){
+    $("#page-vocab").innerHTML=head+`<div class="card"><p class="muted">这个分类的词都学完了，换个分类或明天再来复习。</p></div>`;
+  }else{
+    const v=vocabQueue[0],st=vocabState(v[0]);
+    $("#page-vocab").innerHTML=head+`<div class="card">
+     <div class="muted">${esc(v[3]||"采购")} · ${st?("复习 · 等级 "+st.l+"/5"):"新词"} · 本轮还剩 ${vocabQueue.length} 个 · 已学 ${learned} 词</div>
+     <div class="flash" id="flash">${vocabFlip
+       ?`<div class="word">${esc(v[2])}</div><div class="zh">${esc(v[0])} ${esc(v[1])}</div>`
+       :`<div class="word">${esc(v[0])}</div><div class="phon">${esc(v[1])}</div><div class="muted" style="margin-top:10px">先想中文意思，点卡片看答案</div>`}</div>
+     <div class="row" style="justify-content:center">
+       <button id="v-speak">▶ 朗读</button>
+       ${vocabFlip?`<button id="v-no">不认识</button><button id="v-mid">模糊</button><button id="v-yes" class="primary">认识了</button>`
+                  :`<button id="v-show" class="primary">看答案</button>`}
+     </div></div>`;
+    $("#flash").onclick=()=>{if(!vocabFlip){vocabFlip=true;render.vocab();}};
+    $("#v-speak").onclick=e=>{e.stopPropagation();speak(v[0]);};
+    const show=$("#v-show");if(show)show.onclick=()=>{vocabFlip=true;render.vocab();};
+    const grade=delta=>{
+      const cur=vocabState(v[0])||{l:0,due:0,seen:0};
+      cur.l=Math.max(0,Math.min(5,cur.l+delta));
+      cur.seen=(cur.seen||0)+1;
+      cur.due=Date.now()+SRS_DAYS[cur.l]*864e5+(delta<0?10*60e3:0);
+      progress.vocab[v[0]]=cur;
+      vocabQueue.shift();
+      if(delta<0)vocabQueue.splice(Math.min(5,vocabQueue.length),0,v); // 不认识的词本轮稍后再现
+      vocabFlip=false;vocabDoneToday++;bumpDaily();
+      render.vocab();
+    };
+    const no=$("#v-no"),mid=$("#v-mid"),yes=$("#v-yes");
+    if(no)no.onclick=()=>grade(-1);
+    if(mid)mid.onclick=()=>grade(0);
+    if(yes)yes.onclick=()=>grade(1);
+  }
+  document.querySelectorAll("[data-vcat]").forEach(b=>b.onclick=()=>{vocabCat=b.dataset.vcat;vocabQueue=[];vocabFlip=false;render.vocab();});
 };
 /* ---------- 练习 ---------- */
-let practiceMode="quiz",quizIdx=0,quizPicked=null,shadowIdx=0,dialogue=null;
+let practiceMode="shadow",shadowIdx=0,dialogue=null,shadowCat="全部";
 render.practice=function(){
-  const modes=[["quiz","选择题"],["shadow","跟读练习"],["dialogue","口语对话"]];
+  const modes=[["shadow","跟读练习"],["dialogue","口语对话"]];
   $("#page-practice").innerHTML=`<div class="chips">${modes.map(([m,l])=>`<button data-mode="${m}" class="${m===practiceMode?"on":""}">${l}</button>`).join("")}</div><div id="practice-body"></div>`;
   document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{practiceMode=b.dataset.mode;dialogue=null;render.practice();});
-  ({quiz:renderQuiz,shadow:renderShadow,dialogue:renderDialogue}[practiceMode])();
+  ({shadow:renderShadow,dialogue:renderDialogue}[practiceMode])();
 };
-function renderQuiz(){
-  const q=QUIZ[quizIdx];
-  $("#practice-body").innerHTML=`<div class="card"><div class="muted">选择题 ${quizIdx+1} / ${QUIZ.length}</div>
-   <h3 style="margin-top:8px">${esc(q[0])}</h3>
-   ${q[1].map((o,i)=>`<button class="opt ${quizPicked!==null?(i===q[2]?"right":i===quizPicked?"wrong":""):""}" data-opt="${i}">${esc(o)}</button>`).join("")}
-   ${quizPicked!==null?`<div class="explain">${quizPicked===q[2]?"✅ 答对了。":"❌ 再想想，正确答案已标绿。"}${esc(q[3])}</div>
-   <div class="row" style="margin-top:12px"><button class="primary" id="q-next">${quizIdx===QUIZ.length-1?"重新开始":"下一题"}</button></div>`:""}</div>`;
-  document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{if(quizPicked!==null)return;quizPicked=+b.dataset.opt;stats.quizTotal=(stats.quizTotal||0)+1;if(quizPicked===q[2])stats.quizRight=(stats.quizRight||0)+1;bumpDaily();renderQuiz();});
-  const n=$("#q-next");if(n)n.onclick=()=>{quizIdx=(quizIdx+1)%QUIZ.length;quizPicked=null;renderQuiz();};
-}
 function normWords(s){return s.toLowerCase().replace(/[^a-z0-9\s']/g," ").split(/\s+/).filter(Boolean);}
 /* 逐词对齐（编辑距离）：区分读对/读成别的词/漏读/多读，比旧版集合比对真实——
    旧版不看顺序、重复词也算对。注意这仍是「转写对不对」，不是音素级发音分。 */
@@ -758,11 +805,17 @@ function alignWords(target,said){
   return ops;
 }
 let shadowRec=null,shadowRecUrl=null,shadowRecAudio=null;
+function shadowPool(){return PHRASES.map((p,i)=>i).filter(i=>shadowCat==="全部"||PHRASES[i][0]===shadowCat);}
 function renderShadow(){
   if(shadowRecUrl){URL.revokeObjectURL(shadowRecUrl);shadowRecUrl=null;}
+  const pool=shadowPool();
+  if(!pool.includes(shadowIdx))shadowIdx=pool[0];
   const p=PHRASES[shadowIdx];
-  $("#practice-body").innerHTML=`<div class="card"><div class="muted">跟读 · ${esc(p[0])}（${shadowIdx+1}/${PHRASES.length}）</div>
-   <div class="en" style="margin-top:8px">${esc(p[1])}</div><div class="zh">${esc(p[2])}</div>
+  const cats=["全部",...new Set(PHRASES.map(x=>x[0]))];
+  const best=progress.ise.best[p[1]],bestShadow=progress.shadow.best[p[1]];
+  $("#practice-body").innerHTML=`<div class="chips">${cats.map(c=>`<button data-scat="${esc(c)}" class="${c===shadowCat?"on":""}">${esc(c)}</button>`).join("")}</div>
+   <div class="card"><div class="muted">跟读 · ${esc(p[0])}（${pool.indexOf(shadowIdx)+1}/${pool.length}）${best?" · 讯飞最佳 "+Math.round(best):""}${bestShadow?" · 可懂度最佳 "+bestShadow:""}</div>
+   <div class="en" style="margin-top:8px">${esc(p[1])}</div><div class="zh">${esc(p[2])}</div><div class="tip">${esc(p[3])}</div>
    <div class="row" style="margin-top:12px"><button id="s-listen">▶ 听原句</button>
    <button class="mic" id="s-mic" aria-label="点我跟读"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 19v3"/></svg></button>
    <button id="s-next">换一句</button></div>
@@ -776,9 +829,10 @@ function renderShadow(){
    <button id="s-ise" class="primary">🎯 讯飞发音评测</button></div>
    <div class="status" id="s-ise-status"></div>
    <div id="s-ise-result"></div>
-   <p class="muted" style="margin-top:8px">讯飞评测给总分、准确度、流利度、完整度和逐词分（密钥在批改页填，只存本机）。录音回放对比听适合自己纠细节；也可以把语音发给 Muse 听。</p></div>`;
+   <p class="muted" style="margin-top:8px">讯飞评测给总分、准确度、流利度、完整度和逐词分（密钥在我的页填，只存本机）。录音回放对比听适合自己纠细节；也可以把语音发给 Muse 听。</p></div>`;
+  document.querySelectorAll("[data-scat]").forEach(b=>b.onclick=()=>{shadowCat=b.dataset.scat;shadowIdx=shadowPool()[0];renderShadow();});
   $("#s-listen").onclick=()=>speak(p[1]);
-  $("#s-next").onclick=()=>{shadowIdx=(shadowIdx+1)%PHRASES.length;renderShadow();};
+  $("#s-next").onclick=()=>{const pl=shadowPool();shadowIdx=pl[(pl.indexOf(shadowIdx)+1)%pl.length];renderShadow();};
   $("#s-mic").onclick=async()=>{
     const st=$("#s-status"),mic=$("#s-mic");mic.classList.add("rec");
     const res=await recognize((m,c)=>{st.textContent=m;st.className="status "+(c||"");});
@@ -786,7 +840,7 @@ function renderShadow(){
     if(!res)return;
     const target=normWords(p[1]),said=normWords(res.text),ops=alignWords(target,said);
     const hit=ops.filter(o=>o.t==="ok").length;
-    const score=Math.round(hit/target.length*100);bumpDaily();
+    const score=Math.round(hit/target.length*100);progress.shadow.count++;progress.shadow.best[p[1]]=Math.max(progress.shadow.best[p[1]]||0,score);bumpDaily();
     const html=ops.map(o=>{
       if(o.t==="ok")return `<span class="word-ok">${esc(o.w)}</span>`;
       if(o.t==="sub")return `<span class="word-sub">${esc(o.w)}<small>（听成 ${esc(o.heard)}）</small></span>`;
@@ -837,6 +891,7 @@ function renderShadow(){
       try{
         const pcm=await cap.stop();
         const r=await iseEvaluate(p[1],pcm,(m,c)=>{iseSt.textContent=m;iseSt.className="status "+(c||"");});
+        progress.ise.count++;if(r.total!==null)progress.ise.best[p[1]]=Math.max(progress.ise.best[p[1]]||0,Math.round(r.total));
         bumpDaily();
         const fmt=v=>v===null?"—":Math.round(v);
         const dpName={16:"漏读",32:"增读",64:"回读",128:"读错"};
@@ -851,7 +906,7 @@ function renderShadow(){
       }catch(e){iseSt.textContent=e.message;iseSt.className="status err";}
       return;
     }
-    if(!iseKeys()){iseSt.textContent="还没填讯飞密钥：到批改页「讯飞发音评测」填 APPID / APIKey / APISecret（开通步骤也在那里）。";iseSt.className="status err";return;}
+    if(!iseKeys()){iseSt.textContent="还没填讯飞密钥：到我的页「讯飞发音评测」填 APPID / APIKey / APISecret（开通步骤也在那里）。";iseSt.className="status err";return;}
     try{
       iseCap=await startPcmCapture();
       iseBtn.textContent="■ 停止并评测";iseBtn.classList.add("rec-on");
@@ -864,7 +919,7 @@ function renderShadow(){
 function renderDialogue(){
   const body=$("#practice-body");
   if(!dialogue){
-    body.innerHTML=`<div class="card"><h2>口语对话</h2><p class="muted">选一个场景：对方先用英文提问（只播声音，不显示文字，练听力），你点麦克风开口回答或打字。回答后显示问题文字和教练提示。独立版为预置脚本对话；AI 实时对话和 AI 批改请在 Muse 内的「采购商业英语练习」里使用。</p></div>`+
+    body.innerHTML=`<div class="card"><h2>口语对话</h2><p class="muted">选一个场景：对方先用英文提问（只播声音，不显示文字，练听力），你点麦克风开口回答或打字。回答后显示问题文字和教练提示。参考句型来自句库，回答后有教练提示。</p></div>`+
      DIALOGUES.map(d=>`<button class="scenario" data-scene="${d.id}"><b>${d.name}</b><span>${d.desc}（${d.rounds.length} 轮）</span></button>`).join("");
     document.querySelectorAll("[data-scene]").forEach(b=>b.onclick=()=>{dialogue={scene:DIALOGUES.find(d=>d.id===b.dataset.scene),round:0,history:[],revealed:false,scores:[]};renderDialogue();setTimeout(()=>speak(dialogue.scene.rounds[0].en,{auto:true}),350);});
     return;
@@ -917,52 +972,88 @@ function renderDialogue(){
     let score=Math.min(100,Math.round(hit/Math.max(2,Math.min(r.keys.length,4))*70)+(words>=6?30:words>=3?18:8));
     const feedback=hit>=2?"抓住了本轮关键信息，表达方向正确。":hit===1?"提到了一个关键点，可以再补充细节让回答更完整。":"没有命中本轮关键信息，对照参考表达看看该怎么回应。";
     d.history.push({en:r.en,zh:r.zh,answer:ans,score,feedback,ref:r.ref,tip:r.tip});
-    d.scores.push(score);d.round++;d.revealed=false;bumpDaily();
+    d.scores.push(score);d.round++;d.revealed=false;progress.dialogue.rounds++;if(d.round>=sc.rounds.length)progress.dialogue.count++;bumpDaily();
     renderDialogue();
     if(d.round<sc.rounds.length)setTimeout(()=>speak(sc.rounds[d.round].en,{auto:true}),500);
     window.scrollTo(0,document.body.scrollHeight);
   };
 }
-/* ---------- 批改（独立版说明） ---------- */
-render.grade=function(){
+/* ---------- 我的：登录 / 进度 / 设置 ---------- */
+render.me=function(){
   const v=enVoice();
   const voiceInfo=v?`本浏览器检测到英文语音：<b>${esc(v.name)}</b>（${esc(v.lang)}），手机语音朗读可用，即时出声、不用等音频加载。`
     :`本浏览器<b>没检测到英文语音</b>（微信/国产浏览器常见），朗读会自动改用预置音频，可能要等几秒加载。想用手机语音，请用 Chrome 打开本页，并确认系统文字转语音里装了英文语音包。`;
   const modeBtn=(m,l)=>`<button data-ttsmode="${m}" class="${ttsMode===m?"on":""}">${l}</button>`;
-  $("#page-grade").innerHTML=`<div class="card"><h2>朗读设置</h2>
+  const learned=Object.keys(progress.vocab).length;
+  const masteredCount=Object.values(progress.vocab).filter(s=>s.l>=3).length;
+  const iseBestVals=Object.values(progress.ise.best);
+  const iseAvg=iseBestVals.length?Math.round(iseBestVals.reduce((a,b)=>a+b,0)/iseBestVals.length):null;
+  const loginCard=currentUser?`
+  <div class="card"><h2>${esc(myUsername||currentUser.email.split("@")[0])}</h2>
+   <p class="muted">${esc(currentUser.email)} · 与 BUSH 主页同一账号<br>学习进度${syncState==="synced"?"已同步到云端":syncState==="syncing"?"同步中…":syncState==="error"?"同步失败（云端表可能未建好，进度仍存本机）":"同步中…"}</p>
+   <div class="row" style="margin-top:12px"><button id="me-sync">立即同步</button><button id="me-signout">退出登录</button></div></div>`
+  :`
+  <div class="card"><h2>登录</h2>
+   <p class="muted">和 BUSH 主页同一个账号（邮箱+密码）。登录后学习进度同步到云端，换手机也能恢复；不登录也能练，进度只存本机。在主页登录过的话，这里会自动是登录状态。</p>
+   <label>邮箱</label><input id="me-email" type="email" autocomplete="username" placeholder="主页账号邮箱">
+   <label>密码</label><input id="me-pass" type="password" autocomplete="current-password" placeholder="主页账号密码">
+   <div class="row" style="margin-top:12px"><button class="primary" id="me-login">登录</button></div>
+   <div class="status" id="me-login-status"></div></div>`;
+  $("#page-me").innerHTML=loginCard+`
+  <div class="card"><h2>学习进度</h2>
+   <div class="stats">
+    <div class="stat"><b>${masteredCount}/${VOCAB.length}</b><span>已掌握词汇</span></div>
+    <div class="stat"><b>${progress.streak.days||0}</b><span>连续天数</span></div>
+    <div class="stat"><b>${progress.daily[todayStr()]||0}</b><span>今日练习</span></div></div>
+   <div class="stats" style="margin-top:10px">
+    <div class="stat"><b>${learned}</b><span>已学词汇</span></div>
+    <div class="stat"><b>${progress.shadow.count+progress.ise.count}</b><span>跟读次数</span></div>
+    <div class="stat"><b>${progress.dialogue.count}</b><span>完成对话</span></div></div>
+   <p class="muted" style="margin-top:8px">讯飞评测 ${progress.ise.count} 次${iseAvg!==null?"，已练句子最佳分平均 "+iseAvg:""}；对话共 ${progress.dialogue.rounds} 轮。</p></div>
+  <div class="card"><h2>朗读设置</h2>
    <p class="muted">${voiceInfo}</p>
    <div class="row" style="margin-top:10px">${modeBtn("auto","自动（推荐）")}${modeBtn("native","手机语音")}${modeBtn("audio","预置音频")}</div>
-   <p class="muted" style="margin-top:8px">自动＝有英文语音就用手机语音，没有就用预置音频，任一路失败自动切另一路。手机语音音质取决于手机的语音引擎；预置音频音质统一，但首次点某组句子要加载。</p>
+   <p class="muted" style="margin-top:8px">自动＝有英文语音就用手机语音，没有就用预置音频，任一路失败自动切另一路。</p>
    <div class="row" style="margin-top:10px"><button id="g-test-tts">▶ 测试朗读</button></div></div>
   <div class="card"><h2>讯飞发音评测</h2>
-   <p class="muted">跟读页的「可懂度」只是语音转文字，测不了音素、重音、语调。填上讯飞密钥后，跟读页的「🎯 讯飞发音评测」能给总分、准确度、流利度、完整度和逐词分。<b>密钥只存在这台手机的浏览器里，不上传、不进公开网页代码</b>；换手机要重填。</p>
-   <p class="muted" style="margin-top:8px">开通步骤：① 打开 <b>xfyun.cn</b> 注册/登录（手机号或微信扫码）；② 进控制台 → 我的应用 → 创建新应用（名称随便填，如「采购英语练习」）；③ 在应用里添加服务「<b>语音评测（流式版）</b>」（别选语音听写，普通版已下线）；④ 完成<b>个人实名认证</b>，到语音评测产品页领取新用户免费礼包（个人认证 1 万次/90 天，创建应用后另有每日 500 次）；⑤ 在控制台语音评测服务页复制 APPID、APIKey、APISecret 填到下面。</p>
+   <p class="muted">填上讯飞密钥后，跟读里的「🎯 讯飞发音评测」能给总分、准确度、流利度、完整度和逐词分。<b>密钥只存在这台手机的浏览器里，不上传、不进公开网页代码</b>；换手机要重填。</p>
+   <p class="muted" style="margin-top:8px">开通步骤：① 打开 <b>xfyun.cn</b> 注册/登录；② 控制台 → 我的应用 → 创建新应用；③ 添加服务「<b>语音评测（流式版）</b>」；④ 个人实名认证后到产品页领取免费礼包（1 万次/90 天，另有每日 500 次）；⑤ 复制 APPID、APIKey、APISecret 填到下面。</p>
    <label>APPID</label><input id="g-ise-appid" autocomplete="off" placeholder="如 5f3a2b1c">
    <label>APIKey</label><input id="g-ise-apikey" autocomplete="off" placeholder="32 位字符串">
    <label>APISecret</label><input id="g-ise-apisecret" type="password" autocomplete="off" placeholder="32 位字符串">
    <div class="row" style="margin-top:12px"><button class="primary" id="g-ise-save">保存密钥</button><button id="g-ise-clear">清除</button></div>
    <div class="status" id="g-ise-status"></div></div>
-  <div class="card"><h2>AI 批改</h2>
-   <p class="muted">独立版没有后端和 AI 接口，<b>AI 批改（改邮件、中文转商务英文）和 AI 实时对话教练在独立版不可用</b>，统计里的「批改次数」因此显示为 —。请在 Muse 内的「采购商业英语练习」中使用 AI 批改；句库、模板、词汇、选择题、跟读可懂度和脚本口语对话在独立版都可正常使用。</p>
-   <h3 style="margin-top:14px">关于这个独立版</h3>
-   <p class="muted">这是「采购商业英语练习」的独立网页版（PWA），挂在你的 GitHub Pages 上，用手机浏览器打开即可，麦克风授权和语音识别走浏览器标准能力。进度、收藏、词汇掌握情况保存在本机浏览器里。</p>
-   <h3 style="margin-top:14px">添加到手机桌面</h3>
-   <p class="muted">Android Chrome 打开本页 → 右上角菜单（⋮）→「添加到主屏幕」或「安装应用」→ 添加。之后桌面上就有「采购英语」图标，点开全屏运行，离线也能打开（已缓存）。</p>
-   <h3 style="margin-top:14px">麦克风没反应怎么办</h3>
-   <p class="muted">1）确认用 Chrome 打开（微信等内置浏览器多半不支持语音识别）；2）点麦克风时在弹窗里选「允许」；3）若曾拒绝，点地址栏左侧图标 → 权限 → 麦克风改为允许；4）语音识别需要联网。</p></div>`;
+  <div class="card"><h2>使用说明</h2>
+   <p class="muted">口语练习请用 Chrome 打开本页（微信等内置浏览器多半不支持语音识别），点麦克风时允许授权。添加到主屏幕：Chrome 右上角菜单 →「添加到主屏幕」。</p></div>`;
+  const loginBtn=$("#me-login");
+  if(loginBtn)loginBtn.onclick=async()=>{
+    const st=$("#me-login-status");
+    if(!sb){st.textContent="登录组件没加载出来，请检查网络后刷新。";st.className="status err";return;}
+    const email=$("#me-email").value.trim(),pass=$("#me-pass").value;
+    if(!email||!pass){st.textContent="请输入主页账号的邮箱和密码。";st.className="status err";return;}
+    st.textContent="登录中…";st.className="status";
+    const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+    if(error){st.textContent="登录失败："+error.message;st.className="status err";return;}
+    toast("登录成功");
+    onAuth(data.user);
+  };
+  const outBtn=$("#me-signout");
+  if(outBtn)outBtn.onclick=async()=>{if(sb)await sb.auth.signOut();onAuth(null);toast("已退出，进度保留在本机");};
+  const syncBtn=$("#me-sync");
+  if(syncBtn)syncBtn.onclick=()=>pullProgress();
   document.querySelectorAll("[data-ttsmode]").forEach(b=>b.onclick=()=>{
     ttsMode=b.dataset.ttsmode;localStorage.setItem("en-tts-mode",ttsMode);
-    toast("朗读方式已切换");render.grade();
+    toast("朗读方式已切换");render.me();
   });
   $("#g-test-tts").onclick=()=>speak("Could you please confirm the delivery date for this order?");
   const saved=iseKeys(),iseSt=$("#g-ise-status");
   if(saved){$("#g-ise-appid").value=saved.appId||"";$("#g-ise-apikey").value=saved.apiKey||"";$("#g-ise-apisecret").value=saved.apiSecret||"";
-    iseSt.textContent="已保存密钥，去练习页跟读里点「🎯 讯飞发音评测」试一句。";iseSt.className="status ok";}
+    iseSt.textContent="已保存密钥，去跟读对话里点「🎯 讯飞发音评测」试一句。";iseSt.className="status ok";}
   $("#g-ise-save").onclick=()=>{
     const k={appId:$("#g-ise-appid").value.trim(),apiKey:$("#g-ise-apikey").value.trim(),apiSecret:$("#g-ise-apisecret").value.trim()};
     if(!k.appId||!k.apiKey||!k.apiSecret){iseSt.textContent="三项都要填：APPID、APIKey、APISecret。";iseSt.className="status err";return;}
     localStorage.setItem("en-ise-keys",JSON.stringify(k));
-    iseSt.textContent="保存好了，去练习页跟读里点「🎯 讯飞发音评测」试一句。";iseSt.className="status ok";
+    iseSt.textContent="保存好了，去跟读对话里点「🎯 讯飞发音评测」试一句。";iseSt.className="status ok";
   };
   $("#g-ise-clear").onclick=()=>{
     localStorage.removeItem("en-ise-keys");
@@ -971,7 +1062,12 @@ render.grade=function(){
   };
 };
 /* ---------- 启动 ---------- */
-showTab("today");
+showTab("vocab");
+renderHeadUser();
+if(sb){
+  sb.auth.getSession().then(({data})=>onAuth(data.session?data.session.user:null)).catch(()=>{});
+  sb.auth.onAuthStateChange((_e,session)=>onAuth(session?session.user:null));
+}
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
 </script>
 </body>
