@@ -39,12 +39,12 @@ button:disabled{opacity:.5}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chips button{white-space:nowrap;flex:0 0 auto}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .stat{background:var(--accent2);border-radius:12px;padding:12px;text-align:center}
 .stat b{font-size:22px;display:block}.stat span{font-size:12px;color:var(--muted)}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{border:0;background:none;border-radius:0;padding:8px 0 7px;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.tabs button svg{width:21px;height:21px}
 nav.tabs button.on{color:var(--accent);font-weight:700}
@@ -102,6 +102,7 @@ button.rec-on{background:var(--bad);border-color:var(--bad);color:#fff}
 <main>
   <section class="page active" id="page-vocab"></section>
   <section class="page" id="page-practice"></section>
+  <section class="page" id="page-reports"></section>
   <section class="page" id="page-me"></section>
 </main>
 <nav class="tabs" id="tabs"></nav>
@@ -706,7 +707,7 @@ async function iseEvaluate(sentence,pcm,onStatus){
 }
 /* ---------- 导航 ---------- */
 const render={};
-const TABS=[["vocab","背单词","M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"],["practice","跟读对话","M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8z"],["me","我的","M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z"]];
+const TABS=[["vocab","背单词","M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"],["practice","跟读对话","M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8z"],["reports","汇报范例","M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M16 13H8M16 17H8"],["me","我的","M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z"]];
 $("#tabs").innerHTML=TABS.map(([id,label,d])=>`<button data-tab="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${label}</button>`).join("");
 function showTab(id){
   const needAudio=ttsMode==="audio"||!nativeTtsReady();
@@ -955,6 +956,122 @@ function renderDialogue(){
     window.scrollTo(0,document.body.scrollHeight);
   };
 }
+/* ---------- 汇报范例（只读范文） ---------- */
+const REPORTS=[
+["采购项目月度进展汇报","月度例会，向部门领导汇报项目进度",
+`Good morning, everyone. Let me give you a brief update on our procurement projects this month.
+
+First, the equipment procurement for the new production line is on track. We have received quotations from three qualified suppliers, and the technical evaluation was completed last Friday. The commercial comparison will be finished this week, and we expect to award the contract by the end of the month, which is in line with the original plan.
+
+Second, regarding the framework agreement for maintenance services, the negotiation is almost done. We have agreed on the pricing structure and service levels, and only the liability clause is still under discussion with Legal.
+
+Finally, one risk to highlight: the delivery of imported valves may be delayed by two weeks due to shipping congestion. We are working with the supplier on an alternative logistics plan, and I will update you again next week. Thank you.`,
+`各位早上好，我简要汇报一下本月采购项目的进展。
+
+第一，新生产线设备采购按计划推进。我们已收到三家合格供应商的报价，技术评审已于上周五完成，商务比价将在本周完成，预计月底前授标，与原计划一致。
+
+第二，维修服务框架协议谈判接近尾声。价格结构和服务水平已达成一致，只剩责任条款还在与法务讨论。
+
+最后提示一个风险：进口阀门可能因航运拥堵延期两周。我们正在与供应商商讨替代物流方案，下周再向各位更新。谢谢。`,
+"结构：开场 → 分项进展（状态+时间节点）→ 风险提示 → 下一步"],
+["供应商评估与推荐汇报","向领导推荐中标供应商时",
+`Based on the evaluation, I would like to recommend Supplier A as the preferred bidder for this contract.
+
+We evaluated the three shortlisted suppliers against four criteria: technical compliance, delivery capability, total cost, and past performance. Supplier A fully meets the technical specifications, and its delivery lead time is the shortest at eight weeks. Its total price is about five percent higher than the lowest bid, but when we include warranty, spare parts, and lifecycle maintenance costs, Supplier A is actually the most economical option over a five-year period.
+
+In addition, Supplier A has supplied similar equipment to two of our sister plants, and the feedback on quality and after-sales service has been consistently positive.
+
+Therefore, we recommend awarding the contract to Supplier A, subject to final approval of the budget.`,
+`基于评估结果，我推荐供应商 A 作为本合同的首选投标人。
+
+我们按四个标准评估了入围的三家供应商：技术符合性、交付能力、总成本和过往业绩。供应商 A 完全满足技术规格，交货期最短，为八周。其总价比最低报价高约 5%，但计入质保、备件和全生命周期维护成本后，五年周期内供应商 A 实际上是最经济的选择。
+
+此外，供应商 A 已向我们两家兄弟工厂供应过同类设备，质量和售后反馈一直很好。
+
+因此，在预算最终批准的前提下，我们推荐将合同授予供应商 A。`,
+"结构：结论先行 → 评估标准 → 逐项对比 → 业绩背书 → 推荐"],
+["成本节约成果汇报","季度/年度汇报采购降本成绩时",
+`This quarter, the procurement team achieved cost savings of 1.2 million yuan, which is 8 percent above our target.
+
+The savings mainly came from three areas. First, by consolidating the purchase volume of standard materials across departments, we obtained a framework price that is 6 percent lower than last year. Second, through competitive bidding for logistics services, we reduced the annual freight cost by 15 percent without affecting service quality. Third, we worked with Engineering to substitute two imported components with qualified domestic alternatives, which saved both cost and delivery time.
+
+Looking ahead, we will extend the same approach to maintenance contracts in the next quarter, and we expect to deliver further savings while keeping supply stable.`,
+`本季度采购团队实现成本节约 120 万元，超额完成目标 8%。
+
+节约主要来自三个方面。第一，通过整合各部门标准物料的采购量，我们拿到了比去年低 6% 的框架价格。第二，通过物流服务竞争性招标，在不影响服务质量的前提下将年运费降低了 15%。第三，我们与工程部门合作，将两个进口部件替换为合格的国产替代件，既省成本又缩短交期。
+
+展望下季度，我们将把同样的方法推广到维修合同，在保障供应稳定的同时继续交付节约。`,
+"结构：总成绩 → 三个来源（各带数据）→ 下一步计划"],
+["交期延误与应对汇报","重要物资延期，向领导汇报影响和对策时",
+`I need to report a delivery delay on the critical pumps for the turnaround project.
+
+The supplier informed us yesterday that, due to a shortage of castings, the delivery will slip from March 10 to March 24. This may affect the installation schedule, as the pumps are on the critical path.
+
+We have taken three actions. First, we escalated the issue to the supplier's senior management and obtained a written commitment to prioritize our order. Second, we are checking whether partial delivery is possible, so that installation of the first two units can start on time. Third, we have identified an alternative supplier who can provide a temporary solution if the delay extends further.
+
+At this stage, we do not expect an impact on the overall project completion date, but I will keep you updated on a weekly basis.`,
+`我汇报一下大修项目关键泵的交期延误情况。
+
+供应商昨天通知我们，由于铸件短缺，交货将从 3 月 10 日推迟到 3 月 24 日。这可能影响安装计划，因为这批泵在关键路径上。
+
+我们已采取三项措施。第一，已将问题升级到供应商高层，并拿到优先排产的书面承诺。第二，正在确认能否分批交货，以便前两台先行安装。第三，已找到一家备选供应商，如延误进一步扩大可提供临时方案。
+
+目前预计不影响项目整体完工日期，我会每周向您更新。`,
+"结构：问题 → 影响 → 三项对策 → 总体判断+更新节奏"],
+["招标结果汇报","招标结束后向领导汇报结果和后续安排时",
+`The bidding for the annual maintenance contract has been completed, and I would like to report the results.
+
+Five suppliers were invited, and four submitted valid bids before the deadline. The evaluation committee assessed the bids on technical proposal, manpower, safety record, and price. The highest-ranked bidder scored 92 points overall, with a price 7 percent below our budget estimate.
+
+The second-ranked bidder is close in technical score but higher in price, so the committee unanimously recommends awarding the contract to the top-ranked bidder.
+
+If approved, we will issue the award notice this week and sign the contract before the end of the month, ensuring a smooth transition from the current contractor.`,
+`年度维修合同招标已完成，我向您汇报结果。
+
+共邀请五家供应商，四家在截止前提交了有效投标。评标委员会从技术方案、人力配置、安全记录和价格四方面评审。排名第一的投标人综合得分 92 分，报价低于预算估算 7%。
+
+排名第二的投标人技术分接近但价格更高，委员会一致推荐授予排名第一的投标人。
+
+如获批准，我们将于本周发出授标通知，月底前签订合同，确保与现承包商平稳交接。`,
+"结构：结果 → 参与/评审情况 → 推荐理由 → 后续安排"],
+["年度采购工作总结汇报","年终向领导做采购工作总结时",
+`In summary, this year the procurement department completed 186 purchase orders with a total value of 85 million yuan, and all major projects were delivered on schedule.
+
+On cost, we achieved total savings of 4.6 million yuan through framework agreements, competitive bidding, and localization. On supply assurance, the on-time delivery rate reached 97 percent, and there was no production interruption caused by material shortage. On compliance, all procurements above the threshold followed the bidding procedure, and no audit findings were raised.
+
+The main challenge was price volatility in raw materials, which we managed through longer-term pricing agreements with key suppliers.
+
+Next year, our priorities are to expand framework coverage, strengthen supplier performance management, and improve the digitalization of the procurement process.`,
+`总结一下，今年采购部共完成 186 个采购订单，总金额 8500 万元，所有重大项目均按期交付。
+
+成本方面，通过框架协议、竞争性招标和国产化，共实现节约 460 万元。供应保障方面，准时交付率达到 97%，未发生因物料短缺导致的生产中断。合规方面，所有限额以上采购均履行招标程序，无审计发现问题。
+
+主要挑战是原材料价格波动，我们通过与关键供应商签订长期定价协议加以应对。
+
+明年我们的重点是扩大框架协议覆盖、加强供应商绩效管理、提升采购流程数字化水平。`,
+"结构：总览 → 成本/供应/合规三方面 → 挑战 → 明年重点"]
+];
+let reportOpen=-1;
+render.reports=function(){
+  $("#page-reports").innerHTML=REPORTS.map((r,i)=>`
+   <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <div><h2 style="margin:0">${esc(r[0])}</h2><p class="muted" style="margin-top:4px">${esc(r[1])}</p></div>
+      <button data-report="${i}" style="flex:0 0 auto">${reportOpen===i?"收起":"展开"}</button>
+    </div>
+    ${reportOpen===i?`
+    <div class="row" style="margin-top:12px"><button id="r-listen-${i}">▶ 朗读全文</button></div>
+    ${r[2].split("\n\n").map(p=>`<p style="margin-top:12px;line-height:1.7">${esc(p)}</p>`).join("")}
+    <h3 style="margin-top:16px">中文对照</h3>
+    ${r[3].split("\n\n").map(p=>`<p class="muted" style="margin-top:8px;line-height:1.7">${esc(p)}</p>`).join("")}
+    <div class="tip" style="margin-top:14px">${esc(r[4])}</div>`:""}
+   </div>`).join("");
+  document.querySelectorAll("[data-report]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.report;reportOpen=reportOpen===i?-1:i;render.reports();
+  });
+  const lb=$("#r-listen-"+reportOpen);
+  if(lb)lb.onclick=()=>speak(REPORTS[reportOpen][2].replace(/\n+/g," "));
+};
 /* ---------- 我的：登录 / 进度 / 设置 ---------- */
 render.me=function(){
   const learned=Object.keys(progress.vocab).length;
