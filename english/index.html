@@ -505,6 +505,131 @@ async function recognize(onStatus){
     setTimeout(()=>{try{rec.stop();}catch(e){}},15000);
   });
 }
+/* ---------- 讯飞语音评测（流式版）----------
+   密钥由用户在批改页填写，只存本机 localStorage，不进公开页面代码、不上传任何服务器；
+   页面用 WebCrypto 在本地做 HMAC-SHA256 签名，直连 wss://ise-api.xfyun.cn/v2/open-ise。
+   协议：首帧 cmd=ssb 带评测文本（[content] 节点，UTF-8 BOM，base64），
+   后续 cmd=auw 分帧传 16k/16bit/单声道 PCM（aus 1/2/4，status 1..2），
+   结果为 base64 的 XML：总分/准确度/流利度/完整度/标准度 + 逐词分与增漏读标记。 */
+function iseKeys(){try{return JSON.parse(localStorage.getItem("en-ise-keys")||"null");}catch(e){return null;}}
+function b64Utf8(s){const b=new TextEncoder().encode(s);let bin="";b.forEach(c=>bin+=String.fromCharCode(c));return btoa(bin);}
+function b64Bytes(bytes){let bin="";const CH=8192;for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));return btoa(bin);}
+async function iseSignedUrl(keys){
+  const host="ise-api.xfyun.cn",date=new Date().toUTCString();
+  const origin=`host: ${host}\ndate: ${date}\nGET /v2/open-ise HTTP/1.1`;
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(keys.apiSecret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const sigBuf=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(origin));
+  const signature=b64Bytes(new Uint8Array(sigBuf));
+  const authOrigin=`api_key="${keys.apiKey}", algorithm="hmac-sha256", headers="host date request-line", signature="${signature}"`;
+  return `wss://${host}/v2/open-ise?authorization=${encodeURIComponent(b64Utf8(authOrigin))}&date=${encodeURIComponent(date)}&host=${host}`;
+}
+/* 评测文本清洗：讯飞英文句子不支持 % 和裸数字，数字转英文读法 */
+function numToWords(n){
+  const ones=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+  const tens=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+  if(n<20)return ones[n];
+  if(n<100)return tens[Math.floor(n/10)]+(n%10?" "+ones[n%10]:"");
+  if(n<1000)return ones[Math.floor(n/100)]+" hundred"+(n%100?" "+numToWords(n%100):"");
+  if(n<10000)return ones[Math.floor(n/1000)]+" thousand"+(n%1000?" "+numToWords(n%1000):"");
+  return String(n).split("").map(d=>ones[+d]).join(" ");
+}
+function iseText(sentence){
+  let t=sentence.replace(/%/g," percent").replace(/[$@#&*{}()\[\]]/g," ");
+  t=t.replace(/\d[\d-]*/g,m=>{
+    if(m.includes("-"))return m.split("-").map(part=>/^0\d/.test(part)?part.split("").map(d=>numToWords(+d)).join(" "):numToWords(parseInt(part,10))).join(" ");
+    if(/^0\d/.test(m))return m.split("").map(d=>numToWords(+d)).join(" ");
+    return numToWords(parseInt(m,10));
+  });
+  return t.replace(/\s+/g," ").trim();
+}
+/* 录音采集：AudioContext 抓 PCM，重采样到 16k。返回 {stop():Promise<Int16Array>} */
+async function startPcmCapture(){
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const src=ctx.createMediaStreamSource(stream);
+  const proc=ctx.createScriptProcessor(4096,1,1);
+  const chunks=[];let total=0;
+  proc.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);chunks.push(new Float32Array(d));total+=d.length;};
+  src.connect(proc);proc.connect(ctx.destination);
+  return {
+    sampleRate:ctx.sampleRate,
+    async stop(){
+      proc.disconnect();src.disconnect();stream.getTracks().forEach(t=>t.stop());
+      const rate=ctx.sampleRate;try{await ctx.close();}catch(e){}
+      const flat=new Float32Array(total);let off=0;
+      for(const c of chunks){flat.set(c,off);off+=c.length;}
+      const ratio=rate/16000,outLen=Math.floor(flat.length/ratio),pcm=new Int16Array(outLen);
+      for(let i=0;i<outLen;i++){
+        const pos=i*ratio,idx=Math.floor(pos),frac=pos-idx;
+        const v=flat[idx]*(1-frac)+(flat[idx+1]||flat[idx])*frac;
+        pcm[i]=Math.max(-32768,Math.min(32767,Math.round(v*32767)));
+      }
+      return pcm;
+    }
+  };
+}
+function parseIseXml(xml){
+  const doc=new DOMParser().parseFromString(xml,"text/xml");
+  const root=doc.querySelector("read_sentence")||doc.querySelector("read_chapter")||doc.documentElement;
+  const num=(el,name)=>{const v=el&&el.getAttribute(name);return v===null||v===""?null:parseFloat(v);};
+  const words=[];
+  doc.querySelectorAll("word").forEach(w=>{
+    const content=w.getAttribute("content");
+    if(!content||content==="sil")return;
+    words.push({w:content,score:num(w,"total_score"),dp:parseInt(w.getAttribute("dp_message")||"0",10)});
+  });
+  return {
+    total:num(root,"total_score"),accuracy:num(root,"accuracy_score"),
+    fluency:num(root,"fluency_score"),integrity:num(root,"integrity_score"),
+    standard:num(root,"standard_score"),words
+  };
+}
+async function iseEvaluate(sentence,pcm,onStatus){
+  const keys=iseKeys();
+  if(!keys||!keys.appId||!keys.apiKey||!keys.apiSecret)throw new Error("还没填讯飞密钥：到批改页「讯飞发音评测」里填 APPID / APIKey / APISecret。");
+  if(pcm.length<16000*0.5)throw new Error("录音太短，请读完整句再停止。");
+  const url=await iseSignedUrl(keys);
+  return await new Promise((resolve,reject)=>{
+    const ws=new WebSocket(url);
+    let settled=false;
+    const fail=msg=>{if(!settled){settled=true;try{ws.close();}catch(e){}reject(new Error(msg));}};
+    const timer=setTimeout(()=>fail("评测超时，请检查网络后重试。"),30000);
+    ws.onerror=()=>{clearTimeout(timer);fail("连接讯飞失败：多半是密钥填错、免费额度没领，或网络拦截。检查批改页三件套和控制台服务量。");};
+    ws.onopen=async()=>{
+      try{
+        onStatus("已连接讯飞，正在上传录音评测…","");
+        ws.send(JSON.stringify({
+          common:{app_id:keys.appId},
+          business:{sub:"ise",ent:"en_vip",category:"read_sentence",cmd:"ssb",auf:"audio/L16;rate=16000",aue:"raw",
+            text:b64Utf8("\uFEFF[content]\n"+iseText(sentence)),tte:"utf-8",ttp_skip:true,rstcd:"utf8",
+            rst:"entirety",ise_unite:"1",extra_ability:"multi_dimension"},
+          data:{status:0,data:""}
+        }));
+        const bytes=new Uint8Array(pcm.buffer,pcm.byteOffset,pcm.byteLength);
+        const FRAME=1280; // 40ms @16k/16bit
+        for(let off=0;off<bytes.length;off+=FRAME){
+          const last=off+FRAME>=bytes.length;
+          ws.send(JSON.stringify({
+            business:{cmd:"auw",aus:off===0?1:(last?4:2)},
+            data:{status:last?2:1,data:b64Bytes(bytes.subarray(off,Math.min(off+FRAME,bytes.length)))}
+          }));
+          if(!last)await new Promise(r=>setTimeout(r,20));
+        }
+      }catch(e){clearTimeout(timer);fail("上传录音失败："+e.message);}
+    };
+    ws.onmessage=e=>{
+      let msg;try{msg=JSON.parse(e.data);}catch(err){return;}
+      if(msg.code!==0){clearTimeout(timer);fail(`讯飞返回错误 ${msg.code}：${msg.message||""}（11201 多为服务量不足/免费包没领，10163 为数据过长）`);return;}
+      if(msg.data&&msg.data.status===2&&msg.data.data){
+        clearTimeout(timer);
+        try{
+          const xml=new TextDecoder().decode(Uint8Array.from(atob(msg.data.data),c=>c.charCodeAt(0)));
+          if(!settled){settled=true;try{ws.close();}catch(err){}resolve(parseIseXml(xml));}
+        }catch(err){fail("评测结果解析失败，请重试。");}
+      }
+    };
+  });
+}
 /* ---------- 导航 ---------- */
 const TABS=[["today","今日","M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10"],["phrases","句库","M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13zM4 19.5A2.5 2.5 0 006.5 22H20v-5"],["templates","模板","M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6M9 13h6M9 17h6"],["practice","练习","M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"],["vocab","词汇","M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"],["grade","批改","M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"]];
 $("#tabs").innerHTML=TABS.map(([id,label,d])=>`<button data-tab="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${label}</button>`).join("");
@@ -647,7 +772,11 @@ function renderShadow(){
    <button id="s-rec">● 录我的发音</button>
    <button id="s-play-mine" disabled>▶ 回放我的</button>
    <button id="s-compare" disabled>原句 → 我的 对比听</button></div>
-   <p class="muted" style="margin-top:8px">录音回放和原句对比听，是自己纠发音最实在的办法；想测音素/重音是否规范，要接讯飞或腾讯云发音评测（批改页有说明），或把语音发给 Muse 听。</p></div>`;
+   <div class="row" style="margin-top:12px">
+   <button id="s-ise" class="primary">🎯 讯飞发音评测</button></div>
+   <div class="status" id="s-ise-status"></div>
+   <div id="s-ise-result"></div>
+   <p class="muted" style="margin-top:8px">讯飞评测给总分、准确度、流利度、完整度和逐词分（密钥在批改页填，只存本机）。录音回放对比听适合自己纠细节；也可以把语音发给 Muse 听。</p></div>`;
   $("#s-listen").onclick=()=>speak(p[1]);
   $("#s-next").onclick=()=>{shadowIdx=(shadowIdx+1)%PHRASES.length;renderShadow();};
   $("#s-mic").onclick=async()=>{
@@ -697,6 +826,38 @@ function renderShadow(){
     /* 原句时长未知，按词数粗估后播自己的录音 */
     const wait=Math.max(1800,normWords(p[1]).length*420);
     setTimeout(playMine,wait);
+  };
+  /* 讯飞发音评测：点开始录音，再点停止并评测 */
+  const iseBtn=$("#s-ise"),iseSt=$("#s-ise-status");
+  let iseCap=null,iseTimer=null;
+  iseBtn.onclick=async()=>{
+    if(iseCap){
+      const cap=iseCap;iseCap=null;clearTimeout(iseTimer);
+      iseBtn.textContent="🎯 讯飞发音评测";iseBtn.classList.remove("rec-on");
+      try{
+        const pcm=await cap.stop();
+        const r=await iseEvaluate(p[1],pcm,(m,c)=>{iseSt.textContent=m;iseSt.className="status "+(c||"");});
+        bumpDaily();
+        const fmt=v=>v===null?"—":Math.round(v);
+        const dpName={16:"漏读",32:"增读",64:"回读",128:"读错"};
+        const weak=r.words.filter(w=>w.dp!==0||(w.score!==null&&w.score<60));
+        const wordHtml=r.words.map(w=>{
+          const bad=w.dp!==0||(w.score!==null&&w.score<60);
+          const note=w.dp!==0?(dpName[w.dp]||"异常"):(w.score!==null?Math.round(w.score):"");
+          return `<span class="${bad?"word-sub":"word-ok"}">${esc(w.w)}${note!==""?`<small>${esc(String(note))}</small>`:""}</span>`;
+        }).join(" ");
+        iseSt.textContent="评测完成";iseSt.className="status ok";
+        $("#s-ise-result").innerHTML=`<div class="explain"><b>讯飞总分 ${fmt(r.total)}</b> · 准确度 ${fmt(r.accuracy)} · 流利度 ${fmt(r.fluency)} · 完整度 ${fmt(r.integrity)} · 标准度 ${fmt(r.standard)}<br>逐词：${wordHtml}<br>${weak.length?`重点重练：<b>${esc(weak.map(w=>w.w).join(", "))}</b>，听原句后逐词慢读再整句读。`:"逐词都过关，试着加快语速保持流利度。"}</div>`;
+      }catch(e){iseSt.textContent=e.message;iseSt.className="status err";}
+      return;
+    }
+    if(!iseKeys()){iseSt.textContent="还没填讯飞密钥：到批改页「讯飞发音评测」填 APPID / APIKey / APISecret（开通步骤也在那里）。";iseSt.className="status err";return;}
+    try{
+      iseCap=await startPcmCapture();
+      iseBtn.textContent="■ 停止并评测";iseBtn.classList.add("rec-on");
+      iseSt.textContent="正在录音，请读整句，读完点「停止并评测」…";iseSt.className="status ok";
+      iseTimer=setTimeout(()=>{if(iseCap)iseBtn.click();},30000);
+    }catch(e){iseSt.textContent="麦克风授权被拒绝，请在站点设置里允许麦克风后重试。";iseSt.className="status err";}
   };
 }
 /* ---------- 口语对话（脚本化） ---------- */
@@ -773,9 +934,14 @@ render.grade=function(){
    <div class="row" style="margin-top:10px">${modeBtn("auto","自动（推荐）")}${modeBtn("native","手机语音")}${modeBtn("audio","预置音频")}</div>
    <p class="muted" style="margin-top:8px">自动＝有英文语音就用手机语音，没有就用预置音频，任一路失败自动切另一路。手机语音音质取决于手机的语音引擎；预置音频音质统一，但首次点某组句子要加载。</p>
    <div class="row" style="margin-top:10px"><button id="g-test-tts">▶ 测试朗读</button></div></div>
-  <div class="card"><h2>发音评测说明</h2>
-   <p class="muted">跟读页的「可懂度」来自浏览器语音转文字：它只告诉你机器听成了什么，<b>测不了音素、重音、语调是否规范</b>，而且识别会自动纠错，口音重也可能满分。</p>
-   <p class="muted" style="margin-top:8px">真发音评测要接专业接口：<b>讯飞语音评测</b>（个人实名认证送 1 万次/90 天）或<b>腾讯云口语评测</b>（约 9.9 元 1 万次/年），能给准确度、流利度、完整度和逐词/逐音素分。接入需要你先实名开通拿到密钥，再加一个后端签名（密钥不能放公开网页里）。开通后把密钥通过安全方式给 Muse，即可接进跟读页。过渡办法：跟读页录音回放对比听，或把语音发给 Muse 听着纠。</p></div>
+  <div class="card"><h2>讯飞发音评测</h2>
+   <p class="muted">跟读页的「可懂度」只是语音转文字，测不了音素、重音、语调。填上讯飞密钥后，跟读页的「🎯 讯飞发音评测」能给总分、准确度、流利度、完整度和逐词分。<b>密钥只存在这台手机的浏览器里，不上传、不进公开网页代码</b>；换手机要重填。</p>
+   <p class="muted" style="margin-top:8px">开通步骤：① 打开 <b>xfyun.cn</b> 注册/登录（手机号或微信扫码）；② 进控制台 → 我的应用 → 创建新应用（名称随便填，如「采购英语练习」）；③ 在应用里添加服务「<b>语音评测（流式版）</b>」（别选语音听写，普通版已下线）；④ 完成<b>个人实名认证</b>，到语音评测产品页领取新用户免费礼包（个人认证 1 万次/90 天，创建应用后另有每日 500 次）；⑤ 在控制台语音评测服务页复制 APPID、APIKey、APISecret 填到下面。</p>
+   <label>APPID</label><input id="g-ise-appid" autocomplete="off" placeholder="如 5f3a2b1c">
+   <label>APIKey</label><input id="g-ise-apikey" autocomplete="off" placeholder="32 位字符串">
+   <label>APISecret</label><input id="g-ise-apisecret" type="password" autocomplete="off" placeholder="32 位字符串">
+   <div class="row" style="margin-top:12px"><button class="primary" id="g-ise-save">保存密钥</button><button id="g-ise-clear">清除</button></div>
+   <div class="status" id="g-ise-status"></div></div>
   <div class="card"><h2>AI 批改</h2>
    <p class="muted">独立版没有后端和 AI 接口，<b>AI 批改（改邮件、中文转商务英文）和 AI 实时对话教练在独立版不可用</b>，统计里的「批改次数」因此显示为 —。请在 Muse 内的「采购商业英语练习」中使用 AI 批改；句库、模板、词汇、选择题、跟读可懂度和脚本口语对话在独立版都可正常使用。</p>
    <h3 style="margin-top:14px">关于这个独立版</h3>
@@ -789,6 +955,20 @@ render.grade=function(){
     toast("朗读方式已切换");render.grade();
   });
   $("#g-test-tts").onclick=()=>speak("Could you please confirm the delivery date for this order?");
+  const saved=iseKeys(),iseSt=$("#g-ise-status");
+  if(saved){$("#g-ise-appid").value=saved.appId||"";$("#g-ise-apikey").value=saved.apiKey||"";$("#g-ise-apisecret").value=saved.apiSecret||"";
+    iseSt.textContent="已保存密钥，去练习页跟读里点「🎯 讯飞发音评测」试一句。";iseSt.className="status ok";}
+  $("#g-ise-save").onclick=()=>{
+    const k={appId:$("#g-ise-appid").value.trim(),apiKey:$("#g-ise-apikey").value.trim(),apiSecret:$("#g-ise-apisecret").value.trim()};
+    if(!k.appId||!k.apiKey||!k.apiSecret){iseSt.textContent="三项都要填：APPID、APIKey、APISecret。";iseSt.className="status err";return;}
+    localStorage.setItem("en-ise-keys",JSON.stringify(k));
+    iseSt.textContent="保存好了，去练习页跟读里点「🎯 讯飞发音评测」试一句。";iseSt.className="status ok";
+  };
+  $("#g-ise-clear").onclick=()=>{
+    localStorage.removeItem("en-ise-keys");
+    $("#g-ise-appid").value="";$("#g-ise-apikey").value="";$("#g-ise-apisecret").value="";
+    iseSt.textContent="已清除本机保存的密钥。";iseSt.className="status";
+  };
 };
 /* ---------- 启动 ---------- */
 showTab("today");
