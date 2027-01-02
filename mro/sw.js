@@ -1,4 +1,4 @@
-const CACHE = "mro-learning-v2";
+const CACHE = "mro-learning-v3";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {

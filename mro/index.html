@@ -83,7 +83,7 @@ pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);b
 <body>
 <header>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-    <h1>MRO 学习 <span>v2</span></h1>
+    <h1>MRO 学习 <span>v3</span></h1>
     <button id="head-user" style="flex:0 0 auto">登录</button>
   </div>
 </header>
@@ -427,6 +427,8 @@ render.library=()=>{
   document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{curCat=b.dataset.cat;render.library();});
   document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openDetail(b.dataset.open));
 };
+/* 返回键：详情和页签都进浏览器历史，手机返回键先关详情/回材料库，不直接退出 */
+let detailOpen=false,curTab="library";
 function openDetail(id){
   const i=ITEMS.find(x=>x.id===id);if(!i)return;
   $("#detail").innerHTML=`<div class="detail" id="detail-box">
@@ -453,12 +455,20 @@ function openDetail(id){
     <div class="callout">涉核、压力容器、起重、电气作业等按单位规程与资质执行，本页只作学习参考，不能替代厂家手册与工艺文件。</div>
    </div></div>`;
   document.body.style.overflow="hidden";
-  $("#d-back").onclick=closeDetail;
+  if(!detailOpen){detailOpen=true;try{history.pushState({mro:"detail",id:id},"");}catch(e){}}
+  $("#d-back").onclick=()=>{if(history.state&&history.state.mro==="detail")history.back();else closeDetail();};
   $("#d-fav").onclick=()=>{favs.has(id)?favs.delete(id):favs.add(id);saveState();openDetail(id);};
   $("#d-learned").onclick=()=>{learned.has(id)?learned.delete(id):learned.add(id);saveState();toast(learned.has(id)?"已标为已学":"已取消");openDetail(id);};
-  $("#d-rfq").onclick=()=>{closeDetail();showTab("buying");const sel=$("#rfq-item");if(sel){sel.value=id;buildRfq();}};
+  $("#d-rfq").onclick=()=>{detailOpen=false;$("#detail").innerHTML="";document.body.style.overflow="";
+    try{history.replaceState({mro:"tab",tab:"buying"},"");}catch(e){}
+    showTab("buying",false);const sel=$("#rfq-item");if(sel){sel.value=id;buildRfq();}};
 }
-function closeDetail(){$("#detail").innerHTML="";document.body.style.overflow="";render.library();}
+function closeDetail(){detailOpen=false;$("#detail").innerHTML="";document.body.style.overflow="";render[curTab]();}
+window.addEventListener("popstate",e=>{
+  if(detailOpen){closeDetail();return;}
+  const tab=e.state&&e.state.mro==="tab"?e.state.tab:"library";
+  showTab(tab,false);
+});
 function buildRfq(){
   const i=ITEMS.find(x=>x.id===$("#rfq-item").value)||ITEMS[0];
   const qty=$("#rfq-qty").value.trim()||"__",place=$("#rfq-place").value.trim()||"__",days=$("#rfq-days").value.trim()||"__";
@@ -575,15 +585,26 @@ const TABS=[["library","材料库",'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 
 ["buying","采购要点",'<circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L20 7H6"/>'],
 ["price","价格行情",'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'],
 ["me","我的",'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>']];
-function showTab(name){
+function showTab(name,push=true){
+  if(push&&name!==curTab){
+    try{
+      if(curTab==="library"&&name!=="library")history.pushState({mro:"tab",tab:name},"");
+      else history.replaceState({mro:"tab",tab:name},"");
+    }catch(e){}
+  }
+  curTab=name;
   TABS.forEach(([k])=>$("#page-"+k).classList.toggle("active",k===name));
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
   render[name]();window.scrollTo(0,0);
 }
 $("#tabs").innerHTML=TABS.map(([k,label,icon])=>`<button data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>${label}</button>`).join("");
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.tab==="library"&&curTab!=="library"&&history.state&&history.state.mro==="tab")history.back();
+  else showTab(b.dataset.tab);
+});
 $("#head-user").onclick=()=>showTab("me");
-showTab("library");renderHeadUser();
+try{history.replaceState({mro:"tab",tab:"library"},"");}catch(e){}
+showTab("library",false);renderHeadUser();
 if(sb){sb.auth.getSession().then(({data})=>onAuth(data.session?data.session.user:null)).catch(()=>{});
 sb.auth.onAuthStateChange((_e,session)=>onAuth(session?session.user:null));}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
