@@ -497,7 +497,7 @@ function speakOnline(text,auto,token,onFail){
       baidu:"https://fanyi.baidu.com/gettts?lan=en&spd=3&source=web&text="+encodeURIComponent(t),
       youdao:t.length<=60?"https://dict.youdao.com/dictvoice?type=2&audio="+encodeURIComponent(t):null
     };
-    const pref=localStorage.getItem("en-online-voice")||"google";
+    const pref=localStorage.getItem("en-online-voice")||"baidu";
     return [pref,...Object.keys(all).filter(k=>k!==pref)].map(k=>all[k]).filter(Boolean);
   };
   const fallback=()=>{if(failed||token!==ttsToken)return;failed=true;ttsText="";if(onFail){onFail();return;}toast("朗读失败：自带语音和在线语音都没出声，换 Edge/Chrome 打开试试。",3400);};
@@ -509,7 +509,7 @@ function speakOnline(text,auto,token,onFail){
       if(token!==ttsToken||failed)return;
       if(k>=urls.length){fallback();return;}
       const a=getAudioEl();let settled=false;
-      const stall=setTimeout(()=>{if(!settled&&token===ttsToken&&a.paused){k++;tryUrl();}},6000);
+      const stall=setTimeout(()=>{if(!settled&&token===ttsToken&&a.paused){k++;tryUrl();}},3000);
       a.onplaying=()=>{settled=true;clearTimeout(stall);};
       a.onended=()=>{clearTimeout(stall);if(token===ttsToken){i++;playNext();}};
       a.onerror=()=>{clearTimeout(stall);if(!settled){k++;tryUrl();}};
@@ -1201,9 +1201,9 @@ render.me=function(){
     const fill=()=>{
       const vs=enVoices().slice().sort((a,b)=>voiceScore(b)-voiceScore(a));
       const mode=localStorage.getItem("en-voice-mode");
-      const online=localStorage.getItem("en-online-voice")||"google";
+      const online=localStorage.getItem("en-online-voice")||"baidu";
       const cur=enVoice();
-      const onlineOpts=[["google","在线音色 · 谷歌（好听，需能连谷歌）"],["baidu","在线音色 · 百度"],["youdao","在线音色 · 有道（仅单词短句）"]]
+      const onlineOpts=[["baidu","在线音色 · 百度（免VPN）"],["youdao","在线音色 · 有道（免VPN，仅单词短句）"],["google","在线音色 · 谷歌（需VPN）"]]
         .map(([k,label])=>`<option value="online:${k}" ${mode==="online"&&online===k?"selected":""}>${label}</option>`).join("");
       const nativeOpts=vs.map(v=>`<option value="native:${esc(v.name)}" ${mode!=="online"&&cur&&v.name===cur.name?"selected":""}>自带语音 · ${esc(v.name)}（${esc(v.lang)}）</option>`).join("");
       voiceSel.innerHTML=onlineOpts+nativeOpts;
