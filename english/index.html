@@ -424,8 +424,7 @@ function speakSynth(text,auto,token,onFail){
     ttsText="";
     if(!auto)toast("朗读失败：手机语音和预置音频都不可用。可换 Chrome 打开，或检查网络后重试。",3200);
   };
-  const v=enVoice();
-  if(!v){fail();return;}
+  const v=enVoice(); // 没有英文语音也先试系统默认语音（lang=en-US），不出声再由 watchdog 切在线
   try{
     speechSynthesis.cancel();
     const chunks=ttsChunks(text);let i=0,started=false,failed=false;
@@ -434,7 +433,7 @@ function speakSynth(text,auto,token,onFail){
       if(failed||(token!==undefined&&token!==ttsToken))return;
       if(i>=chunks.length){clearTimeout(watchdog);synthSpeaking=false;if(token===ttsToken)ttsText="";return;}
       const u=new SpeechSynthesisUtterance(chunks[i++]);
-      u.lang=v.lang||"en-US";u.voice=v;u.rate=.92;
+      u.lang=(v&&v.lang)||"en-US";if(v)u.voice=v;u.rate=.92;
       u.onstart=()=>{started=true;synthSpeaking=true;};
       u.onend=next;
       u.onerror=e=>{if(e&&e.error==="canceled")return;if(!failed){failed=true;clearTimeout(watchdog);fail();}};
@@ -529,7 +528,8 @@ function speak(text,opts){
 }
 /* 优先预载：今日句所在分片 + 口语对话分片，其余按需加载。
    手机语音可用且非「预置音频」模式时不预载，省流量也免得加载拖慢页面；真降级时再按需加载。 */
-if(ttsMode==="audio"||!nativeTtsReady()){
+if("speechSynthesis" in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{try{speechSynthesis.getVoices();}catch(e){}};}catch(e){}}
+if(false){
 }
 /* ---------- 语音识别 ----------
    注意：浏览器 SpeechRecognition 只是语音转文字(ASR)，不是发音评测。它会按语言模型
