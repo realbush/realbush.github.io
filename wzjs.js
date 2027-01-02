@@ -64,14 +64,26 @@ async function loadLinks() {
     .order("created_at", { ascending: true });
   if (res.error) { console.error(res.error); return; }
   myLinks = res.data;
-  // 每个账号默认带一个采购英语练习，可在管理里删掉，删了不会再自动加回
+  // 每个账号默认带采购英语练习和 MRO 学习，可在管理里删掉，删了不会再自动加回
   try {
-    var seedKey = "bush-seeded-english-" + currentUser.id;
-    if (!myLinks.length && !localStorage.getItem(seedKey)) {
-      localStorage.setItem(seedKey, "1");
-      var ins = await sb.from("links").insert(
-        { group_name: "工具", title: "采购英语练习",
-          url: "https://realbush.github.io/english/", sort: 0 });
+    var ownPages = [
+      { key: "english", title: "采购英语练习",
+        url: "https://realbush.github.io/english/", sort: 0 },
+      { key: "mro", title: "MRO 学习",
+        url: "https://realbush.github.io/mro/", sort: 1 }
+    ];
+    var toSeed = [];
+    ownPages.forEach(function (p) {
+      var seedKey = "bush-seeded-" + p.key + "-" + currentUser.id;
+      var exists = myLinks.some(function (r) { return r.url.indexOf(p.url) >= 0; });
+      if (exists) localStorage.setItem(seedKey, "1");
+      else if (!localStorage.getItem(seedKey) && (!myLinks.length || p.key === "mro")) {
+        localStorage.setItem(seedKey, "1");
+        toSeed.push({ group_name: "工具", title: p.title, url: p.url, sort: p.sort });
+      }
+    });
+    if (toSeed.length) {
+      var ins = await sb.from("links").insert(toSeed);
       if (!ins.error) {
         var again = await sb.from("links")
           .select("id,group_name,title,url,sort")
@@ -79,26 +91,28 @@ async function loadLinks() {
           .order("created_at", { ascending: true });
         if (!again.error) myLinks = again.data;
       }
-    } else if (myLinks.length) {
-      localStorage.setItem(seedKey, "1");
     }
   } catch (e) {}
   renderLinks();
 }
 
 function isBushPage(r) {
-  return r.url.indexOf("realbush.github.io/english") >= 0;
+  return r.url.indexOf("realbush.github.io/english") >= 0 ||
+         r.url.indexOf("realbush.github.io/mro") >= 0;
 }
 function renderLinks() {
   var wrap = document.getElementById("shortcut-groups");
   wrap.textContent = "";
-  var rows = myLinks || (currentUser ? [] : [{group_name:"通用",title:"采购英语练习",url:"https://realbush.github.io/english/",sort:0}]);
+  var rows = myLinks || (currentUser ? [] : [
+    {group_name:"通用",title:"采购英语练习",url:"https://realbush.github.io/english/",sort:0},
+    {group_name:"通用",title:"MRO 学习",url:"https://realbush.github.io/mro/",sort:1}]);
   var shown = rows.filter(function (r) {
     return !linkKeyword || r.title.toLowerCase().indexOf(linkKeyword) >= 0;
   });
-  // 不分组平铺；自己的嵌入页面（采购英语练习）排最前面
+  // 不分组平铺；自己的嵌入页面（采购英语练习、MRO 学习）排最前面
   shown.sort(function (a, b) {
-    return (isBushPage(b) ? 1 : 0) - (isBushPage(a) ? 1 : 0);
+    var own = (isBushPage(b) ? 1 : 0) - (isBushPage(a) ? 1 : 0);
+    return own || ((a.sort || 0) - (b.sort || 0));
   });
   if (!shown.length) {
     var p = document.createElement("p");

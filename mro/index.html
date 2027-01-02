@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MRO 学习</title>
+<meta name="description" content="MRO 材料学习：规格型号、性能参数、使用方法、采购注意事项、主流供应商、价格波动与影响因素。">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b5cad">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MRO学习">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#eef3f8;--card:#fff;--text:#16283c;--muted:#5b7186;--line:#d8e2ec;--accent:#0b5cad;--accent2:#e8f2fb;--good:#178a4c;--bad:#c62828;--warn:#b26a00;--radius:16px}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1622;--card:#16222f;--text:#e6eef6;--muted:#93a7ba;--line:#26374a;--accent:#4da3e8;--accent2:#1b2f45;--good:#4cc38a;--bad:#ff7b72;--warn:#e8b34b}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,sans-serif}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:14px 16px 10px}
+header h1{font-size:19px;margin:0}header h1 span{font-size:12px;color:#8aa;font-weight:400}
+main{max-width:720px;margin:0 auto;padding:14px 14px 24px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 8px}.card h3{font-size:14.5px;margin:14px 0 6px}.card h3:first-child{margin-top:0}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}.small{font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 14px;font-size:14px;touch-action:manipulation}
+button:active{transform:scale(.98)}button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.on{background:var(--accent2);border-color:var(--accent);color:var(--accent);font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{white-space:nowrap;flex:0 0 auto}
+input,textarea,select{font:inherit;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:10px 12px;font-size:15px}
+label{font-size:13px;color:var(--muted);display:block;margin:10px 0 4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--accent2);border-radius:12px;padding:12px 4px;text-align:center}
+.stat b{font-size:21px;display:block}.stat span{font-size:12px;color:var(--muted);white-space:nowrap}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{border:0;background:none;border-radius:0;padding:8px 0 7px;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button svg{width:21px;height:21px}nav.tabs button.on{color:var(--accent);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;text-align:left;padding:0;width:100%}
+.item .art{display:block;width:100%;height:104px;background:var(--accent2)}
+.item .body{padding:11px 12px 12px}.item b{font-size:15px;display:block;line-height:1.35}
+.item .sum{color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:11px;padding:2px 7px;border-radius:99px;background:var(--accent2);color:var(--accent);font-weight:600}
+.tag.warn{background:rgba(178,106,0,.14);color:var(--warn)}.tag.good{background:rgba(23,138,76,.13);color:var(--good)}.tag.bad{background:rgba(198,40,40,.12);color:var(--bad)}
+.price{font-size:12.5px;margin-top:7px;color:var(--text)}.price span{color:var(--muted)}
+ul.tight{margin:6px 0;padding-left:19px;line-height:1.65;font-size:14px}ul.tight li{margin:3px 0}
+table.spec{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}
+table.spec th,table.spec td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top;line-height:1.5}
+table.spec th{color:var(--muted);font-weight:600;width:34%}
+.detail{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.detail-head{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px;z-index:2}
+.detail-head b{font-size:17px;flex:1;line-height:1.3}
+.detail-main{max-width:720px;margin:0 auto;padding:14px}
+.detail .art{width:100%;height:210px;background:var(--accent2);border:1px solid var(--line);border-radius:var(--radius)}
+.callout{border:1px solid rgba(178,106,0,.4);background:rgba(178,106,0,.09);border-radius:12px;padding:11px 12px;font-size:13.5px;line-height:1.6;margin:10px 0}
+.callout.blue{border-color:var(--line);background:var(--accent2)}
+pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:13.5px;line-height:1.65;margin:12px 0 0}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.status{font-size:13px;margin:8px 0;line-height:1.55}.status.err{color:var(--bad)}.status.ok{color:var(--good)}
+.vol-row{display:grid;grid-template-columns:92px 1fr 34px;gap:9px;align-items:center;font-size:13px;margin:9px 0}
+.vol-bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden}.vol-bar i{display:block;height:100%;border-radius:99px}
+.sup{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sup .card{margin:0;padding:13px}.sup b{font-size:14.5px}.sup p{margin:4px 0 0}
+@media(max-width:380px){.grid{gap:9px}.item .art{height:88px}.sup{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <h1>MRO 学习 <span>v1</span></h1>
+    <button id="head-user" style="flex:0 0 auto">登录</button>
+  </div>
+</header>
+<main>
+  <section class="page active" id="page-library"></section>
+  <section class="page" id="page-buying"></section>
+  <section class="page" id="page-price"></section>
+  <section class="page" id="page-me"></section>
+</main>
+<nav class="tabs" id="tabs"></nav>
+<div id="detail"></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+/* MRO = Maintenance, Repair & Operations（维护、维修与运行物资）
+   价格为 2027-01 学习用参考区间，不是实时报价；下单前以当期询价为准。 */
+const CATS=["全部","机械传动","泵阀管件","电气","仪控","密封润滑","紧固工具劳保"];
+const ITEMS=[
+{id:"bearing",n:"深沟球轴承",c:"机械传动",a:"bearing",s:"电机、泵、风机最常见的滚动轴承，靠内外圈与钢球滚动支承转轴。",
+m:["6205-2RS：62 系列、内径 25mm、双面橡胶密封","6308-ZZ：63 系列（更宽更重载）、内径 40mm、双面铁盖防尘","内径代号×5=内径 mm（04 以上）；C3 表示径向游隙大于普通组"],
+spec:[["常见规格","6200–6320、6300 系列；内径 10–100mm"],["密封形式","开式 / ZZ 铁盖 / 2RS 橡胶密封"],["精度等级","P0 普通、P6、P5、P4（越高越贵）"],["游隙","CN 普通、C3 高温/紧配合常用"]],
+par:["基本额定动载荷 C、静载荷 C0","极限转速、摩擦力矩与温升","径向游隙、振动噪声等级（Z1/Z2/Z3）"],
+use:["加热内圈或液压法安装，禁止敲击外圈传力","轴与轴承座配合公差按载荷方向选，装后测游隙","密封型一般免维护；开式按周期补脂，脂量约腔体 1/3–1/2"],
+buy:["写清完整型号+游隙+密封+精度，只写 6205 容易买错","进口轴承假货多：查防伪、批次、授权渠道，价格低得离谱先怀疑","关键设备备 1 套同型号，换型替代要核对尺寸、载荷、转速三项"],
+brand:"SKF、NSK、舍弗勒（FAG/INA）、NTN、TIMKEN；国产：哈轴 HRB、瓦轴 ZWZ、洛轴 LYC、人本 C&U",
+price:"6205-2RS 约 ¥15–120/个（国产–进口）",vol:"中",factor:"轴承钢与钢材价格、进口汇率、品牌溢价、假货扰动",
+check:["型号/游隙/密封与订单一致","转动无卡滞异响，包装防伪可查","合格证、批次号齐全"]},
+{id:"gearbox",n:"减速机",c:"机械传动",a:"gear",s:"把电机高转速降下来、放大扭矩，输送、搅拌、起升设备的心脏部件。",
+m:["R/S/K/F 系列：斜齿轮/蜗轮蜗杆/锥齿轮/平行轴（SEW 体系）","型号常含机座号+速比+安装方式，如 R87-YE3-7.5-4P-23.5-M1","国产摆线针轮 X/B 系列、硬齿面 ZDY/ZLY/ZSY"],
+spec:[["功率/扭矩","0.12–200kW 级；输出扭矩 N·m 是核心"],["速比 i","3–10000，级数越多效率越低"],["安装","底脚/法兰/轴装式；输出轴方向与位置"]],
+par:["额定输出扭矩与服务系数 SF","传动效率（斜齿轮约 95%+/级，蜗杆低得多）","温升、噪声、油封与轴承寿命"],
+use:["先加注规定牌号齿轮油到油标中线，跑合后换油","对中不良是漏油与断轴主因，联轴器找正后再紧固","蜗杆减速机自锁不等于制动，起升场合必须另设制动器"],
+buy:["询价必须给：功率、速比、安装形式、输出转速/扭矩、工况（冲击/连续）","比价看整机含电机还是裸机、含不含油、质保年限","非标速比交期长，框架协议里先锁定常用速比备货"],
+brand:"SEW、弗兰德 FLENDER、诺德 NORD、住友；国产：国茂、泰隆、杰牌、清华紫光",
+price:"中小型约 ¥800–20000/台（随功率陡增）",vol:"中",factor:"钢材与铜（电机）、铸件价格、品牌与交期",
+check:["铭牌功率/速比/转向","油位、油封无渗漏","空载试转噪声温升"]},
+{id:"coupling",n:"联轴器",c:"机械传动",a:"coupling",s:"连接电机与泵/风机两根轴，传递扭矩并补偿少量不对中。",
+m:["梅花弹性联轴器 ML/LM：靠弹性体缓冲，最常见","膜片联轴器 JM/JMI：无背隙，高速泵常用","齿式联轴器 GICL/GIICL：大扭矩重载"],
+spec:[["公称扭矩","按计算扭矩×工况系数选型"],["轴孔","直径、键槽、锥孔；两端可不同"],["补偿量","径向/角向/轴向允许偏差"]],
+par:["额定/最大扭矩、最高转速","弹性体材质耐温（聚氨酯约 -35–80℃）","转动惯量与平衡等级（高速要动平衡）"],
+use:["激光或百分表找正，弹性体不是用来吃大偏差的","弹性体老化开裂要整套换，别只换一瓣","高速联轴器护罩必须装，螺栓按力矩紧固防松"],
+buy:["下单写清两端轴径、键槽、轴伸长度、转速扭矩","弹性体是易损件，随机多备 1–2 套","替代品牌先核对总长与轴向尺寸，避免装不进"],
+brand:"KTR、R+W、梅尔 MAYR；国产：无锡创明、镇江同飞及各传动件厂",
+price:"梅花式约 ¥30–800/套，膜片式 ¥300–5000",vol:"低",factor:"钢材、弹性体原料（聚氨酯）、加工精度",
+check:["轴孔键槽尺寸","弹性体无裂纹","螺栓与护罩齐全"]},
+{id:"belt",n:"传动带与链条",c:"机械传动",a:"belt",s:"皮带靠摩擦、链条靠啮合传力，风机、输送线、空压机常用。",
+m:["三角带 A/B/C 型+基准长度，如 B-1800","同步带 HTD 5M/8M、齿数与带宽","滚子链 08B/10B/12A，节距×节数"],
+spec:[["截型/节距","A 13mm、B 17mm、C 22mm 顶宽"],["长度","基准长度 Ld，成组使用要配组"],["材质","氯丁胶、EPDM、聚氨酯+钢丝绳芯"]],
+par:["额定功率与带速（三角带常用 ≤25m/s）","伸长率、耐温耐油性","链条抗拉强度与磨损伸长限（约 1.5–2% 报废）"],
+use:["新旧带不能混用，成组更换、张紧适度","带轮槽磨损会打滑发热，换带时一并检查","链条定期润滑，松边垂度约中心距 1–2%"],
+buy:["写清截型、长度、根数，注明配组","进口带防伪与生产日期，橡胶件有保质期","长尾规格提前备货，停机等一根带最不划算"],
+brand:"盖茨 GATES、阪东 BANDO、三星 MITSUBOSHI；国产：三力士、联农；链条：椿本、东华、恒久",
+price:"三角带约 ¥10–150/根，同步带 ¥50–600",vol:"中",factor:"橡胶/原油价格、钢丝绳、品牌渠道",
+check:["截型长度印字清晰","无裂纹硬化、生产日期","成组长度一致"]},
+{id:"pump",n:"离心泵",c:"泵阀管件",a:"pump",s:"靠叶轮旋转输送液体，给排水、冷却、化工流程的通用设备。",
+m:["IS/ISG 管道离心泵、IH 化工泵、KCB 齿轮泵（油）","型号含口径+扬程，如 ISG50-160（口径 50、叶轮名义直径 160）","选型先定流量 Q、扬程 H，再看效率点"],
+spec:[["流量/扬程","m³/h 与 m，工况点落在高效区"],["材质","铸铁、304/316L 不锈钢、氟塑料衬里"],["密封","机械密封为主，填料密封便宜但泄漏大"]],
+par:["效率、必需汽蚀余量 NPSHr","电机功率与防护等级 IP55、绝缘 F 级","承压等级与介质温度范围"],
+use:["严禁无液空转与关死出口长时间运行","启动前灌泵排气，检查转向与联轴器对中","汽蚀表现为噪声振动+流量下降，先查吸入条件"],
+buy:["询价给介质、温度、流量、扬程、口径、材质、密封形式","整机价含不含电机、底座、联轴器要写清","备件同步买：机封、叶轮、轴承、O 形圈"],
+brand:"格兰富 GRUNDFOS、威乐 WILO、KSB、荏原 EBARA；国产：凯泉、连成、南方泵业、东方泵业",
+price:"小型管道泵约 ¥600–6000，大型化工泵数万起",vol:"中",factor:"铸件/不锈钢、铜（电机）、品牌与能效等级",
+check:["铭牌参数与曲线","转向、机封无泄漏","试运行振动噪声"]},
+{id:"valve",n:"球阀与闸阀",c:"泵阀管件",a:"valve",s:"切断或调节管路介质，球阀启闭快密封好，闸阀阻力小适合全开全关。",
+m:["Q41F-16C：球阀、法兰连接、浮动球、氟塑料密封、PN16、碳钢","Z41H-16C：闸阀、法兰、明杆、合金钢密封面","DN 公称通径，PN 公称压力（bar）"],
+spec:[["通径/压力","DN15–DN600；PN10/16/25/40/64"],["材质","WCB 碳钢、304/316、衬氟、铸铁"],["密封","PTFE 软密封≤180℃，金属硬密封耐高温"]],
+par:["压力-温度额定值（高温要降压使用）","泄漏等级（软密封可达零泄漏）","启闭扭矩与执行机构（手动/电动/气动）"],
+use:["球阀半开会冲刷密封面，节流用调节阀","安装注意流向（止回/截止阀严格，球阀多双向）","法兰螺栓对角分步紧固，垫片一次性的别复用"],
+buy:["写清 DN、PN、材质、连接形式、密封、驱动方式六要素","低价阀门常见减薄阀体、密封面偷工，关键管线认准品牌与检测报告","电动执行机构单独核电压、信号、防护与防爆等级"],
+brand:"KSB、阿法拉伐、博雷 BRAY、纽威 NEWAY；国产：苏州纽威、上海冠龙、良工、沪工",
+price:"DN50 PN16 球阀约 ¥120–900（铸铁–不锈钢/品牌）",vol:"中",factor:"钢材/不锈钢、铸件、执行机构电子件",
+check:["阀体材质标记与壁厚","启闭灵活、密封试验","合格证与压力试验记录"]},
+{id:"flange",n:"法兰与垫片",c:"泵阀管件",a:"flange",s:"法兰把管子、阀门、设备可拆连接，垫片负责密封，是泄漏高发点。",
+m:["HG/T 20592 / GB/T 9119，DN50 PN16 SO-RF","SO 带颈平焊、WN 带颈对焊、BL 法兰盖；RF 突面、FF 全平面","垫片：石棉/非石棉板、石墨复合、金属缠绕垫"],
+spec:[["标准体系","国标 HG/GB、美标 ASME、欧标 EN 不可混用"],["压力等级","PN16 与 Class150 尺寸接近但不完全互换"],["密封面","RF/FF/MFM/TG，垫片要配套"]],
+par:["螺栓孔数/孔径/中心圆（PCD）","法兰厚度与颈部尺寸","垫片压缩回弹、耐温耐压与介质相容性"],
+use:["垫片居中、螺栓涂防咬合剂、对角分三遍紧固","不同压力等级法兰不能硬凑，孔对不上就是选错","高温高压用缠绕垫+定力矩紧固，复紧按规程"],
+buy:["询价写标准号+DN+PN+型式+材质，缺一不可","垫片按介质温度选，石棉垫在很多单位已禁用","螺栓螺母成套买，等级标记（8.8/A193 B7）要对"],
+brand:"法兰多为锻件厂与管件厂；垫片：Garlock、Klinger；国产：南京天诚、宁波天生",
+price:"DN50 PN16 碳钢法兰约 ¥25–120/片",vol:"中",factor:"钢材价格、锻造加工、标准与材质",
+check:["孔距孔数实测","密封面无划痕锈蚀","材质标记与质保书"]},
+{id:"pipe",n:"不锈钢管与管件",c:"泵阀管件",a:"pipe",s:"输送水、蒸汽、化工介质，材质与壁厚决定承压和耐腐蚀。",
+m:["304（06Cr19Ni10）、316L（022Cr17Ni12Mo2）","规格 Φ57×3.5 表示外径 57mm、壁厚 3.5mm","无缝管承压好，焊管便宜；弯头/三通分长半径/短半径"],
+spec:[["材质牌号","304 通用，316L 耐氯离子更好"],["壁厚系列","SCH10/40/80 或实际 mm"],["标准","GB/T 14976 无缝管、GB/T 12771 焊管"]],
+par:["许用压力随温度升高而下降","镍、钼含量决定耐蚀与价格","椭圆度、壁厚偏差与表面质量"],
+use:["304 怕氯离子点蚀，海水/盐雾环境慎用","焊接要氩气保护背面，焊后酸洗钝化","碳钢支架与不锈钢管隔离，防电偶腐蚀"],
+buy:["按重量还是按米计价写清，过磅验收防壁厚负偏差偷工","索要材质证明书（MTC），关键管线做光谱复验","镍价波动大，批量采购可锁价或分批下单"],
+brand:"太钢、青山、宝钢、久立、武进不锈钢等钢厂与制管厂",
+price:"304 无缝管约 ¥25–45/kg（随镍价浮动）",vol:"高",factor:"镍、铬、钼价格，钢厂排产，汇率",
+check:["外径壁厚实测","材质证明与炉号","表面无裂纹折叠"]},
+{id:"motor",n:"三相异步电机",c:"电气",a:"motor",s:"把电能变机械能，泵、风机、压缩机的动力源，耗电大户。",
+m:["YE3-132S-4：高效电机、机座 132、短机座、4 极（约 1440rpm）","极数决定转速：2 极≈2900、4 极≈1440、6 极≈960rpm","安装 B3 底脚、B5 法兰、B35 两者都有"],
+spec:[["功率/电压","0.75–315kW；380V 为主，660/1140V 矿用"],["能效等级","IE3/YE3 为主流，IE4/YE4 更省电更贵"],["防护绝缘","IP55、F 级绝缘、B 级温升常见"]],
+par:["额定电流、功率因数、效率","启动电流约为额定 5–7 倍","堵转转矩、最大转矩倍数"],
+use:["接线分星形/三角形，看铭牌别接错","轴承定期补脂，温度振动超标先查对中与负载","变频驱动要确认电机适用，低速散热与轴承电流"],
+buy:["写清功率、极数、安装、电压、能效、防护六要素","比价算全生命周期：电费远超购机价，能效高一级常值得","防爆场合必须 Ex 标志与证书，普通电机不能替代"],
+brand:"ABB、西门子、WEG、东芝；国产：卧龙、佳木斯、皖南、南阳防爆",
+price:"7.5kW YE3 约 ¥1800–4500/台",vol:"中",factor:"铜、硅钢片、铝价，能效政策",
+check:["铭牌参数与能效标识","绝缘电阻、空载电流","转向与振动"]},
+{id:"inverter",n:"变频器",c:"电气",a:"inverter",s:"改变电机供电频率调速，风机水泵节能与工艺调速的核心。",
+m:["功率等级与电机匹配，重载型要放大一档","G 型恒转矩、P 型风机水泵负载","国产常见 ACS510/ACS580、MD500、VFD 系列命名"],
+spec:[["输入输出","三相 380V 输入，输出 0–50/60Hz+"],
+["控制方式","V/F、矢量控制、转矩控制"],["通讯","Modbus、Profibus、Profinet、EtherCAT"]],
+par:["过载能力（150% 60s 典型）","载波频率与漏电流、谐波","制动单元/制动电阻配置"],
+use:["参数先设电机铭牌、自整定，再跑工艺","长电缆加输出电抗器，防电机绝缘击穿","散热风扇与电容有寿命，定期清灰测温"],
+buy:["按电流选型不只看 kW，老电机/重载放大一档","确认含不含制动单元、面板、通讯卡","停产型号提前规划替代，参数备份随设备档案"],
+brand:"ABB、西门子、丹佛斯、安川、三菱；国产：汇川、英威腾、伟创",
+price:"7.5kW 约 ¥1500–6000/台",vol:"中",factor:"功率半导体（IGBT）、电容、汇率与芯片周期",
+check:["型号功率与版本","上电自检、参数备份","散热与风扇状态"]},
+{id:"breaker",n:"断路器与接触器",c:"电气",a:"breaker",s:"配电与电机控制的保护执行元件，过载短路时切断电路。",
+m:["塑壳断路器 MCCB、微型断路器 MCB、框架断路器 ACB","接触器按 AC-3 使用类别选电流，如 CJX2/LC1D 系列","热继电器整定电流按电机额定 1.0–1.15 倍"],
+spec:[["额定电流 In","框架电流与脱扣器整定分开看"],["分断能力 Icu","kA，必须大于安装点短路电流"],["极数/附件","3P/4P；分励、欠压、辅助触点"]],
+par:["脱扣曲线 B/C/D（照明/配电/电机）","机械/电气寿命次数","接触器线圈电压与吸合功率"],
+use:["上下级配合看选择性，越级跳闸查整定","端子扭矩不足会发热烧毁，按厂家力矩紧固","接触器触点烧蚀、异响要换，硬撑会缺相烧电机"],
+buy:["假冒低压电器极多，认授权渠道与防伪码","写清分断能力，只比电流价格必踩坑","备件统一品牌系列，附件互换性好"],
+brand:"施耐德、ABB、西门子、伊顿；国产：正泰、德力西、良信、常熟开关",
+price:"塑壳 100A 约 ¥150–1200/台",vol:"低",factor:"铜银触点、塑料件、品牌渠道",
+check:["型号分断能力标记","防伪码验证","附件与线圈电压"]},
+{id:"cable",n:"电力电缆",c:"电气",a:"cable",s:"输送电能，铜芯为主，截面决定载流量，敷设方式影响选型。",
+m:["YJV-0.6/1kV 3×50+1×25：交联聚乙烯绝缘、3 芯 50+1 芯 25","ZR 阻燃、NH 耐火、WDZ 低烟无卤","铠装加 22/32，如 YJV22 直埋用"],
+spec:[["截面","mm²，按载流量、压降、短路热稳定选"],["电压等级","0.6/1kV、8.7/10kV、26/35kV"],["导体材质","铜芯主流，铝芯便宜但截面要放大"]],
+par:["载流量受敷设方式/环境温度修正","绝缘电阻与耐压试验","阻燃等级 A/B/C 与烟密度"],
+use:["弯曲半径不小于外径 10–15 倍","终端头制作质量决定寿命，潮气侵入是主因","桥架内分层敷设，强弱电分开"],
+buy:["按米计价防短米，验收测长度与导体直流电阻","铜价占成本大头，报价有效期要短、锁铜价条款","索要型式试验与出厂试验报告，假冒阻燃电缆危害大"],
+brand:"远东、宝胜、上上、亨通、特变电工、汉缆",
+price:"YJV 3×50 约 ¥180–320/m（随铜价）",vol:"高",factor:"电解铜价格（主导）、PVC/XLPE 原料",
+check:["印字米标与长度","导体截面与电阻","试验报告与合格证"]},
+{id:"transmitter",n:"压力变送器",c:"仪控",a:"transmitter",s:"把压力变成 4–20mA 标准信号，是过程控制最常用的仪表。",
+m:["量程如 0–1.6MPa，智能型可 HART 组态改量程","绝压/表压/差压三种，差压可测流量与液位","过程连接 M20×1.5、1/2NPT、法兰式"],
+spec:[["精度","±0.075%、±0.1%、±0.25% 常见"],["输出","4–20mA+HART、RS485、现场总线"],["材质","膜片 316L、哈氏合金、钽（强腐蚀）"]],
+par:["量程比（智能型可达 100:1）","过压限、温度影响、长期稳定性","防爆 Ex ia/ib、防护 IP65/67"],
+use:["引压管排气排液，差压三阀组操作顺序别错","零点在安装姿态下校，温度漂移要补偿","腐蚀/结晶介质加隔离膜片或冲洗"],
+buy:["写清量程、精度、介质、温度、连接、防爆五要素","校准证书随货，关键回路要第三方检定","国产智能型性价比高，进口溢价在稳定性和品牌准入"],
+brand:"罗斯蒙特 Emerson、横河、E+H、ABB、西门子；国产：川仪、安徽天康、麦克传感",
+price:"智能型约 ¥800–6000/台（进口更高）",vol:"中",factor:"传感器芯片、进口汇率、防爆认证",
+check:["量程铭牌与组态","零点/满度校验记录","防爆标志与证书"]},
+{id:"pt100",n:"温度传感器 PT100",c:"仪控",a:"temp",s:"铂电阻测温，0℃ 时 100Ω，温度每升 1℃ 电阻约增 0.385Ω。",
+m:["PT100 铂电阻、K 型热电偶（高温）、一体化温度变送器","铠装式可弯曲，装配式带保护管法兰/螺纹","三线制消除引线电阻，四线制精度最高"],
+spec:[["测温范围","PT100 -200–500℃，K 型可达 1200℃"],["精度等级","A 级 ±(0.15+0.002|t|)，B 级放宽一倍"],["保护管","304/316、刚玉、哈氏合金按介质选"]],
+par:["响应时间 t0.5（保护管越粗越慢）","绝缘电阻、允许偏差","插入深度一般≥保护管直径 8–10 倍"],
+use:["插入深度不够测的是管壁温度不是介质","热电偶补偿导线型号要匹配，接反误差大","振动场合选铠装+卡套固定防断芯"],
+buy:["写清分度号、长度、连接、保护管材质、精度","一体化变送器确认量程与输出","便宜货铂丝纯度不足，A 级要检定报告"],
+brand:"E+H、横河、威卡 WIKA、罗斯蒙特；国产：川仪、上仪、安徽天康",
+price:"PT100 约 ¥60–600/支，一体化 ¥400–2500",vol:"低",factor:"铂金价格、保护管材质、变送模块",
+check:["0℃ 电阻约 100Ω","分度号与长度","绝缘与外观"]},
+{id:"plc",n:"PLC 与 IO 模块",c:"仪控",a:"plc",s:"工业控制大脑，采集信号、执行逻辑、驱动设备，停产替代是采购难点。",
+m:["西门子 S7-1200/1500、AB CompactLogix、三菱 FX/Q","模块分 CPU、DI/DO、AI/AO、通讯、电源","国产汇川、信捷、台达性价比高，生态各异"],
+spec:[["IO 点数","预留 15–20% 余量"],["通讯","Profinet、EtherNet/IP、Modbus TCP"],["编程","梯形图/ST，软件授权与版本"]],
+par:["扫描周期、程序容量、掉电保持","AI 精度与隔离、DO 继电器/晶体管","工作温度与抗干扰（EMC）"],
+use:["程序与参数定期备份，电池/存储卡寿命管理","模拟量屏蔽接地单端，强电弱电分槽","换模块先断电，固件版本与组态匹配"],
+buy:["认准订货号全称，尾缀不同功能差很多","停产型号囤备件或提前做替代改造评估","渠道防翻新机，序列号与防伪核查"],
+brand:"西门子、罗克韦尔 AB、三菱、欧姆龙、施耐德；国产：汇川、信捷、和利时",
+price:"小型 PLC 约 ¥800–5000，模块 ¥300–4000/块",vol:"中",factor:"芯片周期、汇率、停产稀缺溢价",
+check:["订货号与固件版本","上电自检与 IO 测试","序列号防伪"]},
+{id:"flowmeter",n:"电磁流量计",c:"仪控",a:"flow",s:"测导电液体流量，无阻力件，污水、化工、给排水计量常用。",
+m:["分体式/一体式，DN15–DN2000","衬里：橡胶、PTFE、PFA；电极 316L、哈氏、钛、钽","只能测导电液体，油品/气体不能用"],
+spec:[["精度","±0.5%、±0.2%（贸易计量更高）"],["电导率","一般要求 ≥5μS/cm"],["连接","法兰式为主，夹持式小口径"]],
+par:["量程比可达 100:1，空管检测","压力等级与衬里耐温","输出脉冲/4–20mA/RS485 通讯"],
+use:["必须满管测量，垂直安装自下而上最佳","接地环/接地电极做好，杂散电流是误差主因","前后直管段上游≥5D、下游≥3D"],
+buy:["写清介质、电导率、口径、衬里、电极、压力、精度","贸易结算要检定证书与封印","低价表衬里薄、电极偷工，腐蚀介质先问寿命"],
+brand:"E+H、横河、ABB、西门子、科隆；国产：开封仪表、上海光华、唐山汇中",
+price:"DN100 约 ¥2500–12000/台",vol:"中",factor:"衬里氟材料、电极金属、电子模块",
+check:["口径衬里电极标记","零点与满管测试","检定/校准证书"]},
+{id:"mechseal",n:"机械密封",c:"密封润滑",a:"seal",s:"泵轴密封靠动静环端面贴合，泄漏小寿命长，是泵的易损核心。",
+m:["单端面/双端面，集装式安装最省事","型号如 103、109、M7N、集装式 C8U","端面材料：碳化硅、硬质合金、石墨、陶瓷"],
+spec:[["轴径","mm，与轴套配合"],["压力温度","介质压力、温度决定结构与材料"],["辅助系统","冲洗、冷却、隔离液（API 方案）"]],
+par:["泄漏量（滴/时）、端面比压","弹簧比压与追随性","O 形圈材质耐温耐介质"],
+use:["干摩擦几秒就烧端面，启动前必须通液","安装压缩量按厂家尺寸，集装式别提前拆定位片","泄漏大先查冲洗、汽蚀、轴弯曲，别只换密封"],
+buy:["按泵型号+轴径+介质+压力温度询价，最好给旧密封照片尺寸","端面材料别降级：含颗粒介质碳化硅对碳化硅","随机备 1 套，换泵时同步换"],
+brand:"约翰克兰 John Crane、福斯 Flowserve、博格曼 EagleBurgmann；国产：丹东克隆、四川日机、成都一通",
+price:"普通单端面约 ¥200–2500/套，集装式更高",vol:"中",factor:"碳化硅/硬质合金材料、加工精度",
+check:["端面无划痕崩边","轴径与压缩量","O 形圈材质标记"]},
+{id:"oring",n:"O 形圈与密封件",c:"密封润滑",a:"oring",s:"最便宜也最容易买错的密封，材质选错等于没装。",
+m:["规格：内径×线径，如 50×3.1","材质：丁腈 NBR、氟胶 FKM、硅胶、EPDM、三元乙丙","硬度邵氏 A 70/80/90，高压选高硬度+挡圈"],
+spec:[["耐温","NBR -30–100℃，FKM -20–200℃，硅胶 -60–200℃"],["耐介质","FKM 耐油耐酸，EPDM 耐水蒸气不耐油"],["标准","GB/T 3452.1、AS568 美标系列"]],
+par:["压缩率（静密封 15–30%）","拉伸量、沟槽尺寸与粗糙度","压缩永久变形与老化寿命"],
+use:["安装涂润滑脂、避开锐边，扭曲装入必漏","橡胶件有保质期，避光避热存放","拆下旧圈变形不能量尺寸定规格，查沟槽/图纸"],
+buy:["写清内径、线径、材质、硬度四要素","氟胶假冒丁腈多，烧灼/密度/供应商资质鉴别","整套密封包按设备建清单，检修前成套备"],
+brand:"特瑞堡 Trelleborg、派克 Parker、NOK；国产：各橡胶密封厂，认材质报告",
+price:"普通约 ¥0.5–20/个，氟胶大规格数十至数百",vol:"中",factor:"氟橡胶原料、原油价格、规格批量",
+check:["尺寸实测","材质/硬度标记","无飞边裂纹、生产日期"]},
+{id:"oil",n:"工业润滑油",c:"密封润滑",a:"oil",s:"齿轮油、液压油、汽轮机油分工不同，粘度牌号是第一参数。",
+m:["液压油 HM46/68，齿轮油 CKC/CKD 220/320","汽轮机油 L-TSA 32/46，空压机油分矿物/合成","粘度等级数字=40℃ 运动粘度 mm²/s"],
+spec:[["粘度等级","ISO VG 32/46/68/220/320"],["基础油","矿物油、半合成、全合成 PAO"],["性能","抗磨、抗氧化、抗乳化、倾点"]],
+par:["粘度指数 VI（越高温变越小）","闪点、倾点、水分与颗粒度 NAS 等级","换油周期看油液检测，不只看时间"],
+use:["不同品牌牌号不混加，换油要冲洗","加油过滤、呼吸器干燥，污染是磨损主因","油位过高搅油发热，过低润滑不足"],
+buy:["写清牌号、包装（18L/200L）、执行标准","假油多：认授权经销、查防伪与批次","合成油贵 3–5 倍但周期长，高温高速场合算总账"],
+brand:"美孚 Mobil、壳牌 Shell、嘉实多 Castrol；国产：长城、昆仑、统一",
+price:"HM46 约 ¥12–25/L，合成齿轮油 ¥60–150/L",vol:"高",factor:"原油/基础油价格、添加剂、汇率",
+check:["防伪码与批次","牌号包装完好","检测报告/合格证"]},
+{id:"grease",n:"润滑脂",c:"密封润滑",a:"grease",s:"轴承、齿轮、导轨的半固体润滑，稠度与滴点决定适用场合。",
+m:["锂基脂通用，复合锂基耐高温，聚脲脂电机轴承常用","稠度 NLGI 2 号最常见，集中润滑用 0/00 号","二硫化钼脂重载低速，硅脂耐高低温"],
+spec:[["滴点","锂基约 180℃，复合锂基 260℃+"],["工作温度","按脂型 -30–120℃ 或更高"],["基础油粘度","高速选低粘度，重载选高粘度"]],
+par:["锥入度（稠度）、分油量","极压抗磨 EP 性能、四球试验","抗水性、氧化安定性"],
+use:["填充量轴承腔 1/3–1/2，加多发热","不同稠化剂脂不混用，换脂清旧脂","补脂周期按转速温度定，过量与不足都伤轴承"],
+buy:["写清脂型、稠度、包装（管装/桶装）","电机轴承脂与普通锂基脂别混为一谈","保质期与储存，析油严重的别用"],
+brand:"美孚、壳牌、克鲁勃 Klüber、道达尔；国产：长城、昆仑、统一",
+price:"锂基脂约 ¥25–60/kg，聚脲/合成脂 ¥150–600/kg",vol:"中",factor:"基础油、稠化剂（锂盐）价格",
+check:["牌号稠度标记","无析油硬化","生产日期"]},
+{id:"bolt",n:"高强度螺栓",c:"紧固工具劳保",a:"bolt",s:"法兰、钢结构、设备连接的受力件，等级与预紧力决定安全。",
+m:["8.8、10.9、12.9 级，数字=抗拉强度/屈强比","规格 M20×90 表示直径 20、长 90mm","钢结构大六角/扭剪型，法兰用双头螺柱+螺母"],
+spec:[["性能等级","8.8 抗拉 800MPa，10.9 为 1000MPa"],["表面处理","发黑、镀锌、达克罗、热镀锌"],["标准","GB/T 5782、GB/T 1228 钢结构、ASTM A193"]],
+par:["预紧力与拧紧力矩对应关系","氢脆风险（高强度镀锌要除氢）","低温冲击韧性（-20℃ 以下选材）"],
+use:["力矩按润滑状态修正，涂油与干摩擦差很多","重要连接分步对角紧固，复紧查标记","锈蚀减径、螺纹损伤的螺栓直接报废"],
+buy:["写清规格、等级、表面处理、标准四要素","索要力学性能报告，假 8.8 用普通钢冒充常见","螺母垫圈同等级配套，别高强螺栓配普通螺母"],
+brand:"伍尔特 Würth、博士 BOSSARD；国产：晋亿、东明、邯郸标准件产业带",
+price:"M20×90 8.8 级约 ¥3–10/套",vol:"中",factor:"钢材（线材）价格、表面处理环保成本",
+check:["等级标记清晰","螺纹通止规","力学报告"]},
+{id:"torque",n:"扭矩扳手与工具",c:"紧固工具劳保",a:"wrench",s:"定力矩紧固与日常维修工具，精度与校准是核心价值。",
+m:["预置式扭矩扳手、数显扭矩扳手、液压扳手","量程如 20–100N·m、60–300N·m","套筒、棘轮、内六角成套工具箱"],
+spec:[["精度","±3% 或 ±4%，数显可达 ±1%"],["量程","常用力矩落在量程 20–80%"],["驱动方榫","1/4、3/8、1/2、3/4 英寸"]],
+par:["重复精度与校准周期（一般 1 年）","棘轮齿数与回转角度","材质铬钒钢 Cr-V、铬钼钢 Cr-Mo"],
+use:["到力矩听到咔哒即停，别二次加力","用完调回最小量程存放，保护弹簧","超量程使用会失准，校准后贴标"],
+buy:["写清量程、精度、方榫，索要校准证书","电动/气动工具确认电池平台与售后","工具丢失率高，领用登记比压价更省钱"],
+brand:"世达 SATA、史丹利、伍尔特、吉多瑞 GEDORE、哈蔡特 HAZET",
+price:"预置扭矩扳手约 ¥150–1200/把",vol:"低",factor:"钢材、电子传感器、品牌",
+check:["量程精度标记","校准证书日期","棘轮换向正常"]},
+{id:"weld",n:"焊条与焊接材料",c:"紧固工具劳保",a:"weld",s:"结构钢、不锈钢、耐热钢焊接耗材，牌号与母材匹配是前提。",
+m:["J422（E4303）普通结构钢，J507（E5015）重要结构","A102/A022 不锈钢，R307 耐热钢","焊丝 ER50-6 气保焊，药芯焊丝效率高"],
+spec:[["直径","Φ2.5/3.2/4.0/5.0mm"],["电流","Φ3.2 约 90–130A，低氢型直流反接"],["烘干","低氢焊条 350℃ 烘干保温使用"]],
+par:["熔敷金属强度与冲击韧性","扩散氢含量（低氢防裂纹）","药皮类型决定交直流适用性"],
+use:["受潮焊条气孔裂纹，烘干箱与保温筒管理","不锈钢焊条小电流快焊，防晶间腐蚀","异种钢焊接选过渡层焊材，按工艺评定"],
+buy:["写清牌号、直径、执行标准，索要质保书","压力容器/承重结构焊材批次可追溯","焊丝防锈包装，整盘受潮基本报废"],
+brand:"林肯 Lincoln、伊萨 ESAB、神钢；国产：大桥、天津金桥、四川大西洋",
+price:"J422 约 ¥6–10/kg，J507 ¥8–14/kg，不锈钢焊条 ¥25–60/kg",vol:"中",factor:"钢材、镍铬合金、药皮原料",
+check:["牌号直径印字","药皮无脱落受潮","质保书批次"]},
+{id:"ppe",n:"劳保用品 PPE",c:"紧固工具劳保",a:"ppe",s:"手套、安全鞋、安全帽、防护眼镜，合规与合身比低价重要。",
+m:["防割手套 EN388 等级，耐酸碱手套按介质","安全鞋 S1P/S3 防砸防刺穿，绝缘鞋按电压等级","安全帽 GB 2811，耳塞/耳罩看 SNR 降噪值"],
+spec:[["防护等级","EN/GB 标准等级写进询价"],["尺码","鞋码、手套码、帽围齐全"],["材质","丁腈、乳胶、芳纶、牛皮各有所长"]],
+par:["防割/耐磨/耐化学穿透时间","安全鞋防砸 200J、防刺穿 1100N","耳塞降噪值与佩戴舒适度（决定实际使用率）"],
+use:["防护用品过期/破损立即换，安全帽受冲击后报废","化学手套按介质选，选错加速渗透","培训佩戴方法，不戴等于没买"],
+buy:["索要 LA 标志、检测报告，特种劳保查生产许可证","按岗位风险配发，别一刀切最低价","试戴试穿定型，尺码不合的库存全是浪费"],
+brand:"3M、霍尼韦尔 Honeywell、代尔塔、梅思安 MSA；国产：星宇、赛立特、盾王",
+price:"防割手套约 ¥8–60/副，安全鞋 ¥120–500/双",vol:"低",factor:"化纤/橡胶原料、认证合规成本",
+check:["LA 标志与报告","尺码数量","外观无破损过期"]}];
+const SUPPLIERS=[
+["震坤行","国内头部 MRO 工业超市，全品类一站式，适合框架协议与长尾物料。"],
+["京东工业","京东体系履约快，标准品比价方便，注意自营与第三方区别。"],
+["西域","老牌 MRO 自营，长尾覆盖细，服务制造与央国企较多。"],
+["固安捷 Grainger","外资 MRO，资质与质量体系严，高端制造客户常用。"],
+["米思米 MISUMI","自动化零部件、模具标准件强，选型配置方便。"],
+["品牌原厂/授权代理","轴承、变频器、仪表等关键件优先授权渠道，防假货保售后。"],
+["本地经销商","急件、重货、需现场服务时占优，核资质与库存真实性。"],
+["1688/厂家直供","标准件、劳保、包装等适合，验厂与样品先行。"]];
+const FACTORS=[
+["钢材/不锈钢","法兰、阀门、管材、螺栓、减速机壳体","看钢厂调价函与期货，批量可锁价"],
+["铜","电缆、电机、变压器、接触器","铜价传导最快，报价有效期要短"],
+["镍铬钼","不锈钢管件、焊材、特种合金","镍价波动大，分批下单平滑成本"],
+["原油/橡胶化工","润滑油脂、密封件、皮带、塑料件","基础油与橡胶跟随原油与化工周期"],
+["汇率","进口轴承、仪表、PLC、变频器","人民币贬值直接抬高进口件成本"],
+["芯片/电子件","PLC、变频器、传感器、执行机构","缺芯周期交期与价格双涨，备件前置"],
+["运费/包装","重货、大件、危化品","到厂价比价，含税含运口径统一"],
+["政策/环保","电镀、铸造、表面处理、能效标准","环保限产与能效升级推高合规成本"]];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800);}
+async function copyText(txt){try{await navigator.clipboard.writeText(txt);toast("已复制");}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("已复制");}catch(_){toast("复制失败，请长按选择");}ta.remove();}}
+/* 示意图：线描结构图，帮认形制，不替代厂家图纸 */
+const ART={
+bearing:'<circle cx="100" cy="60" r="42"/><circle cx="100" cy="60" r="24"/><circle cx="100" cy="60" r="13"/><g fill="#0b5cad" stroke="none"><circle cx="100" cy="27" r="7"/><circle cx="129" cy="44" r="7"/><circle cx="129" cy="77" r="7"/><circle cx="100" cy="93" r="7"/><circle cx="71" cy="77" r="7"/><circle cx="71" cy="44" r="7"/></g>',
+gear:'<circle cx="82" cy="60" r="34"/><circle cx="82" cy="60" r="12"/><path d="M82 18v14M82 88v14M40 60h14M110 60h14M52 30l10 10M102 80l10 10M112 30l-10 10M62 80l-10 10"/><circle cx="140" cy="60" r="20"/><circle cx="140" cy="60" r="7"/>',
+coupling:'<rect x="34" y="38" width="42" height="44" rx="6"/><rect x="124" y="38" width="42" height="44" rx="6"/><path d="M76 48h48M76 72h48M100 38v44" stroke-dasharray="5 5"/><path d="M18 60h16M166 60h16"/>',
+belt:'<circle cx="62" cy="60" r="26"/><circle cx="142" cy="60" r="16"/><path d="M62 34h80M62 86h80M62 60h.1M142 60h.1"/><circle cx="62" cy="60" r="6"/><circle cx="142" cy="60" r="5"/>',
+pump:'<circle cx="88" cy="66" r="36"/><path d="M88 66l22-16M88 66l4 27M88 66l-27-4"/><path d="M112 40V16h34M52 66H18M88 102v10H60"/>',
+valve:'<path d="M24 78h52M124 78h52"/><path d="M76 58l24 20-24 20zM124 58L100 78l24 20z"/><path d="M100 58V34M72 34h56M100 34v-8"/>',
+flange:'<circle cx="100" cy="60" r="42"/><circle cx="100" cy="60" r="20"/><g fill="#0b5cad" stroke="none"><circle cx="100" cy="28" r="4"/><circle cx="128" cy="44" r="4"/><circle cx="128" cy="76" r="4"/><circle cx="100" cy="92" r="4"/><circle cx="72" cy="76" r="4"/><circle cx="72" cy="44" r="4"/></g>',
+pipe:'<path d="M20 44h104a24 24 0 0 1 24 24v34"/><path d="M20 72h76a24 24 0 0 1 24 24v6"/><path d="M20 44v28M148 102h-28"/>',
+motor:'<rect x="48" y="34" width="84" height="52" rx="10"/><path d="M62 34v52M78 34v52M94 34v52M110 34v52M132 60h34M40 92h104M58 86v6M122 86v6"/><rect x="78" y="18" width="34" height="16" rx="3"/>',
+inverter:'<rect x="58" y="14" width="84" height="92" rx="8"/><rect x="72" y="26" width="56" height="24" rx="3"/><path d="M76 70h10M96 70h10M116 70h10M76 86h48"/>',
+breaker:'<rect x="66" y="14" width="68" height="92" rx="8"/><path d="M100 34v34M88 84h24M84 26h32"/><circle cx="100" cy="68" r="7"/>',
+cable:'<path d="M22 84c34-44 52 10 84-26 18-20 42-18 72-6"/><path d="M22 98c34-44 52 10 84-26 18-20 42-18 72-6"/><circle cx="164" cy="44" r="13"/><circle cx="164" cy="44" r="5"/>',
+transmitter:'<rect x="66" y="16" width="68" height="46" rx="9"/><circle cx="100" cy="39" r="13"/><path d="M100 62v22M78 96h44M88 84h24"/>',
+temp:'<path d="M100 14v58"/><circle cx="100" cy="88" r="17"/><path d="M100 88V52"/><path d="M86 30h28M86 44h28"/>',
+plc:'<rect x="34" y="30" width="132" height="58" rx="7"/><path d="M52 30v58M84 30v58M116 30v58M148 30v58"/><g fill="#178a4c" stroke="none"><circle cx="68" cy="46" r="4"/><circle cx="100" cy="46" r="4"/><circle cx="132" cy="46" r="4"/></g><path d="M44 70h16M76 70h16M108 70h16M140 70h16"/>',
+flow:'<path d="M18 60h44M138 60h44"/><rect x="62" y="42" width="76" height="36" rx="18"/><path d="M78 60c8-12 16 12 24 0s16 12 24 0"/><rect x="84" y="16" width="32" height="20" rx="4"/><path d="M100 36v6"/>',
+seal:'<circle cx="100" cy="60" r="40"/><circle cx="100" cy="60" r="27"/><circle cx="100" cy="60" r="14"/><path d="M60 60H24M176 60h-36"/>',
+oring:'<circle cx="100" cy="60" r="38"/><circle cx="100" cy="60" r="24"/><path d="M132 34l18-14M150 20h24"/>',
+oil:'<path d="M72 22h56l10 18v66H62V40z"/><path d="M62 58h76M84 22v-8h32v8"/><path d="M100 74c8 10 12 15 12 21a12 12 0 1 1-24 0c0-6 4-11 12-21z"/>',
+grease:'<path d="M56 44h76l14 14v48H56z"/><path d="M56 44l18-20h52l20 34M74 24v20"/><path d="M70 78h62M70 90h42"/>',
+bolt:'<path d="M62 22h34l14 14v26H48V36z"/><path d="M66 62v44M92 62v44M66 74h26M66 86h26M66 98h26"/>',
+wrench:'<path d="M132 22a26 26 0 1 0 18 40L84 98a14 14 0 0 1-20-20l36-36a26 26 0 0 0 32-20z"/><circle cx="74" cy="88" r="5"/>',
+weld:'<path d="M36 96L118 26"/><path d="M104 20l22 22M126 20l-8 8M138 34l-10 2M118 48l-4-10"/><path d="M30 104h92"/>',
+ppe:'<path d="M64 104V58a10 10 0 0 1 20 0V34a9 9 0 0 1 18 0v18a9 9 0 0 1 18 0v24a34 34 0 0 1-34 34H64z"/><path d="M64 78H48a8 8 0 0 1 0-16h16"/>'};
+function art(type,label){return `<svg class="art" viewBox="0 0 200 120" role="img" aria-label="${esc(label)}示意图"><g fill="none" stroke="#0b5cad" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${ART[type]||ART.gear}</g></svg>`;}
+/* 本机进度：收藏 / 已学 / 笔记 */
+const store={get(k,d){try{const v=localStorage.getItem("mro-"+k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem("mro-"+k,JSON.stringify(v));}catch(e){}}};
+let favs=new Set(store.get("favs",[])),learned=new Set(store.get("learned",[]));
+function saveState(){store.set("favs",[...favs]);store.set("learned",[...learned]);}
+let curCat="全部",keyword="";
+const volTag=v=>v==="高"?'<span class="tag bad">价格波动 高</span>':v==="中"?'<span class="tag warn">价格波动 中</span>':'<span class="tag good">价格波动 低</span>';
+const render={};
+render.library=()=>{
+  const list=ITEMS.filter(i=>(curCat==="全部"||i.c===curCat)&&(!keyword||(i.n+i.c+i.s+i.brand+i.m.join("")).toLowerCase().includes(keyword)));
+  $("#page-library").innerHTML=`
+  <div class="card"><h2>MRO 是什么</h2>
+   <p class="muted">Maintenance（维护）、Repair（维修）、Operations（运行）物资：不进产品本身、但停机就抓瞎的那类材料——轴承、阀门、电机、仪表、密封、润滑、工具劳保。学 MRO 先学三件事：<b>认规格、懂参数、会询价比价</b>。</p>
+   <div class="stats" style="margin-top:10px"><div class="stat"><b>${ITEMS.length}</b><span>材料条目</span></div><div class="stat"><b>${learned.size}</b><span>已学</span></div><div class="stat"><b>${favs.size}</b><span>收藏</span></div></div>
+   <div class="bar"><i style="width:${Math.round(learned.size/ITEMS.length*100)}%"></i></div></div>
+  <input id="lib-search" type="search" placeholder="搜材料、型号、品牌，如 6205 / 变频器 / SKF" value="${esc(keyword)}" autocomplete="off">
+  <div class="chips" style="margin-top:10px">${CATS.map(c=>`<button data-cat="${c}" class="${c===curCat?"on":""}">${c}</button>`).join("")}</div>
+  ${list.length?`<div class="grid">${list.map(i=>`
+   <button class="item" data-open="${i.id}">${art(i.a,i.n)}<span class="body" style="display:block">
+    <b>${esc(i.n)}${learned.has(i.id)?' <span class="tag good">已学</span>':""}${favs.has(i.id)?' <span class="tag warn">★</span>':""}</b>
+    <span class="sum">${esc(i.s)}</span>
+    <span class="meta"><span class="tag">${esc(i.c)}</span>${volTag(i.vol)}</span>
+    <span class="price" style="display:block"><span>参考价</span> ${esc(i.price)}</span>
+   </span></button>`).join("")}</div>`
+  :`<div class="card"><p class="muted">没找到，换个关键词试试。</p></div>`}
+  <p class="muted small" style="margin-top:12px">图片为结构示意图；价格为学习参考区间（2027-01），不是实时报价。</p>`;
+  $("#lib-search").oninput=e=>{keyword=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;render.library();const el=$("#lib-search");el.focus();el.setSelectionRange(pos,pos);};
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{curCat=b.dataset.cat;render.library();});
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openDetail(b.dataset.open));
+};
+function openDetail(id){
+  const i=ITEMS.find(x=>x.id===id);if(!i)return;
+  $("#detail").innerHTML=`<div class="detail" id="detail-box">
+   <div class="detail-head"><button id="d-back">‹ 返回</button><b>${esc(i.n)}</b>
+    <button id="d-fav" class="${favs.has(id)?"on":""}">${favs.has(id)?"★ 已收藏":"☆ 收藏"}</button></div>
+   <div class="detail-main">
+    ${art(i.a,i.n)}
+    <div class="card" style="margin-top:12px"><div class="meta" style="margin:0 0 8px"><span class="tag">${esc(i.c)}</span>${volTag(i.vol)}</div>
+     <p class="muted" style="margin:0">${esc(i.s)}</p>
+     <h3>型号怎么读</h3><ul class="tight">${i.m.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+     <h3>规格要点</h3><table class="spec">${i.spec.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>
+     <h3>性能参数看什么</h3><ul class="tight">${i.par.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+     <h3>使用 / 安装方法</h3><ul class="tight">${i.use.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+     <h3>采购注意事项</h3><ul class="tight">${i.buy.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+     <h3>主流品牌 / 供应商</h3><p class="muted">${esc(i.brand)}</p>
+     <h3>价格与波动</h3><p class="muted">参考价：<b style="color:var(--text)">${esc(i.price)}</b><br>波动等级：${esc(i.vol)}；主要影响因素：${esc(i.factor)}。</p>
+     <h3>到货验收清单</h3><ul class="tight">${i.check.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+     <div class="row" style="margin-top:14px">
+      <button class="primary" id="d-learned">${learned.has(id)?"✓ 已学（点按取消）":"标为已学"}</button>
+      <button id="d-rfq">生成询价单</button></div>
+    </div>
+    <div class="callout">涉核、压力容器、起重、电气作业等按单位规程与资质执行，本页只作学习参考，不能替代厂家手册与工艺文件。</div>
+   </div></div>`;
+  document.body.style.overflow="hidden";
+  $("#d-back").onclick=closeDetail;
+  $("#d-fav").onclick=()=>{favs.has(id)?favs.delete(id):favs.add(id);saveState();openDetail(id);};
+  $("#d-learned").onclick=()=>{learned.has(id)?learned.delete(id):learned.add(id);saveState();toast(learned.has(id)?"已标为已学":"已取消");openDetail(id);};
+  $("#d-rfq").onclick=()=>{closeDetail();showTab("buying");const sel=$("#rfq-item");if(sel){sel.value=id;buildRfq();}};
+}
+function closeDetail(){$("#detail").innerHTML="";document.body.style.overflow="";render.library();}
+function buildRfq(){
+  const i=ITEMS.find(x=>x.id===$("#rfq-item").value)||ITEMS[0];
+  const qty=$("#rfq-qty").value.trim()||"__",place=$("#rfq-place").value.trim()||"__",days=$("#rfq-days").value.trim()||"__";
+  $("#rfq-out").textContent=
+`【询价单】${i.n}
+规格型号：${i.m[0]}
+关键参数：${i.spec.map(([k,v])=>k+"："+v).join("；")}
+数量：${qty}
+参考品牌：${i.brand.split("；")[0]}
+交货地点：${place}；期望交期：${days} 天内
+请报：含税含运到厂价、报价有效期、交期、质保期、付款条件；
+随货资料：合格证、检测/试验报告、材质证明（如适用）。
+如推荐替代型号，请注明差异（尺寸/参数/品牌）及价格差。`;
+}
+render.buying=()=>{
+  $("#page-buying").innerHTML=`
+  <div class="card"><h2>询价单生成</h2><p class="muted">选材料、填数量地点，一键生成可发给供应商的询价文本。</p>
+   <label>材料</label><select id="rfq-item">${ITEMS.map(i=>`<option value="${i.id}">${esc(i.c)} · ${esc(i.n)}</option>`).join("")}</select>
+   <label>数量（带单位，如 10 个）</label><input id="rfq-qty" placeholder="如 10 个">
+   <label>交货地点</label><input id="rfq-place" placeholder="如 海盐厂区仓库">
+   <label>期望交期（天）</label><input id="rfq-days" inputmode="numeric" placeholder="如 7">
+   <pre class="out" id="rfq-out"></pre>
+   <div class="row" style="margin-top:12px"><button class="primary" id="rfq-copy">复制询价单</button></div></div>
+  <div class="card"><h2>采购前先对齐口径</h2><ul class="tight">
+   <li><b>规格写全</b>：名称+型号+关键参数+材质+标准，只写名称必买错。</li>
+   <li><b>比价同口径</b>：含税/含运/到厂、含不含附件与服务、质保年限一致再比。</li>
+   <li><b>品牌分档</b>：进口一线 / 国产一线 / 经济型分开报价，别拿假货价压正品。</li>
+   <li><b>交期与库存</b>：问现货还是订货，急件先确认真实库存再下单。</li>
+   <li><b>资料随货</b>：合格证、检测报告、材质证明、防爆/能效证书提前写进订单。</li>
+   <li><b>替代审批</b>：换品牌换型号要技术确认，尺寸、参数、接口三项核对。</li></ul></div>
+  <div class="card"><h2>主流供应商渠道</h2><div class="sup">
+   ${SUPPLIERS.map(([n,d])=>`<div class="card"><b>${esc(n)}</b><p class="muted">${esc(d)}</p></div>`).join("")}</div>
+   <p class="muted small" style="margin-top:10px">选渠道原则：关键件认授权与原厂，长尾标准品用平台集采，急件重货找本地，批量标准件厂家直供。</p></div>
+  <div class="card"><h2>防假货与验收</h2><ul class="tight">
+   <li>轴承、断路器、PLC、润滑油是假货重灾区：查防伪码、批次、授权书。</li>
+   <li>价格明显低于市场 30% 以上，先怀疑再下单。</li>
+   <li>到货按条目里的验收清单逐项核，拍照留档再入库。</li>
+   <li>新供应商首单小额试单，验货验票验售后再放大。</li></ul></div>`;
+  ["rfq-item","rfq-qty","rfq-place","rfq-days"].forEach(id=>$("#"+id).oninput=buildRfq);
+  buildRfq();
+  $("#rfq-copy").onclick=()=>copyText($("#rfq-out").textContent);
+};
+const CAT_VOL=[["泵阀管件",72,"钢/不锈钢/铸件"],["电气",68,"铜/硅钢/芯片"],["密封润滑",62,"原油/橡胶/氟材料"],["机械传动",55,"钢材/品牌"],["仪控",50,"芯片/汇率/认证"],["紧固工具劳保",38,"钢材/化纤"]];
+render.price=()=>{
+  $("#page-price").innerHTML=`
+  <div class="card"><h2>各品类价格波动</h2><p class="muted">波动越大，越要锁价、分批、备安全库存；波动越小，越适合框架协议一口价。</p>
+   ${CAT_VOL.map(([c,v,d])=>`<div class="vol-row"><span>${c}</span><span class="vol-bar"><i style="width:${v}%;background:${v>=65?"var(--bad)":v>=50?"var(--warn)":"var(--good)"}"></i></span><span>${v}</span></div><p class="muted small" style="margin:-4px 0 8px 101px">主导因素：${d}</p>`).join("")}</div>
+  <div class="card"><h2>影响因素速查</h2>
+   <table class="spec">${FACTORS.map(([k,v,d])=>`<tr><th>${esc(k)}</th><td>${esc(v)}<br><span class="muted">${esc(d)}</span></td></tr>`).join("")}</table></div>
+  <div class="card"><h2>涨价传导估算</h2><p class="muted">粗估原材料涨价传到采购价的幅度，谈判时判断供应商涨价函是否合理。</p>
+   <label>品类</label><select id="pc-cat">${CAT_VOL.map(([c,v])=>`<option value="${v}">${c}</option>`).join("")}</select>
+   <label>原材料涨幅 %</label><input id="pc-raw" inputmode="decimal" value="10">
+   <label>汇率/运费等其他涨幅 %</label><input id="pc-other" inputmode="decimal" value="0">
+   <pre class="out" id="pc-out"></pre></div>
+  <div class="card"><h2>应对波动的采购打法</h2><ul class="tight">
+   <li><b>框架协议+调价公式</b>：约定基准价与钢材/铜价联动区间，涨跌都透明。</li>
+   <li><b>分批下单</b>：高波动品类（电缆、不锈钢管、润滑油）别一次押满。</li>
+   <li><b>安全库存</b>：停机损失大的备件按交期×用量备货，库存成本远小于停机。</li>
+   <li><b>双供应商</b>：同一料号至少两个来源，涨价函来了才有筹码。</li>
+   <li><b>国产替代</b>：进口件提前做国产替代验证，汇率与交期风险一起降。</li>
+   <li><b>看兑现率</b>：供应商喊涨 10%、成交只涨 3% 的，涨价函当噪音处理。</li></ul></div>`;
+  const calc=()=>{
+    const share=+$("#pc-cat").value/100,raw=parseFloat($("#pc-raw").value)||0,other=parseFloat($("#pc-other").value)||0;
+    const est=raw*share+other*0.3;
+    $("#pc-out").textContent=`该品类原材料成本占比约 ${Math.round(share*100)}%。\n原材料涨 ${raw}%、其他成本涨 ${other}% 时，采购价合理传导约 +${est.toFixed(1)}%（区间 ${(est*0.8).toFixed(1)}%–${(est*1.2).toFixed(1)}%）。\n供应商涨幅明显高于区间上沿的，要求其提供成本构成再谈。`;
+  };
+  ["pc-cat","pc-raw","pc-other"].forEach(id=>$("#"+id).oninput=calc);calc();
+};
+/* 账号：与 BUSH 主页同一 Supabase 账号，同域名会话共享 */
+let currentUser=null,myUsername=null,sb=null;
+try{if(window.supabase)sb=window.supabase.createClient("https://nbshrgtqrozddoqkogel.supabase.co","sb_publishable_RqzMkDsPFSstTPBsyN-Llw_nEWCTsJr");}catch(e){}
+function renderHeadUser(){const b=$("#head-user");b.textContent=currentUser?(myUsername||currentUser.email.split("@")[0]):"登录";}
+async function onAuth(user){currentUser=user;myUsername=null;renderHeadUser();
+  if(user&&sb){try{const{data}=await sb.from("profiles").select("username").eq("id",user.id).maybeSingle();if(data)myUsername=data.username;}catch(e){}renderHeadUser();}
+  if($("#page-me").classList.contains("active"))render.me();}
+render.me=()=>{
+  const favList=ITEMS.filter(i=>favs.has(i.id)),learnedList=ITEMS.filter(i=>learned.has(i.id));
+  $("#page-me").innerHTML=`
+  ${currentUser?`<div class="card"><h2>${esc(myUsername||currentUser.email.split("@")[0])}</h2><p class="muted">${esc(currentUser.email)}<br>已用 BUSH 主页账号登录。收藏/已学/笔记目前存本机。</p>
+    <div class="row" style="margin-top:10px"><button id="me-signout">退出登录</button></div></div>`
+  :`<div class="card"><h2>登录</h2><p class="muted">和 BUSH 主页同一账号。在主页或采购英语页登录过，这里会自动识别。</p>
+    <label>邮箱</label><input id="me-email" type="email" autocomplete="username" placeholder="主页账号邮箱">
+    <label>密码</label><input id="me-pass" type="password" autocomplete="current-password" placeholder="主页账号密码">
+    <div class="row" style="margin-top:12px"><button class="primary" id="me-login">登录</button></div>
+    <div class="status" id="me-login-status"></div></div>`}
+  <div class="card"><h2>学习进度</h2>
+   <div class="stats"><div class="stat"><b>${learned.size}/${ITEMS.length}</b><span>已学</span></div>
+   <div class="stat"><b>${favs.size}</b><span>收藏</span></div>
+   <div class="stat"><b>${Math.round(learned.size/ITEMS.length*100)}%</b><span>完成率</span></div></div>
+   <div class="bar"><i style="width:${Math.round(learned.size/ITEMS.length*100)}%"></i></div>
+   ${learnedList.length?`<h3>已学</h3><div class="chips">${learnedList.map(i=>`<button data-open="${i.id}">${esc(i.n)}</button>`).join("")}</div>`:""}
+   ${favList.length?`<h3>收藏</h3><div class="chips">${favList.map(i=>`<button data-open="${i.id}">★ ${esc(i.n)}</button>`).join("")}</div>`:'<p class="muted" style="margin-top:10px">还没收藏，去材料库点开条目收藏常看的。</p>'}
+  </div>
+  <div class="card"><h2>我的笔记</h2><p class="muted">记工作中遇到的真实型号、供应商报价、踩过的坑（存本机）。</p>
+   <textarea id="me-notes" rows="6" placeholder="如：3#泵机封型号…；某供应商 6205 报价…">${esc(store.get("notes",""))}</textarea>
+   <div class="row" style="margin-top:10px"><button class="primary" id="me-notes-save">保存笔记</button></div></div>`;
+  document.querySelectorAll("#page-me [data-open]").forEach(b=>b.onclick=()=>openDetail(b.dataset.open));
+  const loginBtn=$("#me-login");
+  if(loginBtn)loginBtn.onclick=async()=>{
+    const st=$("#me-login-status");
+    if(!sb){st.textContent="登录组件没加载出来，请检查网络后刷新。";st.className="status err";return;}
+    const email=$("#me-email").value.trim(),pass=$("#me-pass").value;
+    if(!email||!pass){st.textContent="请输入主页账号的邮箱和密码。";st.className="status err";return;}
+    st.textContent="登录中…";st.className="status";
+    const{data,error}=await sb.auth.signInWithPassword({email,password:pass});
+    if(error){st.textContent="登录失败："+error.message;st.className="status err";return;}
+    toast("登录成功");onAuth(data.user);
+  };
+  const outBtn=$("#me-signout");
+  if(outBtn)outBtn.onclick=async()=>{if(sb)await sb.auth.signOut();onAuth(null);toast("已退出");};
+  $("#me-notes-save").onclick=()=>{store.set("notes",$("#me-notes").value);toast("笔记已保存");};
+};
+const TABS=[["library","材料库",'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>'],
+["buying","采购要点",'<circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L20 7H6"/>'],
+["price","价格行情",'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'],
+["me","我的",'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>']];
+function showTab(name){
+  TABS.forEach(([k])=>$("#page-"+k).classList.toggle("active",k===name));
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
+  render[name]();window.scrollTo(0,0);
+}
+$("#tabs").innerHTML=TABS.map(([k,label,icon])=>`<button data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>${label}</button>`).join("");
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$("#head-user").onclick=()=>showTab("me");
+showTab("library");renderHeadUser();
+if(sb){sb.auth.getSession().then(({data})=>onAuth(data.session?data.session.user:null)).catch(()=>{});
+sb.auth.onAuthStateChange((_e,session)=>onAuth(session?session.user:null));}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
