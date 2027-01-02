@@ -595,7 +595,7 @@ async function iseSignedUrl(){
     headers:{"Authorization":"Bearer "+session.access_token,"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
     body:"{}"
   });
-  if(!res.ok)throw new Error("评测服务还没开通好（"+res.status+"），稍后再试，或先用可懂度跟读。");
+  if(!res.ok)throw new Error("评测服务还没开通好（"+res.status+"），稍后再试。");
   const j=await res.json();
   return j; // {url, appId}
 }
@@ -811,45 +811,23 @@ function renderShadow(){
   if(!pool.includes(shadowIdx))shadowIdx=pool[0];
   const p=PHRASES[shadowIdx];
   const cats=["全部",...new Set(PHRASES.map(x=>x[0]))];
-  const best=progress.ise.best[p[1]],bestShadow=progress.shadow.best[p[1]];
+  const best=progress.ise.best[p[1]];
   $("#practice-body").innerHTML=`<div class="chips">${cats.map(c=>`<button data-scat="${esc(c)}" class="${c===shadowCat?"on":""}">${esc(c)}</button>`).join("")}</div>
-   <div class="card"><div class="muted">跟读 · ${esc(p[0])}（${pool.indexOf(shadowIdx)+1}/${pool.length}）${best?" · 讯飞最佳 "+Math.round(best):""}${bestShadow?" · 可懂度最佳 "+bestShadow:""}</div>
+   <div class="card"><div class="muted">跟读 · ${esc(p[0])}（${pool.indexOf(shadowIdx)+1}/${pool.length}）${best?" · 讯飞最佳 "+Math.round(best):""}</div>
    <div class="en" style="margin-top:8px">${esc(p[1])}</div><div class="zh">${esc(p[2])}</div><div class="tip">${esc(p[3])}</div>
    <div class="row" style="margin-top:12px"><button id="s-listen">▶ 听原句</button>
-   <button class="mic" id="s-mic" aria-label="点我跟读"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 19v3"/></svg></button>
    <button id="s-next">换一句</button></div>
-   <div class="status" id="s-status">先听原句，再点麦克风跟读。下面给的是「可懂度」：机器能听懂你多少词，不是发音规范分。</div>
-   <div id="s-result"></div>
    <div class="row" style="margin-top:12px">
-   <button id="s-rec">● 录我的发音</button>
-   <button id="s-play-mine" disabled>▶ 回放我的</button>
-   <button id="s-compare" disabled>原句 → 我的 对比听</button></div>
-   <div class="row" style="margin-top:12px">
-   <button id="s-ise" class="primary">🎯 讯飞发音评测</button></div>
-   <div class="status" id="s-ise-status"></div>
+   <button id="s-ise" class="primary">🎯 讯飞发音评测</button>
+   <button id="s-rec">● 录我的发音</button></div>
+   <div class="status" id="s-ise-status">先听原句，再点讯飞评测开口读，给总分、准确度、流利度、完整度和逐词分。</div>
    <div id="s-ise-result"></div>
-   <p class="muted" style="margin-top:8px">讯飞评测给总分、准确度、流利度、完整度和逐词分（需登录）。录音回放对比听适合自己纠细节；也可以把语音发给 Muse 听。</p></div>`;
+   <div class="row" style="margin-top:12px">
+   <button id="s-play-mine" disabled>▶ 回放我的</button>
+   <button id="s-compare" disabled>原句 → 我的 对比听</button></div></div>`;
   document.querySelectorAll("[data-scat]").forEach(b=>b.onclick=()=>{shadowCat=b.dataset.scat;shadowIdx=shadowPool()[0];renderShadow();});
   $("#s-listen").onclick=()=>speak(p[1]);
   $("#s-next").onclick=()=>{const pl=shadowPool();shadowIdx=pl[(pl.indexOf(shadowIdx)+1)%pl.length];renderShadow();};
-  $("#s-mic").onclick=async()=>{
-    const st=$("#s-status"),mic=$("#s-mic");mic.classList.add("rec");
-    const res=await recognize((m,c)=>{st.textContent=m;st.className="status "+(c||"");});
-    mic.classList.remove("rec");
-    if(!res)return;
-    const target=normWords(p[1]),said=normWords(res.text),ops=alignWords(target,said);
-    const hit=ops.filter(o=>o.t==="ok").length;
-    const score=Math.round(hit/target.length*100);progress.shadow.count++;progress.shadow.best[p[1]]=Math.max(progress.shadow.best[p[1]]||0,score);bumpDaily();
-    const html=ops.map(o=>{
-      if(o.t==="ok")return `<span class="word-ok">${esc(o.w)}</span>`;
-      if(o.t==="sub")return `<span class="word-sub">${esc(o.w)}<small>（听成 ${esc(o.heard)}）</small></span>`;
-      if(o.t==="miss")return `<span class="word-bad">${esc(o.w)}</span>`;
-      return `<span class="muted">[多读 ${esc(o.w)}]</span>`;
-    }).join(" ");
-    const conf=res.confidence?` · 识别置信度 ${Math.round(res.confidence*100)}%`:"";
-    const bad=ops.filter(o=>o.t==="sub"||o.t==="miss").map(o=>o.w);
-    $("#s-result").innerHTML=`<div class="explain">机器听成：${esc(res.text)}<br>逐词对照：${html}<br><b>可懂度 ${score} 分</b>（听懂 ${hit}/${target.length} 个词${conf}）${score>=90?"，这句机器完全听得懂。":score>=60?"，重点重练标黄/标红的词："+esc(bad.join(", "))+"。":"，先听原句慢速跟读，再逐词练："+esc(bad.join(", "))+"。"}<br><span class="muted">提醒：转写对≠发音规范（识别会自动纠错），转写错也可能是噪音。发音细节请录音对比听。</span></div>`;
-  };
   /* 录音回放：MediaRecorder 本地录，不上传 */
   const recBtn=$("#s-rec"),mineBtn=$("#s-play-mine"),cmpBtn=$("#s-compare");
   recBtn.onclick=async()=>{
