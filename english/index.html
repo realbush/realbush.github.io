@@ -422,7 +422,7 @@ function speakSynth(text,auto,token,onFail){
     synthSpeaking=false;
     if(onFail){onFail();return;}
     ttsText="";
-    if(!auto)toast("朗读失败：手机语音和预置音频都不可用。可换 Chrome 打开，或检查网络后重试。",3200);
+    if(!auto)toast("朗读失败：自带语音没出声，换 Edge/Chrome 打开试试。",3200);
   };
   const v=enVoice(); // 没有英文语音也先试系统默认语音（lang=en-US），不出声再由 watchdog 切在线
   try{
@@ -477,31 +477,38 @@ function playSrc(src,text,auto,token,onFail){
 }
 function speakOnline(text,auto,token,onFail){
   const chunks=ttsChunks(text);let i=0,failed=false;
-  const fallback=()=>{if(failed||token!==ttsToken)return;failed=true;if(onFail){onFail();return;}ttsText="";speakSynth(text,auto,token,null);};
+  const sources=t=>[
+    "https://fanyi.baidu.com/gettts?lan=en&spd=3&source=web&text="+encodeURIComponent(t),
+    "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q="+encodeURIComponent(t),
+    ...(t.length<=60?["https://dict.youdao.com/dictvoice?type=2&audio="+encodeURIComponent(t)]:[])
+  ];
+  const fallback=()=>{if(failed||token!==ttsToken)return;failed=true;ttsText="";if(onFail){onFail();return;}toast("朗读失败：自带语音和在线语音都没出声，换 Edge/Chrome 打开试试。",3400);};
   const playNext=()=>{
     if(token!==ttsToken||failed)return;
     if(i>=chunks.length){ttsText="";return;}
-    const url="https://fanyi.baidu.com/gettts?lan=en&spd=3&source=web&text="+encodeURIComponent(chunks[i++]);
-    const a=getAudioEl();
-    let settled=false;
-    const stall=setTimeout(()=>{if(!settled&&token===ttsToken&&a.paused)fallback();},8000);
-    a.onplaying=()=>{settled=true;clearTimeout(stall);};
-    a.onended=()=>{clearTimeout(stall);if(token===ttsToken)playNext();};
-    a.onerror=()=>{clearTimeout(stall);fallback();};
-    try{a.pause();}catch(e){}
-    a.src=url;
-    const pr=a.play(); // 首段同步在手势链内调用
-    if(pr&&pr.catch)pr.catch(err=>{
-      clearTimeout(stall);
-      if(token!==ttsToken)return;
-      if(auto){ttsText="";toast("点「▶ 重听问题」播放提问",2600);return;}
-      if(err&&err.name==="NotAllowedError"){ttsText="";toast("浏览器拦截了自动播放，请再点一次朗读。",3000);return;}
-      fallback();
-    });
+    const urls=sources(chunks[i]);let k=0;
+    const tryUrl=()=>{
+      if(token!==ttsToken||failed)return;
+      if(k>=urls.length){fallback();return;}
+      const a=getAudioEl();let settled=false;
+      const stall=setTimeout(()=>{if(!settled&&token===ttsToken&&a.paused){k++;tryUrl();}},6000);
+      a.onplaying=()=>{settled=true;clearTimeout(stall);};
+      a.onended=()=>{clearTimeout(stall);if(token===ttsToken){i++;playNext();}};
+      a.onerror=()=>{clearTimeout(stall);if(!settled){k++;tryUrl();}};
+      try{a.pause();}catch(e){}
+      a.src=urls[k];
+      const pr=a.play();
+      if(pr&&pr.catch)pr.catch(err=>{
+        clearTimeout(stall);
+        if(token!==ttsToken||settled)return;
+        if(err&&err.name==="NotAllowedError"){if(auto){ttsText="";toast("点朗读播放",2600);}else fallback();return;}
+        k++;tryUrl();
+      });
+    };
+    tryUrl();
   };
   playNext();
 }
-const audioFileCache={};
 function speakAudio(text,auto,token,onFail){
   const file=AUDIO_FILE_OF[text];
   if(!file){speakOnline(text,auto,token,onFail);return;}
