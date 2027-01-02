@@ -491,11 +491,15 @@ function playSrc(src,text,auto,token,onFail){
 }
 function speakOnline(text,auto,token,onFail){
   const chunks=ttsChunks(text);let i=0,failed=false;
-  const sources=t=>[
-    "https://fanyi.baidu.com/gettts?lan=en&spd=3&source=web&text="+encodeURIComponent(t),
-    "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q="+encodeURIComponent(t),
-    ...(t.length<=60?["https://dict.youdao.com/dictvoice?type=2&audio="+encodeURIComponent(t)]:[])
-  ];
+  const sources=t=>{
+    const all={
+      google:"https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q="+encodeURIComponent(t),
+      baidu:"https://fanyi.baidu.com/gettts?lan=en&spd=3&source=web&text="+encodeURIComponent(t),
+      youdao:t.length<=60?"https://dict.youdao.com/dictvoice?type=2&audio="+encodeURIComponent(t):null
+    };
+    const pref=localStorage.getItem("en-online-voice")||"google";
+    return [pref,...Object.keys(all).filter(k=>k!==pref)].map(k=>all[k]).filter(Boolean);
+  };
   const fallback=()=>{if(failed||token!==ttsToken)return;failed=true;ttsText="";if(onFail){onFail();return;}toast("朗读失败：自带语音和在线语音都没出声，换 Edge/Chrome 打开试试。",3400);};
   const playNext=()=>{
     if(token!==ttsToken||failed)return;
@@ -541,7 +545,9 @@ function speak(text,opts){
   stopSpeak();const token=++ttsToken;ttsText=text;
   // 手机/浏览器自带语音优先（Edge、Chrome 效果最好，即时出声、不用下载音频）；
   // 自带语音不出声时自动切在线语音流兜底。
-  if("speechSynthesis" in window){
+  if(localStorage.getItem("en-voice-mode")==="online"){
+    speakOnline(text,auto,token,null);
+  }else if("speechSynthesis" in window&&enVoice()){
     speakSynth(text,auto,token,()=>{if(token===ttsToken){ttsText=text;speakOnline(text,auto,token,null);}});
   }else{
     speakOnline(text,auto,token,null);
@@ -1194,12 +1200,22 @@ render.me=function(){
   if(voiceSel){
     const fill=()=>{
       const vs=enVoices().slice().sort((a,b)=>voiceScore(b)-voiceScore(a));
+      const mode=localStorage.getItem("en-voice-mode");
+      const online=localStorage.getItem("en-online-voice")||"google";
       const cur=enVoice();
-      voiceSel.innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.name)}" ${cur&&v.name===cur.name?"selected":""}>${esc(v.name)}（${esc(v.lang)}）</option>`).join(""):`<option value="">此浏览器无英文语音</option>`;
+      const onlineOpts=[["google","在线音色 · 谷歌（好听，需能连谷歌）"],["baidu","在线音色 · 百度"],["youdao","在线音色 · 有道（仅单词短句）"]]
+        .map(([k,label])=>`<option value="online:${k}" ${mode==="online"&&online===k?"selected":""}>${label}</option>`).join("");
+      const nativeOpts=vs.map(v=>`<option value="native:${esc(v.name)}" ${mode!=="online"&&cur&&v.name===cur.name?"selected":""}>自带语音 · ${esc(v.name)}（${esc(v.lang)}）</option>`).join("");
+      voiceSel.innerHTML=onlineOpts+nativeOpts;
     };
     fill();
     if("speechSynthesis" in window)speechSynthesis.onvoiceschanged=fill;
-    voiceSel.onchange=()=>{localStorage.setItem("en-voice-name",voiceSel.value);speak("Could you please send us your best quotation?");};
+    voiceSel.onchange=()=>{
+      const v=voiceSel.value;
+      if(v.startsWith("online:")){localStorage.setItem("en-voice-mode","online");localStorage.setItem("en-online-voice",v.slice(7));}
+      else{localStorage.setItem("en-voice-mode","native");localStorage.setItem("en-voice-name",v.slice(7));}
+      speak("Could you please send us your best quotation?");
+    };
     const testBtn=$("#me-voice-test");
     if(testBtn)testBtn.onclick=()=>speak("Could you please send us your best quotation?");
   }
